@@ -32,3 +32,5 @@ replaced by "the SelfGraph repository (a Python library)" and the example path b
 - Secondary: file Acc@1 (exact McNemar), all-gold-functions@5; `headsup` vs `no_edges` (are the edges the
   cause?); `issue_only` (is the code memorized?). Tokens and seconds per question.
 - Reported whatever it shows. No instance is dropped after seeing results.
+
+- Final: all 425 issues scored (2026-12-15). fnRec@5 vector 67.1, HeadsUp 66.3 (-0.7, CI -2.8 to +1.4), no-edges 66.2, issue-only 38.0. A tie, as the earlier snapshots showed.

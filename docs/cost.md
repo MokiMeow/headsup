@@ -367,10 +367,10 @@ Source `eval/layer4/runs_sgloc_sqlite.jsonl`
 
 | Arm | Questions | Input tokens | Output tokens | Seconds/question | Retrieval seconds |
 |---|---:|---:|---:|---:|---:|
-| headsup (gpt-6.1-sol) | 386 | 29596 / 30139 | 119.5 / 196 | 7.7 / 10.6 | 0.06 / 0.18 |
-| vector (gpt-6.1-sol) | 386 | 29614.5 / 30152 | 113.5 / 194 | 7.8 / 10.7 | 0.27 / 0.42 |
-| no_edges (gpt-6.1-sol) | 386 | 29597 / 30130 | 114 / 196 | 7.5 / 10.7 | not recorded |
-| issue_only (gpt-6.1-sol) | 386 | 21648 / 22176 | 120.5 / 224 | 8 / 11.6 | not recorded |
+| headsup (gpt-6.1-sol) | 425 | 29592 / 30138 | 119 / 200 | 7.7 / 10.6 | 0.06 / 0.17 |
+| vector (gpt-6.1-sol) | 425 | 29612 / 30142 | 113 / 194 | 7.8 / 10.5 | 0.27 / 0.45 |
+| no_edges (gpt-6.1-sol) | 425 | 29589 / 30121 | 113 / 195 | 7.4 / 10.6 | not recorded |
+| issue_only (gpt-6.1-sol) | 425 | 21636 / 22169 | 119 / 221 | 7.9 / 11.6 | not recorded |
 
 ## layer6_cceval
 
