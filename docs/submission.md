@@ -17,7 +17,7 @@ HeadsUp gained **9.5 percentage points** over vector (95% CI +5.8 to +13.3). It 
 
 We used the benchmark's vector context as released. HeadsUp spends up to half that token budget on definitions from the graph. The highest-ranked vector snippets fill the rest in their original order. This tests whether definitions help more than lower-ranked snippets.
 
-We [froze the design](../eval/PREREG_CCEVAL.md#change-log) on 100 separate development tasks before building test contexts or calling the model. SelfGraph never indexes the current file. [Graph retrieval](../eval/cceval_ctx.py) takes about 5 ms per question after indexing.
+We [froze the design](../eval/PREREG_CCEVAL.md#change-log) on 100 separate development tasks before building test contexts or calling the model. SelfGraph never indexes the current file. [Graph retrieval](../eval/cceval_ctx.py) takes 4 ms per question at the median (13 ms at p95) after indexing.
 
 The [scored run](../eval/results/layer6_cceval.json) used SQLite. The HydraDB parity check is in progress. Both stores produced byte-identical contexts on every task checked so far ([L6 parity n]).
 

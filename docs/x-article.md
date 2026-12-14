@@ -16,7 +16,7 @@ I built HeadsUp to warn me when another team changes something my ticket depends
 
 For [Layer 6](../eval/PREREG_CCEVAL.md), I took a seeded sample of 400 tasks across 211 repositories from the official CrossCodeEval Python test set. Each task asks the model to finish a line that depends on another file.
 
-I removed the current file before indexing the repository. HeadsUp can read the code before the cursor in the prompt. It uses imports and clues about the object's type to look up definitions in the other files. Once the index is ready, that lookup takes about 5 ms per question.
+I removed the current file before indexing the repository. HeadsUp can read the code before the cursor in the prompt. It uses imports and clues about the object's type to look up definitions in the other files. Once the index is ready, that lookup takes 4 ms per question at the median.
 
 I tried different ways to divide the space on 100 separate development tasks. I checked how many names from each reference answer appeared in the retrieved code. I froze the design before building any test context or making any model call.
 

@@ -14,7 +14,7 @@ The [market evidence](market-evidence.md) points to more work arriving at review
 
 ## Two jobs per seat
 
-**Give the agent better context.** In [Layer 6](../README.md#results), we replaced half the vector search context with definitions from the graph. On 400 Python tasks from CrossCodeEval, exact match rose from 39.5% to 49.0%. That is **9.5 percentage points**, or about 24% more correct completions at the same token budget with the same model. Graph retrieval took about 5 ms after indexing. The [saved results](../eval/results/layer6_cceval.json) report token counts, so we cannot compare dollar charges.
+**Give the agent better context.** In [Layer 6](../README.md#results), we replaced half the vector search context with definitions from the graph. On 400 Python tasks from CrossCodeEval, exact match rose from 39.5% to 49.0%. That is **9.5 percentage points**, or about 24% more correct completions at the same token budget with the same model. Graph retrieval took 4 ms at the median after indexing. The [saved results](../eval/results/layer6_cceval.json) report token counts, so we cannot compare dollar charges.
 
 **Warn teams before changes collide.** In a [live SelfGraph scan](live/hydra-db-selfgraph.md), 32 open PRs yielded 31 overlapping pairs. Six shared no source file. Only a call edge connected them, as when one PR changed `as_input` and another changed its caller `check_settings`. The scan established neither team boundaries nor breakage.
 

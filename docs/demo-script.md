@@ -29,7 +29,7 @@ In Claude Code, use the `headsup` stdio server running `.venv\Scripts\python.exe
 
 **Screen** Show the [frozen design](../eval/PREREG_CCEVAL.md#change-log). Highlight the graph share, then the vector snippets. Show the following captions in sequence.
 
-- Current file excluded from the index. Graph retrieval takes about 5 ms per question after indexing.
+- Current file excluded from the index. Graph retrieval takes 4 ms per question at the median after indexing.
 - Exact McNemar p < 0.0001. Edit similarity +3.6 points (95% CI +2.1 to +5.2).
 - Scored on SQLite. HydraDB check in progress. Identical contexts on every task checked so far ([L6 parity n]).
 

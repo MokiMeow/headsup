@@ -63,7 +63,7 @@ So far it doesn't beat vector on [Layer 4, SWE-bench Lite Django](../eval/PREREG
 
 ### What does it cost?
 
-After indexing, graph retrieval takes about 5 ms per Layer 6 question. Median model time was 5.9 seconds for HeadsUp and 6.3 seconds for vector. The model reported median total inputs of 22,048 and 22,042 tokens respectively. Those counts cover the whole request. The matched budget applies to cross-file text.
+After indexing, graph retrieval takes 4 ms per Layer 6 question at the median (13 ms at p95). Median model time was 5.9 seconds for HeadsUp and 6.3 seconds for vector. The model reported median total inputs of 22,048 and 22,042 tokens respectively. Those counts cover the whole request. The matched budget applies to cross-file text.
 
 A pre-flight briefing takes about 1 to 4 seconds with the graph loaded and makes no model call. We used a subscription for the model runs, so we don't have a bill per question.
 

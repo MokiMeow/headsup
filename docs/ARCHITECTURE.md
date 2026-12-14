@@ -155,7 +155,7 @@ different operations.
 | Django snapshot and loaded briefing | 869 files, over 30,000 entities, about 1 to 4 seconds per briefing | [README](../README.md) |
 | Layer 1 HydraDB v2fix graph arm | 474.3 ms median retrieval across 205 queries | [Cost table](cost.md) |
 | Layer 5 HeadsUp | 40 ms median and 90 ms p90 retrieval, 7.1 s median and 9.8 s p90 run time across 147 questions | [Cost table](cost.md) |
-| CrossCodeEval Python | SQLite indexing median 0.5 s per repo, retrieval about 5 ms per question after indexing | [README](../README.md) |
+| CrossCodeEval Python | SQLite indexing median 0.5 s per repo, retrieval 4 ms median, 13 ms p95 per question after indexing | [README](../README.md) |
 | CrossCodeEval exact match, 400 paired tasks | Vector 39.5%, graph 42.8%, hybrid 49.0%. Hybrid versus vector gained 9.5 points, 95% interval +5.8 to +13.3 | [README](../README.md) |
 
 - **Missing results.** Check the store, namespace, indexed file counts, unresolved

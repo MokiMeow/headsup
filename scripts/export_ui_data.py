@@ -9,6 +9,9 @@ run on hydra-db/selfgraph's open pull requests).
 from __future__ import annotations
 
 import json
+import random
+import statistics
+import subprocess
 import sys
 from pathlib import Path
 
@@ -26,6 +29,67 @@ def tail(text: str, n: int) -> list[str]:
 
 def head_lines(text: str, n: int) -> list[str]:
     return [ln for ln in text.splitlines() if ln.strip()][:n]
+
+
+def paired_bootstrap(a: list[float], b: list[float], boot: int = 10000, seed: int = 42) -> dict:
+    """Same procedure as eval/run_layer1.py (seed 42, 10,000 resamples)."""
+    rng = random.Random(seed)
+    n = len(a)
+    diffs = [x - y for x, y in zip(a, b)]
+    means = sorted(sum(diffs[rng.randrange(n)] for _ in range(n)) / n for _ in range(boot))
+    return {"diff": sum(diffs) / n, "ci": [means[int(0.025 * boot)], means[int(0.975 * boot) - 1]],
+            "wins": sum(d > 0 for d in diffs), "losses": sum(d < 0 for d in diffs)}
+
+
+# Published CrossCodeEval Python exact-match gains of structure-aware retrieval over each paper's own text-search
+# baseline. Not rerun here; different models. Sources: arXiv 2509.25257 (RANGER, Table 3) and 2408.03910 (CodexGraph).
+PUBLISHED = [
+    {"label": "CodexGraph, GPT-4o", "gain": 6.7, "source": "arXiv 2408.03910"},
+    {"label": "RANGER, CodeLlama-7B", "gain": 6.8, "source": "arXiv 2509.25257"},
+    {"label": "RANGER, DeepSeek-Coder-7B", "gain": 7.7, "source": "arXiv 2509.25257"},
+    {"label": "RANGER, StarCoder-7B", "gain": 8.5, "source": "arXiv 2509.25257"},
+]
+
+
+def l4_facts() -> dict | None:
+    """Layer 4 control (SWE-bench Lite, Django). Marked partial until all 114 instances are scored."""
+    p = ROOT / "eval/results/layer4_lite_sqlite.json"
+    if not p.exists():
+        return None
+    d = json.loads(p.read_text(encoding="utf-8"))
+    keep = ("file@1", "fn_recall@5", "median_input_tokens", "median_seconds")
+    return {"n": d["n"], "total": 114, "arms": {a: {k: d["arms"][a][k] for k in keep} for a in d["arms"]}}
+
+
+def facts(res: dict, live: dict) -> dict:
+    """Every number the UI prints, derived from committed result files. tests/test_ui_facts.py recomputes it."""
+    ctx = [json.loads(f.read_text(encoding="utf-8"))["seconds"] for f in (ROOT / "eval/layer6/ctx_test").glob("*.json")]
+    ret = sorted(c["retrieve"] for c in ctx)
+    idx = sorted(c["index"] for c in ctx)
+    l1 = json.loads((ROOT / "eval/results/layer1_sqlite.json").read_text(encoding="utf-8"))
+    pq = json.loads((ROOT / "eval/results/layer1_sqlite_per_query.json").read_text(encoding="utf-8"))
+    l1h = json.loads((ROOT / "eval/results/layer1_hydradb_v2fix.json").read_text(encoding="utf-8"))
+    qs = sorted(pq["headsup"])
+    l1_tests = {m: paired_bootstrap([pq["headsup"][q][m] for q in qs], [pq["hybrid"][q][m] for q in qs])
+                for m in ("recall@5", "precision@5", "ndcg@10")}
+    l2 = json.loads((ROOT / "eval/layer2/summary.json").read_text(encoding="utf-8"))
+    out = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", "tests"],
+                         cwd=ROOT, capture_output=True, text=True).stdout
+    n_tests = sum("::" in ln for ln in out.splitlines())
+    return {
+        "l6": {"n": res["n_tasks"], "arms": res["arms"], "tests": res["tests"], "sensitivity": res.get("sensitivity", {}),
+               "rows": sum(a["n"] for a in res["arms"].values()),
+               "retrieve_ms": {"median": round(statistics.median(ret) * 1000, 1), "p95": round(ret[int(0.95 * len(ret))] * 1000, 1)},
+               "index_s": {"median": round(statistics.median(idx), 2)}},
+        "l1": {"n": l1["n_queries"], "arms": {k: l1["arms"][k] for k in ("bm25", "dense", "hybrid", "headsup")},
+               "tests": l1_tests, "hydradb_headsup": l1h["arms"]["headsup"]},
+        "l2": l2,
+        "live": {"repo": live["repo"], "open_prs": live["open_prs"], "pairs": len(live["collisions"]),
+                 "hidden": live["hidden_collisions"]},
+        "l4": l4_facts(),
+        "published": PUBLISHED,
+        "unit_tests": n_tests,
+    }
 
 
 def main() -> None:
@@ -63,6 +127,7 @@ def main() -> None:
     (OUT / "cceval.json").write_text(json.dumps(out, indent=0), encoding="utf-8")
     live = json.loads((ROOT / "docs" / "live" / "hydra-db-selfgraph.json").read_text(encoding="utf-8"))
     (OUT / "live.json").write_text(json.dumps(live, indent=0), encoding="utf-8")
+    (OUT / "facts.json").write_text(json.dumps(facts(res, live), indent=1), encoding="utf-8")
     print(f"cceval cases {len(cases)} (wins {sum(c['outcome'] == 'win' for c in cases)}, "
           f"losses {sum(c['outcome'] == 'loss' for c in cases)}); live pairs {len(live['collisions'])}")
 
