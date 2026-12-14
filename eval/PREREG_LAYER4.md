@@ -56,3 +56,11 @@ contaminated (reported, scored as is). A process error gets one retry; timeouts 
 
 ## Store
 Contexts are built on SQLite for speed, then the graph arms are rebuilt on HydraDB and compared byte for byte.
+
+## Change log (all before any Lite inference)
+- 2026-12-14 18:40 IST: unit embeddings are precomputed on the GPU (`eval/gpu_embed.py`, same model and
+  fastembed version, onnxruntime CUDA) into the cache the builder reads, because CPU embedding ran at about
+  8 units/s. Checked on 33 units of `django/utils/text.py`: minimum cosine to the CPU vectors 0.9999974.
+  Units embedded before this change came from the CPU; both are in the cache and either is used as found.
+- The dev build was cut short to keep memory under the laptop's limit; it is rerun from the cache, and the
+  graph share is chosen on whatever dev instances finish, with the count reported.
