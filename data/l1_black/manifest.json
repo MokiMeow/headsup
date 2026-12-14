@@ -1,0 +1,18 @@
+{
+ "repo": "psf/black",
+ "snapshot_sha": "6afc958c2591bde57e9ff1c10896e8e2ff5b0dd1",
+ "listed_merged": 1200,
+ "eligible": 573,
+ "selected": 250,
+ "authors": 117,
+ "oldest_merged": "2026-05-28T19:18:52Z",
+ "newest_merged": "2026-12-09T20:20:18Z",
+ "empty_source_diffs": 0,
+ "prs_sha256": "7f7e3cba5ac83ce811945805018f1f6101f8ac0b11fe56e8cecb70b6525d1dd1",
+ "fetch_seconds": 118.0,
+ "patches_committed": true,
+ "index_seconds": 5.5,
+ "index": {
+  "ignored": 15
+ }
+}

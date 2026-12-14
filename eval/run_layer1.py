@@ -97,19 +97,23 @@ async def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--store", default="sqlite", choices=["sqlite", "hydradb"])
     ap.add_argument("--tag", default="")
-    ap.add_argument("--dataset", default="django", choices=["django", "pytest"],
-                    help="pytest: the replication in eval/PREREG_L1_PYTEST.md")
+    sys.path.insert(0, str(ROOT / "eval"))
+    from l1_repos import REPOS
+
+    ap.add_argument("--dataset", default="django", choices=["django", *REPOS],
+                    help="a replication repository: eval/PREREG_L1_PYTEST.md, eval/PREREG_L1_MULTI.md")
     args = ap.parse_args()
 
-    if args.dataset == "pytest":
+    if args.dataset != "django":
         from headsup import prs as prs_mod
         from headsup.prs import load_jsonl_prs
 
-        prs_mod.use_layout("pytest")
-        CodeGraph.use_layout("pytest")
-        prs = load_jsonl_prs(ROOT / "data" / "l1_pytest" / "prs.jsonl")
+        cfg = REPOS[args.dataset]
+        prs_mod.set_layout(cfg["code_prefixes"], cfg["exclude"])
+        CodeGraph.set_layout(cfg["path_prefixes"], cfg["module_roots"])
+        prs = load_jsonl_prs(ROOT / "data" / f"l1_{args.dataset}" / "prs.jsonl")
         labels = primary_labels(prs)
-        labels2 = {n: set() for n in prs}  # no STALE validation exists for pytest
+        labels2 = {n: set() for n in prs}  # no STALE validation exists outside Django
     else:
         prs = load_prs()
         labels = primary_labels(prs)
@@ -145,8 +149,8 @@ async def main() -> None:
     # graph
     from headsup.store import open_graph
 
-    graph = (open_graph(args.store, namespace="l1_pytest", sqlite_file="l1_pytest.sqlite") if args.dataset == "pytest"
-             else open_graph(args.store))
+    graph = (open_graph(args.store, namespace=f"l1_{args.dataset}", sqlite_file=f"l1_{args.dataset}.sqlite")
+             if args.dataset != "django" else open_graph(args.store))
     cg = CodeGraph(graph)
     await cg.load()
     touched = {n: cg.touched_entities(touched_names(prs[n].patch)) for n in nums}
@@ -226,6 +230,10 @@ async def main() -> None:
         record("graph_control", q, r_graph0, t_seed + time.perf_counter() - t)
 
         record("headsup", q, rrf(r_hybrid, r_graph), 0.0)
+        # v2 candidates (eval/PREREG_L1_MULTI.md): fusions of existing arms, selected on dev repositories only
+        record("v2_pop", q, rrf(r_hybrid, r_graph, r_pop), 0.0)
+        record("v2_flat", q, rrf(r_bm25, r_dense, r_graph), 0.0)
+        record("v2_flatpop", q, rrf(r_bm25, r_dense, r_graph, r_pop), 0.0)
         record("headsup_control", q, rrf(r_hybrid, r_graph0), 0.0)
 
         oracle = sorted(cands, key=lambda c: (c not in labels[q], c))
@@ -264,7 +272,7 @@ async def main() -> None:
     }
     out = ROOT / "eval" / "results"
     out.mkdir(parents=True, exist_ok=True)
-    tag = f"layer1{'_pytest' if args.dataset == 'pytest' else ''}_{args.store}{'_' + args.tag if args.tag else ''}"
+    tag = f"layer1{'' if args.dataset == 'django' else '_' + args.dataset}_{args.store}{'_' + args.tag if args.tag else ''}"
     (out / f"{tag}.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     (out / f"{tag}_per_query.json").write_text(
         json.dumps({arm: dict(zip(map(str, nums), rows)) for arm, rows in per_arm.items()}), encoding="utf-8"

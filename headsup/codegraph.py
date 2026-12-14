@@ -64,6 +64,10 @@ class CodeGraph:
     def use_layout(cls, name: str) -> None:
         cls.PATH_PREFIXES, cls.MODULE_ROOTS = {"django": (("django/",), ("",)), "pytest": (("src/",), ("", "src/"))}[name]
 
+    @classmethod
+    def set_layout(cls, path_prefixes: tuple[str, ...], module_roots: tuple[str, ...]) -> None:
+        cls.PATH_PREFIXES, cls.MODULE_ROOTS = tuple(path_prefixes), tuple(module_roots)
+
     def __init__(self, graph: SelfGraph):
         self.g = graph
         self.by_name: dict[str, set[str]] = defaultdict(set)  # last name component -> decl ids

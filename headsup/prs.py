@@ -31,11 +31,17 @@ def clean_text(text: str) -> str:
 # use_layout("pytest") switches to pytest's src/ layout for the Layer 1 replication (eval/PREREG_L1_PYTEST.md).
 LAYOUTS = {"django": ("django/",), "pytest": ("src/_pytest/", "src/pytest/")}
 CODE_PREFIXES: tuple[str, ...] = LAYOUTS["django"]
+EXCLUDES: tuple[str, ...] = ()  # extra path fragments that are not source (eval/l1_repos.py); none for Django
 
 
 def use_layout(name: str) -> None:
     global CODE_PREFIXES
     CODE_PREFIXES = LAYOUTS[name]
+
+
+def set_layout(code_prefixes: tuple[str, ...], excludes: tuple[str, ...] = ()) -> None:
+    global CODE_PREFIXES, EXCLUDES
+    CODE_PREFIXES, EXCLUDES = tuple(code_prefixes), tuple(excludes)
 
 
 def is_code_file(path: str) -> bool:
@@ -44,6 +50,7 @@ def is_code_file(path: str) -> bool:
         and path.endswith(".py")
         and "/tests/" not in path
         and not path.startswith("django/tests/")
+        and not any(x in path for x in EXCLUDES)
     )
 
 

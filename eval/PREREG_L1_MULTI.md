@@ -26,6 +26,17 @@ These three repositories are also the held-out set for any later HeadsUp ranking
 designed on Django and pytest data, must be committed in full before it is run on these three, and is reported
 next to v1 whatever the outcome. v1 stays the result of record.
 
+## v2 candidates and the selection rule (committed before any candidate is scored anywhere)
+Three candidate rankings, all reciprocal rank fusion (k=60) of existing arms, no new parameters:
+- `v2_pop`: hybrid + graph + popularity (a query-independent prior: PRs that touch often-edited files collide more)
+- `v2_flat`: bm25 + dense + graph (flat fusion instead of nesting bm25 and dense inside hybrid)
+- `v2_flatpop`: bm25 + dense + graph + popularity
+Selection: run all three on the dev repositories only (Django run 2 code, pytest). Pick the candidate with the highest
+mean of (precision@5 + nDCG@10) averaged over the two dev repositories. Ties go to the simpler candidate (fewer inputs).
+The chosen one is then scored on the held-out repositories (black, pydantic, Sentry) exactly once and reported next
+to v1. black's v1 numbers were seen before this rule was written; its v2 numbers were not, and no v2 number exists for
+any repository yet. v1 (`headsup`) stays the result of record.
+
 ## Licence handling
 pytest, pydantic and black are MIT: their PR diffs are committed as data. Sentry is FSL-licensed: only PR numbers,
 metadata hashes and the manifest are committed; `scripts/fetch_l1_repo.py --repo sentry` rebuilds the diffs.
