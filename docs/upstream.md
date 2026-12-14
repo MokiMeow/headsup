@@ -5,18 +5,23 @@ problems in the stack itself. Two are fixed as SelfGraph patches, written agains
 (c727aca6) with SelfGraph's own test suite. The third is a HydraDB behaviour, measured and written up for the
 maintainers. None of these patches is submitted yet; both are on local branches in `vendor/selfgraph-perf`.
 
-## Result: SelfGraph's own `graph.search`, 26x faster, identical results
+## Result: SelfGraph's own `graph.search`, 10x faster, identical results
 
-Measured on SelfGraph `main` with nothing from HeadsUp loaded: 120 searches (PR titles as queries, entity types
-Function/Class/Method, k=20) over a copy of the indexed pydantic graph. Results compared hit for hit, score for score.
+Measured on SelfGraph `main` (c727aca6) with nothing from HeadsUp loaded: 120 searches (PR titles as queries, entity
+types Function/Class/Method, k=20) over a copy of the indexed pydantic graph, each state in a fresh git worktree and
+a fresh process. Results compared hit for hit, score for score against `main`.
 
-| SelfGraph `main` | Median per search | Speedup | Same hits and scores |
-|---|---:|---:|---|
-| as released | 242 ms | 1.0x | |
-| + label-scan fix | 33.3 ms | 7.3x | yes |
-| + seed tables | **9.3 ms** | **26x** | yes, 120 / 120 |
+| SelfGraph `main` | Median per search | p95 | Speedup | Same hits and scores |
+|---|---:|---:|---:|---|
+| as released | 74.3 ms | 83.4 ms | 1.0x | |
+| + patch 1 (label scan) | 26.7 ms | 35.5 ms | 2.8x | yes, 120 / 120 |
+| + patches 1 and 2 (seed tables) | **7.4 ms** | 16.5 ms | **10.0x** | yes, 120 / 120 |
 
-Script: `scripts/bench_upstream_scan.py` (run with `PYTHONPATH` pointing at a SelfGraph checkout of each branch).
+Reproduce: `python scripts/bench_upstream_scan.py --selfgraph-git <a SelfGraph clone> --graph data/l1_pydantic.sqlite
+--ns l1_pydantic --prs data/l1_pydantic/prs.jsonl`. It applies the patch files in [docs/upstream/](upstream/) to
+fresh worktrees and writes [eval/results/upstream_search_speed.json](../eval/results/upstream_search_speed.json).
+An earlier, unrecorded run on the same graph measured 242 ms to 9.3 ms while the machine was short of memory; the
+recorded numbers above replace it.
 
 ### Patch 1: `perf(sqlite): read plain label scans through nodes_label` (branch `perf/sqlite-label-scan`)
 Every search reads the 16 `WriteGeneration` nodes that say whether the search index is still valid. SQLite answered

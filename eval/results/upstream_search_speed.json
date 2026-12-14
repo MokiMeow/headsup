@@ -1,0 +1,25 @@
+{
+ "base": "c727aca6",
+ "graph": "data\\l1_pydantic.sqlite",
+ "queries": 120,
+ "states": {
+  "main": {
+   "median_ms": 74.3,
+   "p95_ms": 83.4,
+   "identical_to_main": true,
+   "speedup_vs_main": 1.0
+  },
+  "main + label-scan": {
+   "median_ms": 26.7,
+   "p95_ms": 35.5,
+   "identical_to_main": true,
+   "speedup_vs_main": 2.8
+  },
+  "main + both": {
+   "median_ms": 7.4,
+   "p95_ms": 16.5,
+   "identical_to_main": true,
+   "speedup_vs_main": 10.0
+  }
+ }
+}
