@@ -1,0 +1,18 @@
+{
+ "repo": "pydantic/pydantic",
+ "snapshot_sha": "42b926def1c5980216035d0144c5f365fbd8791b",
+ "listed_merged": 1200,
+ "eligible": 509,
+ "selected": 250,
+ "authors": 64,
+ "oldest_merged": "2026-01-22T09:29:13Z",
+ "newest_merged": "2026-12-11T19:53:47Z",
+ "empty_source_diffs": 0,
+ "prs_sha256": "3cf3111d17185fcb39c92744ddad7ee1d94bd61dc3b4ac09e2cfc41f11945b18",
+ "fetch_seconds": 91.1,
+ "patches_committed": true,
+ "index_seconds": 63.6,
+ "index": {
+  "ignored": 19
+ }
+}
