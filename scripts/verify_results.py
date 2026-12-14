@@ -87,6 +87,14 @@ def speed() -> None:
     check("startup: snapshot briefings identical", st["briefings_identical"] == st["tasks"] == 205, str(st))
 
 
+def upstream() -> None:
+    u = read(RES / "upstream_search_speed.json")
+    m = u["states"]["main"]["median_ms"]
+    for name, st in u["states"].items():
+        check(f"upstream search: {name} identical to main", st["identical_to_main"] is True, str(st))
+        check(f"upstream search: {name} ratio", abs(m / st["median_ms"] - st["speedup_vs_main"]) < 0.06, str(st))
+
+
 def parity() -> None:
     p = read(RES / "layer6_hydradb_parity.json")
     rows = p["tasks"]
@@ -109,7 +117,7 @@ def parity() -> None:
 
 
 def main() -> int:
-    for step in (l1_tables, v2_selection, walk_ablation, ui_facts, speed, parity):
+    for step in (l1_tables, v2_selection, walk_ablation, ui_facts, speed, upstream, parity):
         try:
             step()
         except FileNotFoundError as e:
