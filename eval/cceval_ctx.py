@@ -238,7 +238,7 @@ def pack(frags: list[tuple[str, list[str]]], budget: int) -> str:
     return text
 
 
-async def graph_context(cg: CodeGraph, repo: Path, task: dict, budget: int) -> tuple[str, dict]:
+async def graph_context(cg: CodeGraph, repo: Path, task: dict, budget: int, edges: bool = True) -> tuple[str, dict]:
     rs = Resolver(cg)
     prompt, cur = task["prompt"], task["meta"]["file"]
     alias: dict[str, str] = {}  # name in the current file -> entity id or "file:<path>"
@@ -313,7 +313,7 @@ async def graph_context(cg: CodeGraph, repo: Path, task: dict, budget: int) -> t
     for e in set(alias.values()):
         bump(e, 0.2)
     # 4. graph edges: a class's bases inherit part of its score
-    for e in sorted(score, key=lambda x: -score[x])[:6]:
+    for e in (sorted(score, key=lambda x: -score[x])[:6] if edges else []):
         if e.startswith("class:") and e in cg.span:
             for b in await rs.bases(e):
                 bump(b, 0.5 * score[e])
@@ -375,12 +375,12 @@ def proxy(gt: str, ctx: str) -> float | None:
     return sum(1 for t in ids if re.search(r"\b" + re.escape(t) + r"\b", ctx)) / len(ids)
 
 
-async def main(part: str, store: str = "sqlite", limit: int | None = None) -> None:
+async def main(part: str, store: str = "sqlite", limit: int | None = None, edges: bool = True) -> None:
     tasks = load_tasks()
     ids = json.loads((DATA / ("dev100.json" if part == "dev" else "test400.json")).read_text(encoding="utf-8"))
     if limit:
         ids = ids[:limit]
-    out_dir = OUT / (f"ctx_{part}" + ("" if store == "sqlite" else f"_{store}"))
+    out_dir = OUT / (f"ctx_{part}" + ("" if store == "sqlite" else f"_{store}") + ("" if edges else "_noedges"))
     out_dir.mkdir(parents=True, exist_ok=True)
     by_repo: dict[str, list[str]] = {}
     for t in ids:
@@ -416,7 +416,7 @@ async def main(part: str, store: str = "sqlite", limit: int | None = None) -> No
                 await cg.load()
                 budget = ntok(task["vector"])
                 t1 = time.perf_counter()
-                ctx, info = await graph_context(cg, repo, task, budget)
+                ctx, info = await graph_context(cg, repo, task, budget, edges=edges)
                 t_ret = time.perf_counter() - t1
                 git(repo, "checkout", "-q", "-f", sha)
                 both = hybrid(ctx, task, budget)
@@ -441,5 +441,6 @@ if __name__ == "__main__":
     ap.add_argument("--part", choices=["dev", "test"], required=True)
     ap.add_argument("--store", choices=["sqlite", "hydradb"], default="sqlite")
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--no-edges", action="store_true", help="ablation: skip the EXTENDS traversal step")
     a = ap.parse_args()
-    asyncio.run(main(a.part, a.store, a.limit))
+    asyncio.run(main(a.part, a.store, a.limit, edges=not a.no_edges))

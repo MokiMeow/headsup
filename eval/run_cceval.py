@@ -30,7 +30,7 @@ RUNS = OUT / "runs_test.jsonl"
 SCHEMA_FILE = OUT / "schema.json"
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["completion"],
           "properties": {"completion": {"type": "string"}}}
-ARMS = ["vector", "headsup", "none", "graph_only"]
+ARMS = ["vector", "headsup", "none", "graph_only", "headsup_noedges"]
 PROMPT = """You are completing Python code in a repository.
 {context}# Current file: {path}
 {prompt}
@@ -88,8 +88,12 @@ def call(prompt: str) -> dict:
 
 def contexts(tid: str, tasks: dict) -> dict[str, str]:
     rec = json.loads((OUT / "ctx_test" / (tid.replace("/", "__") + ".json")).read_text(encoding="utf-8"))
-    return {"none": "", "vector": tasks[tid]["vector"] + "\n", "headsup": rec["headsup"] + "\n",
-            "graph_only": rec["graph_only"] + "\n"}
+    out = {"none": "", "vector": tasks[tid]["vector"] + "\n", "headsup": rec["headsup"] + "\n",
+           "graph_only": rec["graph_only"] + "\n"}
+    ne = OUT / "ctx_test_noedges" / (tid.replace("/", "__") + ".json")
+    if ne.exists():
+        out["headsup_noedges"] = json.loads(ne.read_text(encoding="utf-8"))["headsup"] + "\n"
+    return out
 
 
 def run(arms: list[str], workers: int) -> None:
@@ -208,7 +212,7 @@ def report() -> None:
             "median_seconds": secs[len(secs) // 2], "median_input_tokens": intok[len(intok) // 2],
         }
     for a, b in (("headsup", "vector"), ("graph_only", "vector"), ("vector", "none"), ("headsup", "none"),
-                 ("headsup", "graph_only")):
+                 ("headsup", "graph_only"), ("headsup", "headsup_noedges")):
         if a in arms and b in arms:
             ts = [t for t in ids if (t, a) in rows and (t, b) in rows]
             sa, sb = em_rows(a, ts), em_rows(b, ts)
