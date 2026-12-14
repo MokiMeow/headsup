@@ -1,4 +1,4 @@
-From a388fd922d8fa30519ac2a641445758156dfad4c Mon Sep 17 00:00:00 2001
+From a80dcb2550b842a59106e135cc3e3eb481cbaa87 Mon Sep 17 00:00:00 2001
 From: HeadsUp author
 Date: Tue, 15 Dec 2026 01:23:31 +0530
 Subject: [PATCH] perf(search): score seeds through per-index postings instead
@@ -6,19 +6,19 @@ Subject: [PATCH] perf(search): score seeds through per-index postings instead
 
 retrieval._index_scores walked every seeding document per query (type check, stem lookup and substring test per query term). The seed index now gets inverted lookups built once and dropped with it: stem postings, a whole-name table and a NUL-joined text with offsets so substring hits come from str.find. Scores still come from the same functions in the same order, so results are identical (tests/test_seed_scan_tables.py compares 200 random queries against the entry loop, with and without type and other filters). search passes its type filter as _seedscan.TypeKeep so it is decided once per type.
 ---
- src/selfgraph/_seedscan.py     | 127 +++++++++++++++++++++++++++++++++
+ src/selfgraph/_seedscan.py     | 131 +++++++++++++++++++++++++++++++++
  src/selfgraph/retrieval.py     |  54 +++++++++++++-
  tests/test_seed_scan_tables.py |  63 ++++++++++++++++
- 3 files changed, 242 insertions(+), 2 deletions(-)
+ 3 files changed, 246 insertions(+), 2 deletions(-)
  create mode 100644 src/selfgraph/_seedscan.py
  create mode 100644 tests/test_seed_scan_tables.py
 
 diff --git a/src/selfgraph/_seedscan.py b/src/selfgraph/_seedscan.py
 new file mode 100644
-index 00000000..661661d6
+index 00000000..a72768b4
 --- /dev/null
 +++ b/src/selfgraph/_seedscan.py
-@@ -0,0 +1,127 @@
+@@ -0,0 +1,131 @@
 +"""Inverted lookups over a namespace's seed index, so a search scores only the entries that can match.
 +
 +retrieval._index_scores used to walk every seeding document per query: a type check, a stem lookup per query
@@ -40,7 +40,7 @@ index 00000000..661661d6
 +from collections.abc import Callable
 +from typing import Any
 +
-+_GREP_CACHE_MAX = 10_000_000  # cached substring hits over all terms, 4 bytes each (about 40 MB at most)
++_GREP_CACHE_MAX = 10_000_000
 +
 +
 +class TypeKeep:
@@ -60,7 +60,11 @@ index 00000000..661661d6
 +
 +
 +class SeedTables:
-+    """The lookups for one seed index (a list of (Entity, folded, length, counts, name) entries)."""
++    """The lookups for one seed index (a list of (Entity, folded, length, counts, name) entries).
++
++    Substring hits are cached per term up to _GREP_CACHE_MAX indices in total. Only the newest seed index keeps
++    tables, since a namespace write replaces its seed index.
++    """
 +
 +    def __init__(self, entries: list) -> None:
 +        self.entries = entries
@@ -143,7 +147,7 @@ index 00000000..661661d6
 +    if not SeedTables.usable(entries):
 +        return None
 +    built = SeedTables(entries)
-+    _TABLES.clear()  # a seed index is replaced when its namespace is written; keep only the newest
++    _TABLES.clear()
 +    _TABLES[id(entries)] = built
 +    return built
 diff --git a/src/selfgraph/retrieval.py b/src/selfgraph/retrieval.py

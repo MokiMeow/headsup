@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # index), and on the Django graph it walks all 139,749 nodes of the namespace: about 95 ms of a 180 ms briefing.
 # The (label, ns, id) index that answers it in 0.03 ms already exists; this hint makes the planner use it, as the
 # store already does for its target_id and source_id indexes. Same SQL, same rows (tests/test_store_hint.py); only
-# the plan changes. Reported upstream as a candidate fix.
+# the plan changes. Prepared as a SelfGraph patch (docs/upstream/), not yet submitted.
 _LABEL_SCAN = "FROM nodes n WHERE n.ns = ? AND n.label = ? ORDER BY "
 _LABEL_SCAN_HINTED = "FROM nodes n INDEXED BY nodes_label WHERE n.ns = ? AND n.label = ? ORDER BY "
 

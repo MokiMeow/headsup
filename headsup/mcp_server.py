@@ -59,7 +59,8 @@ async def cross_file_context(file: str, code_before_cursor: str, max_tokens: int
 
     from .context import cross_file_context as ctx
 
-    text, info = await ctx(Path(os.environ.get("HEADSUP_REPO", ".")), file, code_before_cursor, max_tokens)
+    text, info = await ctx(Path(os.environ.get("HEADSUP_REPO", ".")), file, code_before_cursor, max_tokens,
+                           store=os.environ.get("HEADSUP_STORE", "hydradb"))
     return text or "No definitions from other files match the code before the cursor."
 
 

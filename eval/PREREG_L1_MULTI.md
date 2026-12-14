@@ -60,3 +60,6 @@ metadata hashes and the manifest are committed; `scripts/fetch_l1_repo.py --repo
   under src/sentry/), so the Sentry set has 184 PRs, not 250. All 184 were used; nothing else changed.
 - Sentry result (held-out, scored once): v2_flat minus hybrid, recall@5 +0.6 (-2.2 to +3.2), precision@5 +2.2
   (+0.0 to +4.3), nDCG@10 +2.6 (-0.1 to +5.2), MRR +2.4 (-1.7 to +6.3). Same direction, not clearly significant.
+- Correction after review: the ablation summary first omitted Sentry, whose held-out file already held
+  v2_flat_control. Sentry walk on minus walk off: recall@5 +2.4 (+0.8 to +4.3), precision@5 +2.7 (+0.7 to +5.1),
+  nDCG@10 +1.9 (+0.3 to +3.7), MRR +2.0 (-0.5 to +4.7). The walk helps on Sentry and not on the four libraries.

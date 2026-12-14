@@ -79,7 +79,7 @@ Statistics are paired bootstrap, 10,000 resamples, plus exact McNemar.
 code that depends on definitions in other files of the repository. It ships its own vector retrieval
 (OpenAI embeddings), which we use exactly as released. 400 Python test tasks (seeded sample, 211 repos),
 gpt-6.1-sol, identical prompt, and **the HeadsUp context is capped at the official vector context's o200k
-token count, task by task** (equal on 100 tasks, a few tokens smaller on the rest).
+token count, task by task** (equal on 100 tasks; smaller on the rest by a median of 5 tokens, at most 77).
 
 | Context | Exact match | Edit similarity | Identifier match | Median input tokens | Median seconds |
 |---|---|---|---|---|---|
@@ -108,7 +108,7 @@ token count, task by task** (equal on 100 tasks, a few tokens smaller on the res
 - Rerun: `python eval/run_cceval.py report` (from saved runs) or `make eval`.
 
 ### Layers 4 and 5 (controls): bug localization, where the graph does not help
-Same model per comparison, 8,000-token contexts, function recall@5. In Layers 4 and 5 the graph ties vector at locating bugs. SWE-bench Lite Django, all 114 issues: function recall@5 92.2% for HeadsUp vs 94.1% for vector (-2.0 points, 95% CI -5.9 to +2.0); the same run with gpt-6.3-astra ties at 96.6% each. SelfGraph's own issues, 377 of 425 scored when this was written: 65.8% vs 66.2% (-0.5, CI -2.7 to +1.8). The issue text alone finds the right Django file 93.9% of the time, so that task leaves little room for any retrieval; on SelfGraph, where the issue alone gets 38.0%, retrieval matters, and graph and vector help equally.
+Same model per comparison, 8,000-token contexts, function recall@5. In Layers 4 and 5 the graph ties vector at locating bugs. SWE-bench Lite Django, all 114 issues: function recall@5 92.2% for HeadsUp vs 94.1% for vector (-2.0 points, 95% CI -5.9 to +2.0); the same run with gpt-6.3-astra ties at 96.6% each. SelfGraph's own issues, 377 of 425 scored when this was written: 65.8% vs 66.2% (-0.5, CI -2.7 to +1.8). The issue text alone finds the right Django file 93.9% of the time, so that task leaves little room for any retrieval; on SelfGraph, where the issue alone reaches 38.0% function recall@5 (73.7% right file first; 360 of 377 issues have a function to score, Django 102 of 114), retrieval matters, and graph and vector help equally.
 
 ### Layer 1: which other PRs touch the same code? (STALE, 205 Django PRs, no LLM)
 The table shows the original SQLite run.
@@ -142,14 +142,27 @@ on black and pydantic, 250 merged PRs each, against hybrid vector search on the 
 Points over hybrid, 95% bootstrap CI; bold is significant. v2 wins the preregistered primary metric on both (v1 won it on pydantic only).
 pydantic is a clean hold-out; black's v1 numbers were seen before the v2 rule was written, so black tests the frozen v2 with prior knowledge of v1.
 The runner scores all three v2 candidates everywhere; only v2_flat was selected and only it is reported.
-**Where the gain comes from.** With the call-graph walk turned off (code-graph seeds only), v2 does as well or slightly
-better on all four repositories ([ablation](eval/results/layer1_v2_walk_ablation.json), declared before it ran). The
-gain comes from SelfGraph's code entities, which map task text onto the real functions, classes and files, not from
-multi-hop traversal. The same holds on CrossCodeEval, where the edge step off scored 49.25% vs 49.0%. v1 stays the result of record for Django; the [cross-repo table](eval/results/layer1_all_repos.json)
-has every arm. **Sentry**, a company's production monorepo (184 qualifying PRs from 51 authors, 9,000+ files indexed in 75
-minutes), is the third held-out repository and the honest miss: v2 points the same way (recall@5 +0.6, precision@5
-+2.2, nDCG@10 +2.6, MRR +2.4 over hybrid) but none of it is clearly significant (precision@5 CI +0.0 to +4.3), and the
-graph alone ranks below plain BM25 there. Large monorepos with many generic task titles are where this ranking helps least.
+**Sentry**, a company's production monorepo (184 qualifying PRs from 51 authors; 5,080 Python files indexed in 75
+minutes), is the third held-out repository: v2 points the same way (recall@5 +0.6, precision@5 +2.2, nDCG@10 +2.6,
+MRR +2.4 over hybrid) but none of it is clearly significant (precision@5 CI +0.0 to +4.3). v1 stays the result of
+record for Django. Pairwise tables: [v1 vs hybrid](eval/results/layer1_all_repos.json),
+[v2 vs hybrid](eval/results/layer1_all_repos_v2_flat_vs_hybrid.json).
+
+**Where the gain comes from.** A follow-up ablation, declared before it ran, turned the call-graph walk off inside v2
+(code-graph seeds only) on all five repositories ([results](eval/results/layer1_v2_walk_ablation.json)):
+
+| Walk on minus walk off | Recall@5 | Precision@5 | nDCG@10 |
+|---|---|---|---|
+| Django | -1.5 (-3.5 to +0.3) | -0.9 (-2.3 to +0.6) | -0.4 (-1.4 to +0.6) |
+| pytest | -0.6 (-1.3 to -0.1) | -0.6 (-1.4 to +0.2) | -0.8 (-1.4 to -0.2) |
+| black | +0.1 (-0.2 to +0.4) | -0.6 (-1.3 to +0.2) | -0.8 (-1.2 to -0.3) |
+| pydantic | -0.2 (-0.5 to +0.2) | -0.3 (-1.4 to +0.7) | -0.3 (-0.9 to +0.2) |
+| **Sentry** | **+2.4 (+0.8 to +4.3)** | **+2.7 (+0.7 to +5.1)** | **+1.9 (+0.3 to +3.7)** |
+
+On the four libraries the gain comes from SelfGraph's code entities, which map task text onto the real functions,
+classes and files; following call edges adds nothing or slightly hurts (CrossCodeEval agrees: edge step off 49.25% vs
+49.0%). On Sentry, the largest codebase, following call edges helps on three metrics. One repository is not a rule,
+but it is the case the walk was built for: many teams, many indirect callers.
 
 ### Layer 2: does a briefing stop a coding agent from breaking the merge? (STALE, 12 tasks, 36 agent runs)
 | Condition | Passed after merge | Silent break | Merge conflict |

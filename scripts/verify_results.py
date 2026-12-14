@@ -60,7 +60,7 @@ def boot(a, b, n=10000, seed=42):
 def walk_ablation() -> None:
     committed = read(RES / "layer1_v2_walk_ablation.json")["repos"]
     names = {"django": "layer1_sqlite_abl", "pytest": "layer1_pytest_sqlite_abl", "black": "layer1_black_sqlite_abl",
-             "pydantic": "layer1_pydantic_sqlite_abl"}
+             "pydantic": "layer1_pydantic_sqlite_abl", "sentry": "layer1_sentry_sqlite_heldout"}
     for repo, f in names.items():
         d = read(RES / f"{f}_per_query.json")
         qs = sorted(d["hybrid"])

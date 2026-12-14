@@ -88,7 +88,7 @@ def main() -> None:
         scroll(450)
         cap("Held-out repos: significant gains on pydantic and black; on Sentry's monorepo, same direction, not significant.", 5500)
         scroll(380)
-        cap("Briefings 40x faster with identical output. As SelfGraph patches, its own search gets 10x faster.", 5500)
+        cap("Briefings 40x faster with identical output. As SelfGraph patches, its own search gets about 10x faster.", 5500)
         scroll(900, 40, 3000)
         cap("Where the graph does not win, we say so. Reproduce everything with make eval.", 5000)
         cap("", 800)

@@ -4,22 +4,22 @@
  "queries": 120,
  "states": {
   "main": {
-   "median_ms": 74.3,
-   "p95_ms": 83.4,
+   "median_ms": 74.0,
+   "p95_ms": 83.6,
    "identical_to_main": true,
    "speedup_vs_main": 1.0
   },
   "main + label-scan": {
-   "median_ms": 26.7,
-   "p95_ms": 35.5,
+   "median_ms": 27.0,
+   "p95_ms": 35.4,
    "identical_to_main": true,
-   "speedup_vs_main": 2.8
+   "speedup_vs_main": 2.7
   },
   "main + both": {
-   "median_ms": 7.4,
-   "p95_ms": 16.5,
+   "median_ms": 7.6,
+   "p95_ms": 17.1,
    "identical_to_main": true,
-   "speedup_vs_main": 10.0
+   "speedup_vs_main": 9.7
   }
  }
 }
