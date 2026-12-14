@@ -22,6 +22,7 @@ async def _main(prompt: str) -> str:
     try:
         cg = CodeGraph(graph)
         await cg.load()
+        await cg.load_edges()  # in-memory call paths for explanations
         path = os.environ.get("HEADSUP_CHANGES")
         pool = json_pool(path) if path else (await graph_pool(graph) or stale_pool())
         b = await brief(cg, prompt, pool, max_items=3)

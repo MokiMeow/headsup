@@ -48,6 +48,13 @@ The [saved scan](docs/live/hydra-db-selfgraph.md) gives leads for review. We did
 
 `scripts/own_repo.py` turns each non-merge commit since `--since` and each unmerged local branch into a `Change` entity when it touches indexed code. On the author's [take-two repo](docs/own/take-two.md), it indexed 69 files in 8.4 s. Each briefing took under 0.6 s and showed which commits last changed the relevant code. This single-author repo illustrates what changed while I was away. It does not test cross-team coordination.
 
+## Speed
+
+A briefing on the Django graph went from a median 612 ms to **48 ms (12.9x)**, and all 205 benchmark briefings stayed
+identical. Three fixes, found by profiling: one in-memory path search instead of about 55 `find_path` queries per
+briefing; an `INDEXED BY` hint for a SQLite read that scanned 139,749 rows to find 16; and an exact rewrite of the
+seed scan that is checked score for score against SelfGraph's own. [How each was found and checked](docs/speed.md).
+
 ## How it uses SelfGraph and HydraDB
 | HeadsUp needs | SelfGraph / HydraDB feature |
 |---|---|
@@ -114,6 +121,11 @@ Precision@5 +8.7 points (95% CI +5.0 to +12.3) and nDCG@10 +8.2 (+3.9 to +12.2),
 Recall@5 was the primary measure. Its gain of 2.7 points was inconclusive (CI -0.8 to +6.1).
 Disabling traversal raised recall@5 slightly from 31.62% to 32.31% in the original SQLite run.
 The [corrected run](eval/RESULTS.md) had 30.82% recall@5 on both SQLite and HydraDB.
+
+**Replicated on a second codebase.** The same protocol, unchanged and committed before any data was fetched, on 250 merged
+[pytest](https://github.com/pytest-dev/pytest) PRs from 91 authors: precision@5 +5.5 points (95% CI +2.7 to +8.5) and
+nDCG@10 +5.5 (+2.8 to +8.3) over hybrid vector search, both significant; recall@5 +0.9, not significant; MRR -4.3, not
+significant. The effect is smaller than on Django and the walk again adds nothing. [Full results](eval/RESULTS_L1_PYTEST.md).
 
 ### Layer 2: does a briefing stop a coding agent from breaking the merge? (STALE, 12 tasks, 36 agent runs)
 | Condition | Passed after merge | Silent break | Merge conflict |

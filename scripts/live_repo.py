@@ -91,6 +91,7 @@ async def main(repo: str, store: str, limit: int) -> None:
                            limits={"files": 5000})
         cg = CodeGraph(g)
         await cg.load()
+        await cg.load_edges()  # in-memory call paths for explanations
         changes: list[Change] = []
         info = {}
         for pr in prs:

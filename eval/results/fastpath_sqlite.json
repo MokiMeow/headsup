@@ -1,0 +1,15 @@
+{
+ "store": "sqlite",
+ "tasks": 205,
+ "edges_load_s": 0.8,
+ "adjacency_nodes": 8049,
+ "adjacency_edges": 11246,
+ "db_median_ms": 533.0,
+ "db_p95_ms": 715.5,
+ "memory_median_ms": 179.8,
+ "memory_p95_ms": 271.4,
+ "speedup_median": 3.0,
+ "same_items_tiers_labels": 205,
+ "same_explanation_text": 205,
+ "diffs": []
+}

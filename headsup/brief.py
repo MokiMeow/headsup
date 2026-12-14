@@ -85,7 +85,20 @@ async def _why(cg: CodeGraph, seed_ids: list[str], flat: set[str], named: set[st
     for s in seed_ids[:6]:
         if s.startswith("file:"):
             continue
-        for t in sorted(targets)[:6]:
+        cand = sorted(targets)[:6]
+        if cg.adj is not None:  # in memory: one breadth-first search per seed covers every target
+            paths = cg.shortest_paths(s, set(cand))
+            for t in cand:
+                if t == s:  # the seed is itself a changed symbol: a direct match, never replaced by a path
+                    names = [cg.short(s)]
+                    if not best or len(names) < len(best):
+                        best = names
+                elif t in paths:
+                    names = [cg.short(x) for x in paths[t]]
+                    if not best or len(names) < len(best):
+                        best = names
+            continue
+        for t in cand:  # fallback: one find_path query per (seed, target) pair
             try:
                 p = await cg.g.find_path(s, t, max_depth=3, types=["CALLS", "CONSTRUCTS", "EXTENDS"])
             except Exception:

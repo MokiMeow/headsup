@@ -21,6 +21,7 @@ async def _brief(args: argparse.Namespace) -> int:
     try:
         cg = CodeGraph(graph)
         await cg.load()
+        await cg.load_edges()  # in-memory call paths for explanations
         pool = json_pool(args.changes) if args.changes else (await graph_pool(graph) or stale_pool())
         pool = since(pool, args.since)
         b = await brief(cg, args.task, pool, max_items=args.max)
@@ -46,6 +47,7 @@ async def _impact(args: argparse.Namespace) -> int:
         path, _, name = args.symbol.partition(":")
         cg = CodeGraph(graph)
         await cg.load()
+        await cg.load_edges()  # in-memory call paths for explanations
         ids = [i for i in cg.by_file.get(path, ()) if i.rsplit(":", 1)[-1].rsplit(".", 1)[-1] == name]
         for i in ids:
             res = await graph.code.impact(i, direction="in", max_depth=args.depth)

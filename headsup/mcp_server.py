@@ -29,6 +29,7 @@ async def _ready() -> tuple[CodeGraph, list]:
         graph = open_graph(os.environ.get("HEADSUP_STORE", "hydradb"))
         cg = CodeGraph(graph)
         await cg.load()
+        await cg.load_edges()  # in-memory call paths for explanations
         path = os.environ.get("HEADSUP_CHANGES")
         _state["cg"] = cg
         _state["pool"] = json_pool(path) if path else (await graph_pool(graph) or stale_pool())

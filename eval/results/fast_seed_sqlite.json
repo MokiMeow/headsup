@@ -1,0 +1,16 @@
+{
+ "tasks": 205,
+ "entities_indexed": 30791,
+ "scan_calls_compared": 210,
+ "scan_calls_identical": 210,
+ "scan_original_median_ms": 70.92,
+ "scan_fast_median_ms": 40.81,
+ "scan_fast_first_call_ms_incl_build": 248.3,
+ "scan_speedup_median": 1.7,
+ "briefing_before_median_ms": 100.93,
+ "briefing_before_p95_ms": 211.65,
+ "briefing_after_median_ms": 49.09,
+ "briefing_after_p95_ms": 194.87,
+ "briefings_identical": 205,
+ "note": "briefing_before already includes the in-memory path search (check_fastpath.py); the database-path briefing median is in fastpath_sqlite.json"
+}

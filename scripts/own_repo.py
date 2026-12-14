@@ -79,6 +79,7 @@ async def main(a: argparse.Namespace) -> None:
         t_index = time.perf_counter() - t0
         cg = CodeGraph(g)
         await cg.load()
+        await cg.load_edges()  # in-memory call paths for explanations
         pool: list[Change] = []
         for h in history(repo, a.since):
             tg = touched(cg, h["diff"])

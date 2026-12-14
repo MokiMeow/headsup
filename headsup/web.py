@@ -68,6 +68,7 @@ class Engine:
         self.graph = open_graph(store)
         self.cg = CodeGraph(self.graph)
         self.run(self.cg.load())
+        self.run(self.cg.load_edges())  # in-memory call paths for explanations
         self.pool = self.run(graph_pool(self.graph)) or stale_pool()
         counts = self.run(self.graph.readiness()).counts
         self.status = {"store": store, "counts": counts if isinstance(counts, dict) else str(counts),
