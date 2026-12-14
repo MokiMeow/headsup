@@ -169,44 +169,50 @@ def report() -> None:
             continue
         rows[(r["task_id"], r["arm"])] = r
     arms = [a for a in ARMS if any((t, a) in rows for t in ids)]
-    complete = [t for t in ids if all((t, a) in rows for a in arms)]
-    res = {"n_tasks": len(ids), "complete": len(complete), "duplicates_ignored": dup, "arms": {}, "tests": {}}
-    sc = {}
-    for a in arms:
-        s = []
-        for t in complete:
+    res = {"n_tasks": len(ids), "duplicates_ignored": dup, "arms": {}, "tests": {}}
+
+    def em_rows(a: str, ts: list[str]) -> list[dict]:
+        out = []
+        for t in ts:
             r = rows[(t, a)]
             pred = (r.get("answer") or {}).get("completion", "") if r["status"] == "ok" else ""
-            s.append(score(pred, tasks[t]["groundtruth"]))
-        sc[a] = s
-        u = [rows[(t, a)].get("usage") or {} for t in complete]
-        secs = sorted(rows[(t, a)].get("seconds") or 0 for t in complete)
+            out.append(score(pred, tasks[t]["groundtruth"]))
+        return out
+
+    for a in arms:
+        ts = [t for t in ids if (t, a) in rows]
+        s = em_rows(a, ts)
+        u = [rows[(t, a)].get("usage") or {} for t in ts]
+        secs = sorted(rows[(t, a)].get("seconds") or 0 for t in ts)
         intok = sorted(x.get("input_tokens", 0) for x in u)
         res["arms"][a] = {
-            "em": sum(x["em"] for x in s) / len(s), "es": sum(x["es"] for x in s) / len(s),
+            "n": len(ts), "em": sum(x["em"] for x in s) / len(s), "es": sum(x["es"] for x in s) / len(s),
             "id_em": sum(x["id_em"] for x in s) / len(s),
-            "failed": sum(rows[(t, a)]["status"] != "ok" for t in complete),
-            "contaminated": sum(bool(rows[(t, a)].get("contaminated")) for t in complete),
+            "failed": sum(rows[(t, a)]["status"] != "ok" for t in ts),
+            "contaminated": sum(bool(rows[(t, a)].get("contaminated")) for t in ts),
             "median_seconds": secs[len(secs) // 2], "median_input_tokens": intok[len(intok) // 2],
         }
     for a, b in (("headsup", "vector"), ("graph_only", "vector"), ("vector", "none"), ("headsup", "none"),
                  ("headsup", "graph_only")):
-        if a in sc and b in sc:
-            ea, eb = [x["em"] for x in sc[a]], [x["em"] for x in sc[b]]
+        if a in arms and b in arms:
+            ts = [t for t in ids if (t, a) in rows and (t, b) in rows]
+            sa, sb = em_rows(a, ts), em_rows(b, ts)
+            ea, eb = [x["em"] for x in sa], [x["em"] for x in sb]
             bb = sum(1 for x, y in zip(ea, eb) if x > y)
             cc = sum(1 for x, y in zip(ea, eb) if x < y)
             d, lo, hi = boot(ea, eb)
-            ds, slo, shi = boot([x["es"] for x in sc[a]], [x["es"] for x in sc[b]])
-            res["tests"][f"{a} vs {b}"] = {"em_diff": d, "em_ci": [lo, hi], "wins": bb, "losses": cc,
+            ds, slo, shi = boot([x["es"] for x in sa], [x["es"] for x in sb])
+            res["tests"][f"{a} vs {b}"] = {"n": len(ts), "em_a": sum(ea) / len(ea), "em_b": sum(eb) / len(eb),
+                                           "em_diff": d, "em_ci": [lo, hi], "wins": bb, "losses": cc,
                                            "mcnemar_p": L4.mcnemar_exact(bb, cc), "es_diff": ds, "es_ci": [slo, shi]}
     (ROOT / "eval" / "results").mkdir(exist_ok=True)
     (ROOT / "eval" / "results" / "layer6_cceval.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
-    print(f"complete {len(complete)}/{len(ids)} (duplicates ignored {dup})")
+    print(f"tasks {len(ids)} (duplicates ignored {dup})")
     for a, v in res["arms"].items():
-        print(f"  {a:11} EM {v['em']:.3f}  ES {v['es']:.1f}  idEM {v['id_em']:.3f}  failed {v['failed']} "
+        print(f"  {a:11} n={v['n']} EM {v['em']:.3f}  ES {v['es']:.1f}  idEM {v['id_em']:.3f}  failed {v['failed']} "
               f"contaminated {v['contaminated']}  median {v['median_seconds']}s {v['median_input_tokens']} tok")
     for k, v in res["tests"].items():
-        print(f"  {k:24} EM {v['em_diff']:+.3f} [{v['em_ci'][0]:+.3f}, {v['em_ci'][1]:+.3f}] "
+        print(f"  {k:24} n={v['n']} {v['em_a']:.3f} vs {v['em_b']:.3f} EM {v['em_diff']:+.3f} [{v['em_ci'][0]:+.3f}, {v['em_ci'][1]:+.3f}] "
               f"W/L {v['wins']}/{v['losses']} p={v['mcnemar_p']:.4f}  ES {v['es_diff']:+.1f} "
               f"[{v['es_ci'][0]:+.1f}, {v['es_ci'][1]:+.1f}]")
 
