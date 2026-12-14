@@ -13,16 +13,15 @@ import sys
 from .brief import brief
 from .changes import graph_pool, json_pool, since, stale_pool
 from .codegraph import CodeGraph
+from .snapshot import prepared
 from .store import open_graph
 
 
 async def _brief(args: argparse.Namespace) -> int:
     graph = open_graph(args.store)
     try:
-        cg = CodeGraph(graph)
-        await cg.load()
-        await cg.load_edges()  # in-memory call paths for explanations
-        pool = json_pool(args.changes) if args.changes else (await graph_pool(graph) or stale_pool())
+        cg, cached_pool, _ = await prepared(graph, graph._headsup_label, graph_pool)  # snapshot while unchanged
+        pool = json_pool(args.changes) if args.changes else (cached_pool or stale_pool())
         pool = since(pool, args.since)
         b = await brief(cg, args.task, pool, max_items=args.max)
         if args.json:

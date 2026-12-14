@@ -50,10 +50,12 @@ The [saved scan](docs/live/hydra-db-selfgraph.md) gives leads for review. We did
 
 ## Speed
 
-A briefing on the Django graph went from a median 612 ms to **48 ms (12.9x)**, and all 205 benchmark briefings stayed
-identical. Three fixes, found by profiling: one in-memory path search instead of about 55 `find_path` queries per
-briefing; an `INDEXED BY` hint for a SQLite read that scanned 139,749 rows to find 16; and an exact rewrite of the
-seed scan that is checked score for score against SelfGraph's own. [How each was found and checked](docs/speed.md).
+With the graph loaded, a briefing went from a median 526 ms to **13.2 ms (39.9x)**. A fresh process (the CLI, or the
+Claude Code hook, which starts one per prompt) went from 10.8 s to **1.4 s (7.6x)**. All 205 benchmark briefings stay
+identical in both cases. Found by profiling: one in-memory path search instead of about 55 `find_path` queries per
+briefing; an `INDEXED BY` hint for a SQLite read that scanned 139,749 rows to find 16; an exact rewrite of SelfGraph's
+seed scan, checked score for score against the original; and a snapshot of the prepared indexes, reused until the graph
+changes. [How each was found and checked](docs/speed.md).
 
 ## How it uses SelfGraph and HydraDB
 | HeadsUp needs | SelfGraph / HydraDB feature |

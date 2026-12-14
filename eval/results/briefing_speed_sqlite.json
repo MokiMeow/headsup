@@ -3,39 +3,39 @@
  "configs": [
   {
    "config": "original",
-   "median_ms": 612.2,
-   "p95_ms": 1978.5,
-   "mean_ms": 841.8,
+   "median_ms": 526.5,
+   "p95_ms": 698.8,
+   "mean_ms": 510.3,
    "one_time_setup_s": 0.0,
    "briefings_identical_to_original": 205,
    "speedup_vs_original": 1.0
   },
   {
    "config": "+memory_paths",
-   "median_ms": 203.9,
-   "p95_ms": 739.1,
-   "mean_ms": 343.0,
-   "one_time_setup_s": 2.43,
+   "median_ms": 179.9,
+   "p95_ms": 260.1,
+   "mean_ms": 195.0,
+   "one_time_setup_s": 0.78,
    "briefings_identical_to_original": 205,
-   "speedup_vs_original": 3.0
+   "speedup_vs_original": 2.9
   },
   {
    "config": "+planner_hint",
-   "median_ms": 82.0,
-   "p95_ms": 161.9,
-   "mean_ms": 97.2,
-   "one_time_setup_s": 2.83,
+   "median_ms": 80.8,
+   "p95_ms": 166.7,
+   "mean_ms": 95.6,
+   "one_time_setup_s": 0.76,
    "briefings_identical_to_original": 205,
-   "speedup_vs_original": 7.5
+   "speedup_vs_original": 6.5
   },
   {
    "config": "+fast_scan",
-   "median_ms": 47.6,
-   "p95_ms": 190.0,
-   "mean_ms": 73.1,
-   "one_time_setup_s": 0.91,
+   "median_ms": 13.2,
+   "p95_ms": 39.9,
+   "mean_ms": 19.3,
+   "one_time_setup_s": 0.78,
    "briefings_identical_to_original": 205,
-   "speedup_vs_original": 12.9
+   "speedup_vs_original": 39.9
   }
  ]
 }

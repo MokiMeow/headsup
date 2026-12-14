@@ -66,10 +66,10 @@ class Engine:
         self.loop = asyncio.new_event_loop()
         self.lock = threading.Lock()
         self.graph = open_graph(store)
-        self.cg = CodeGraph(self.graph)
-        self.run(self.cg.load())
-        self.run(self.cg.load_edges())  # in-memory call paths for explanations
-        self.pool = self.run(graph_pool(self.graph)) or stale_pool()
+        from .snapshot import prepared
+
+        self.cg, cached_pool, _ = self.run(prepared(self.graph, self.graph._headsup_label, graph_pool))
+        self.pool = cached_pool or stale_pool()
         counts = self.run(self.graph.readiness()).counts
         self.status = {"store": store, "counts": counts if isinstance(counts, dict) else str(counts),
                        "changes": len(self.pool), "declarations": len(self.cg.names), "examples": EXAMPLES}

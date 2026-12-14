@@ -17,10 +17,13 @@ SelfGraph on disk; `install()` swaps the function in for this process. It is wri
 from __future__ import annotations
 
 import math
+from array import array
 from bisect import bisect_right
+from collections import Counter
 from itertools import compress
 
 _CACHE: dict[int, tuple[list, dict]] = {}
+_GREP_CACHE_MAX = 10_000_000  # cached substring hits across all terms (4 bytes each, so at most about 40 MB)
 
 
 def _build(entries: list) -> dict | None:
@@ -51,7 +54,8 @@ def _build(entries: list) -> dict | None:
         type_n[ti] += 1
         type_total[ti] += ln
     return {"postings": postings, "names": names, "blob": "\x00".join(folded), "starts": starts,
-            "lengths": lengths, "type_idx": type_idx, "reps": reps, "type_n": type_n, "type_total": type_total}
+            "lengths": lengths, "type_idx": type_idx, "reps": reps, "type_n": type_n, "type_total": type_total,
+            "grep_cache": {}, "grep_cached": 0, "div": [None] * len(entries)}
 
 
 def _type_only(keep) -> bool:
@@ -114,17 +118,41 @@ def index_scores(entries, query_tokens, exact, keep, _orig=None):
     if exact:
         for nm in exact:
             cand.update(idx["names"].get(nm, ()))
+    stem_docs = set(cand)  # only these can have a non-zero BM25 part; for every other entry it is exactly 0.0
     grep_terms = [t for t in query_tokens if len(t) >= R._GREP_MIN_ASCII or not t.isascii()]
-    cand |= _grep_hits(idx, grep_terms)
-    hits = [entries[i] for i in sorted(cand) if kept is None or kept[i]]
+    # grep[i] == R._grep_score(query_tokens, folded_i): how many grep terms occur in entry i as a substring.
+    # Each term's hit list is computed once and kept with the index, since task texts reuse the same words.
+    grep = Counter()
+    cache = idx["grep_cache"]
+    for t in grep_terms:
+        hits_t = cache.get(t)
+        if hits_t is None:
+            hits_t = array("i", sorted(_grep_hits(idx, [t])))
+            if idx["grep_cached"] + len(hits_t) <= _GREP_CACHE_MAX:
+                cache[t] = hits_t
+                idx["grep_cached"] += len(hits_t)
+        grep.update(hits_t)
+    cand.update(grep)
     idf, avgdl = R._weights((n, total, df))
+    div = idx["div"]
+    gw = R._GREP_WEIGHT
+    has_terms = bool(terms)
     scored = []
-    for entity, folded, length, counts, name in hits:
-        tf = {t: f for t, f in counts.items() if t in terms}
-        bm25 = R._bm25_counts(terms, idf, (length, tf), avgdl) if terms else 0.0
-        score = bm25 + R._GREP_WEIGHT * (R._grep_score(query_tokens, folded) + (bool(exact) and name in exact))
+    for i in sorted(cand):
+        if kept is not None and not kept[i]:
+            continue
+        entity, folded, length, counts, name = entries[i]
+        if has_terms and i in stem_docs:
+            tf = {t: f for t, f in counts.items() if t in terms}
+            bm25 = R._bm25_counts(terms, idf, (length, tf), avgdl)
+        else:
+            bm25 = 0.0  # what _bm25_counts returns for an entry holding no query stem, or for no terms
+        score = bm25 + gw * (grep.get(i, 0) + (bool(exact) and name in exact))
         if score > 0:
-            scored.append((entity, score / R._score_log(math.e + entity.source_count)))
+            d = div[i]
+            if d is None:
+                d = div[i] = R._score_log(math.e + entity.source_count)
+            scored.append((entity, score / d))
     return scored
 
 

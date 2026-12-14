@@ -46,8 +46,12 @@ def open_graph(store: str = "hydradb", namespace: str = "django", sqlite_file: s
             from . import fastseed
 
             fastseed.install()  # exact faster seed scan for graph.search (headsup/fastseed.py); process-wide
-        return SelfGraph(st, namespace=namespace)
+        g = SelfGraph(st, namespace=namespace)
+        g._headsup_label = f"sqlite:{sqlite_file}"  # names the snapshot cache (headsup/snapshot.py)
+        return g
     from selfgraph import HydraDBStore
 
     token = (ROOT / ".hydradb" / "auth-token").read_text(encoding="utf-8").strip()
-    return SelfGraph(HydraDBStore("bolt://127.0.0.1:7687", auth=token), namespace=namespace)
+    g = SelfGraph(HydraDBStore("bolt://127.0.0.1:7687", auth=token), namespace=namespace)
+    g._headsup_label = "hydradb:127.0.0.1:7687"
+    return g

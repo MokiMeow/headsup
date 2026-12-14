@@ -1,0 +1,9 @@
+{
+ "cli_cold_cache_s": 10.77,
+ "cli_warm_cache_median_s": 1.42,
+ "prepare_fresh_s": 9.188,
+ "prepare_from_snapshot_s": 0.48,
+ "snapshot_cache": "hit",
+ "tasks": 205,
+ "briefings_identical": 205
+}

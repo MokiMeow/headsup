@@ -15,16 +15,14 @@ import sys
 async def _main(prompt: str) -> str:
     from .brief import brief
     from .changes import graph_pool, json_pool, stale_pool
-    from .codegraph import CodeGraph
+    from .snapshot import prepared
     from .store import open_graph
 
     graph = open_graph(os.environ.get("HEADSUP_STORE", "sqlite"))
     try:
-        cg = CodeGraph(graph)
-        await cg.load()
-        await cg.load_edges()  # in-memory call paths for explanations
+        cg, cached_pool, _ = await prepared(graph, graph._headsup_label, graph_pool)  # snapshot while unchanged
         path = os.environ.get("HEADSUP_CHANGES")
-        pool = json_pool(path) if path else (await graph_pool(graph) or stale_pool())
+        pool = json_pool(path) if path else (cached_pool or stale_pool())
         b = await brief(cg, prompt, pool, max_items=3)
         if not b.items:
             return ""
