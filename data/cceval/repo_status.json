@@ -1,0 +1,1447 @@
+{
+ "CMU-MultiComp-Lab-CMU-MultimodalSDK-3e27d37": {
+  "name": "CMU-MultiComp-Lab-CMU-MultimodalSDK-3e27d37",
+  "ok": true,
+  "repo": "CMU-MultiComp-Lab/CMU-MultimodalSDK"
+ },
+ "Cybereason-eztw-94a0ae9": {
+  "name": "Cybereason-eztw-94a0ae9",
+  "ok": true,
+  "repo": "Cybereason/eztw"
+ },
+ "Hxyou-IdealGPT-54f5acf": {
+  "name": "Hxyou-IdealGPT-54f5acf",
+  "ok": true,
+  "repo": "Hxyou/IdealGPT"
+ },
+ "Kubenew-ChaosGPT-2c40353": {
+  "name": "Kubenew-ChaosGPT-2c40353",
+  "ok": true,
+  "repo": "Kubenew/ChaosGPT"
+ },
+ "Materials-Data-Science-and-Informatics-somesy-a47ca93": {
+  "name": "Materials-Data-Science-and-Informatics-somesy-a47ca93",
+  "ok": true,
+  "repo": "Materials-Data-Science-and-Informatics/somesy"
+ },
+ "OUIsolutions-CWebStudio-633d7c6": {
+  "name": "OUIsolutions-CWebStudio-633d7c6",
+  "ok": true,
+  "repo": "OUIsolutions/CWebStudio"
+ },
+ "UKPLab-nlpeer-f81f4bb": {
+  "name": "UKPLab-nlpeer-f81f4bb",
+  "ok": true,
+  "repo": "UKPLab/nlpeer"
+ },
+ "Ying1123-llm-caching-multiplexing-2dc7e69": {
+  "name": "Ying1123-llm-caching-multiplexing-2dc7e69",
+  "ok": true,
+  "repo": "Ying1123/llm-caching-multiplexing"
+ },
+ "Zhendong-Wang-Patch-Diffusion-929b0c0": {
+  "name": "Zhendong-Wang-Patch-Diffusion-929b0c0",
+  "ok": true,
+  "repo": "Zhendong-Wang/Patch-Diffusion"
+ },
+ "briandelmsft-STAT-Function-f91d421": {
+  "name": "briandelmsft-STAT-Function-f91d421",
+  "ok": true,
+  "repo": "briandelmsft/STAT-Function"
+ },
+ "bswck-configzen-42ed40f": {
+  "name": "bswck-configzen-42ed40f",
+  "ok": false,
+  "why": "not found on GitHub"
+ },
+ "build-aau-lcabyg_web_api_doc-b001c5d": {
+  "name": "build-aau-lcabyg_web_api_doc-b001c5d",
+  "ok": true,
+  "repo": "build-aau/lcabyg_web_api_doc"
+ },
+ "chrisdewa-ardilla-312a373": {
+  "name": "chrisdewa-ardilla-312a373",
+  "ok": true,
+  "repo": "chrisdewa/ardilla"
+ },
+ "colindecourt-darod-ab4878e": {
+  "name": "colindecourt-darod-ab4878e",
+  "ok": true,
+  "repo": "colindecourt/darod"
+ },
+ "crowdgames-sturgeon-pub-a235e6d": {
+  "name": "crowdgames-sturgeon-pub-a235e6d",
+  "ok": false,
+  "why": "commit not found"
+ },
+ "devchat-ai-devchat-a8c53d2": {
+  "name": "devchat-ai-devchat-a8c53d2",
+  "ok": true,
+  "repo": "devchat-ai/devchat"
+ },
+ "diptanu-indexify-216ecf2": {
+  "name": "diptanu-indexify-216ecf2",
+  "ok": false,
+  "why": "not found on GitHub"
+ },
+ "facebookresearch-AudioDec-9b49838": {
+  "name": "facebookresearch-AudioDec-9b49838",
+  "ok": true,
+  "repo": "facebookresearch/AudioDec"
+ },
+ "graphcore-PopTransformer-1314598": {
+  "name": "graphcore-PopTransformer-1314598",
+  "ok": false,
+  "why": "not found on GitHub"
+ },
+ "hq0709-Depth-NeuS-49d93d4": {
+  "name": "hq0709-Depth-NeuS-49d93d4",
+  "ok": true,
+  "repo": "hq0709/Depth-NeuS"
+ },
+ "ingra14m-mipnerf360-pytorch-bfc1e77": {
+  "name": "ingra14m-mipnerf360-pytorch-bfc1e77",
+  "ok": true,
+  "repo": "ingra14m/mipnerf360-pytorch"
+ },
+ "iuiaoin-wechat-gptbot-b379085": {
+  "name": "iuiaoin-wechat-gptbot-b379085",
+  "ok": true,
+  "repo": "iuiaoin/wechat-gptbot"
+ },
+ "jannerm-ddpo-f0b6ca7": {
+  "name": "jannerm-ddpo-f0b6ca7",
+  "ok": true,
+  "repo": "jannerm/ddpo"
+ },
+ "jfamestad-TexasHoldemAgents-a171a13": {
+  "name": "jfamestad-TexasHoldemAgents-a171a13",
+  "ok": true,
+  "repo": "jfamestad/TexasHoldemAgents"
+ },
+ "jiangjiechen-uncommongen-7d1c76e": {
+  "name": "jiangjiechen-uncommongen-7d1c76e",
+  "ok": true,
+  "repo": "jiangjiechen/uncommongen"
+ },
+ "kabachuha-sd-webui-text2video-20ead10": {
+  "name": "kabachuha-sd-webui-text2video-20ead10",
+  "ok": true,
+  "repo": "kabachuha/sd-webui-text2video"
+ },
+ "knexer-ai-storyteller-86da1d3": {
+  "name": "knexer-ai-storyteller-86da1d3",
+  "ok": true,
+  "repo": "knexer/ai-storyteller"
+ },
+ "last-war-photoshare-fastapi-67888ff": {
+  "name": "last-war-photoshare-fastapi-67888ff",
+  "ok": true,
+  "repo": "last-war/photoshare-fastapi"
+ },
+ "leandl-wvalidate-8cb9603": {
+  "name": "leandl-wvalidate-8cb9603",
+  "ok": true,
+  "repo": "leandl/wvalidate"
+ },
+ "libsql-libsql-client-py-484c7d3": {
+  "name": "libsql-libsql-client-py-484c7d3",
+  "ok": true,
+  "repo": "libsql/libsql-client-py"
+ },
+ "light1726-BetaVAE_VC-08902f2": {
+  "name": "light1726-BetaVAE_VC-08902f2",
+  "ok": true,
+  "repo": "light1726/BetaVAE_VC"
+ },
+ "microsoft-DPSDA-79f0868": {
+  "name": "microsoft-DPSDA-79f0868",
+  "ok": true,
+  "repo": "microsoft/DPSDA"
+ },
+ "microsoft-seqrecord-55c8d91": {
+  "name": "microsoft-seqrecord-55c8d91",
+  "ok": true,
+  "repo": "microsoft/seqrecord"
+ },
+ "nyaarium-blender-nyaatools-4fc69af": {
+  "name": "nyaarium-blender-nyaatools-4fc69af",
+  "ok": true,
+  "repo": "nyaarium/blender-nyaatools"
+ },
+ "omron-sinicx-action-constrained-RL-benchmark-47b85fb": {
+  "name": "omron-sinicx-action-constrained-RL-benchmark-47b85fb",
+  "ok": true,
+  "repo": "omron-sinicx/action-constrained-RL-benchmark"
+ },
+ "ortursucceeh-Project-PhotoShare-1942d61": {
+  "name": "ortursucceeh-Project-PhotoShare-1942d61",
+  "ok": true,
+  "repo": "ortursucceeh/Project-PhotoShare"
+ },
+ "pawelkn-xapi-python-788a721": {
+  "name": "pawelkn-xapi-python-788a721",
+  "ok": true,
+  "repo": "pawelkn/xapi-python"
+ },
+ "pnkraemer-matfree-9b88279": {
+  "name": "pnkraemer-matfree-9b88279",
+  "ok": true,
+  "repo": "pnkraemer/matfree"
+ },
+ "pycob-pyvibe-1c1c138": {
+  "name": "pycob-pyvibe-1c1c138",
+  "ok": true,
+  "repo": "pycob/pyvibe"
+ },
+ "quarkslab-pastis-d790def": {
+  "name": "quarkslab-pastis-d790def",
+  "ok": true,
+  "repo": "quarkslab/pastis"
+ },
+ "radar-research-lab-MFGLib-7f12f9d": {
+  "name": "radar-research-lab-MFGLib-7f12f9d",
+  "ok": true,
+  "repo": "radar-research-lab/MFGLib"
+ },
+ "salesforce-AuditNLG-c473044": {
+  "name": "salesforce-AuditNLG-c473044",
+  "ok": true,
+  "repo": "salesforce/AuditNLG"
+ },
+ "speedb-io-log-parser-d600b0e": {
+  "name": "speedb-io-log-parser-d600b0e",
+  "ok": true,
+  "repo": "speedb-io/log-parser"
+ },
+ "techonomydev-django-crispy-tableselect-e2e7016": {
+  "name": "techonomydev-django-crispy-tableselect-e2e7016",
+  "ok": true,
+  "repo": "techonomydev/django-crispy-tableselect"
+ },
+ "thuliu-yt16-dualvector-e5ae56e": {
+  "name": "thuliu-yt16-dualvector-e5ae56e",
+  "ok": true,
+  "repo": "thuliu-yt16/dualvector"
+ },
+ "viper-framework-viper2-bd8aa34": {
+  "name": "viper-framework-viper2-bd8aa34",
+  "ok": true,
+  "repo": "viper-framework/viper2"
+ },
+ "vladkens-twscrape-4f2ee7f": {
+  "name": "vladkens-twscrape-4f2ee7f",
+  "ok": true,
+  "repo": "vladkens/twscrape"
+ },
+ "wm-pxel-langchain-testbench-53701f9": {
+  "name": "wm-pxel-langchain-testbench-53701f9",
+  "ok": false,
+  "why": "not found on GitHub"
+ },
+ "wxian3-NeuroLens-380d68c": {
+  "name": "wxian3-NeuroLens-380d68c",
+  "ok": true,
+  "repo": "wxian3/NeuroLens"
+ },
+ "xsfa-pointstorm-ede28ec": {
+  "name": "xsfa-pointstorm-ede28ec",
+  "ok": true,
+  "repo": "xsfa/pointstorm"
+ },
+ "ycc140-fastapi_messaging-bed8c86": {
+  "name": "ycc140-fastapi_messaging-bed8c86",
+  "ok": true,
+  "repo": "ycc140/fastapi_messaging"
+ },
+ "yotakayama-STLCCP-edcfad4": {
+  "name": "yotakayama-STLCCP-edcfad4",
+  "ok": false,
+  "why": "commit not found"
+ },
+ "Adam-Vandervorst-PyBHV-ff5dcca": {
+  "name": "Adam-Vandervorst-PyBHV-ff5dcca",
+  "ok": true,
+  "repo": "Adam-Vandervorst/PyBHV"
+ },
+ "AlexGidiotis-gpt-light-ae75a5e": {
+  "name": "AlexGidiotis-gpt-light-ae75a5e",
+  "ok": true,
+  "repo": "AlexGidiotis/gpt-light"
+ },
+ "Cerlancism-faster-whisper-webui-884f5fd": {
+  "name": "Cerlancism-faster-whisper-webui-884f5fd",
+  "ok": true,
+  "repo": "Cerlancism/faster-whisper-webui"
+ },
+ "ChuloAI-BrainChulo-cacf3ac": {
+  "name": "ChuloAI-BrainChulo-cacf3ac",
+  "ok": true,
+  "repo": "ChuloAI/BrainChulo"
+ },
+ "Donkie-Spoolman-2fcfc38": {
+  "name": "Donkie-Spoolman-2fcfc38",
+  "ok": true,
+  "repo": "Donkie/Spoolman"
+ },
+ "EmbedInAI-EmbedInDB-b2d7852": {
+  "name": "EmbedInAI-EmbedInDB-b2d7852",
+  "ok": true,
+  "repo": "EmbedInAI/EmbedInDB"
+ },
+ "K024-chatglm-q-eab6472": {
+  "name": "K024-chatglm-q-eab6472",
+  "ok": true,
+  "repo": "K024/chatglm-q"
+ },
+ "Kamilfo-Developer-alice-sleepy-helper-skill-febf9f7": {
+  "name": "Kamilfo-Developer-alice-sleepy-helper-skill-febf9f7",
+  "ok": false,
+  "why": "not found on GitHub"
+ },
+ "N00Bception-AI-Powered-5G-OpenRAN-Optimizer-a0eac7b": {
+  "name": "N00Bception-AI-Powered-5G-OpenRAN-Optimizer-a0eac7b",
+  "ok": true,
+  "repo": "N00Bception/AI-Powered-5G-OpenRAN-Optimizer"
+ },
+ "RobertoCorti-gptravel-bcf49dd": {
+  "name": "RobertoCorti-gptravel-bcf49dd",
+  "ok": false,
+  "why": "not found on GitHub"
+ },
+ "SAIC-iSmart-API-saic-python-client-29b99ad": {
+  "name": "SAIC-iSmart-API-saic-python-client-29b99ad",
+  "ok": false,
+  "why": "not found on GitHub"
+ },
+ "SKbarbon-swoopyui-a4fb25d": {
+  "name": "SKbarbon-swoopyui-a4fb25d",
+  "ok": true,
+  "repo": "SKbarbon/swoopyui"
+ },
+ "SindiLab-scANNA-b65b3d8": {
+  "name": "SindiLab-scANNA-b65b3d8",
+  "ok": true,
+  "repo": "SindiLab/scANNA"
+ },
+ "SolarisNeko-suger-python-67383eb": {
+  "name": "SolarisNeko-suger-python-67383eb",
+  "ok": true,
+  "repo": "SolarisNeko/suger-python"
+ },
+ "Spawning-Inc-datadiligence-9e949d2": {
+  "name": "Spawning-Inc-datadiligence-9e949d2",
+  "ok": true,
+  "repo": "Spawning-Inc/datadiligence"
+ },
+ "aiplan4eu-UP4ROS-59c1358": {
+  "name": "aiplan4eu-UP4ROS-59c1358",
+  "ok": false,
+  "why": "not found on GitHub"
+ },
+ "appsignal-appsignal-python-5a0cfa9": {
+  "name": "appsignal-appsignal-python-5a0cfa9",
+  "ok": true,
+  "repo": "appsignal/appsignal-python"
+ },
+ "argus-hdps-rico-426daa0": {
+  "name": "argus-hdps-rico-426daa0",
+  "ok": true,
+  "repo": "argus-hdps/rico"
+ },
+ "bond-anton-BDPotentiometer-872a7e2": {
+  "name": "bond-anton-BDPotentiometer-872a7e2",
+  "ok": true,
+  "repo": "bond-anton/BDPotentiometer"
+ },
+ "callowayproject-bump-my-version-0cf1cb5": {
+  "name": "callowayproject-bump-my-version-0cf1cb5",
+  "ok": false,
+  "why": "not found on GitHub"
+ },
+ "chainstacklabs-chainbench-177c49e": {
+  "name": "chainstacklabs-chainbench-177c49e",
+  "ok": false,
+  "why": "not found on GitHub"
+ },
+ "deep-diver-TFX-WandB-05c63c4": {
+  "name": "deep-diver-TFX-WandB-05c63c4",
+  "ok": true,
+  "repo": "deep-diver/TFX-WandB"
+ },
+ "dpasse-extr-f695d3c": {
+  "name": "dpasse-extr-f695d3c",
+  "ok": true,
+  "repo": "dpasse/extr"
+ },
+ "edarchimbaud-systematic-trading-a9fec02": {
+  "name": "edarchimbaud-systematic-trading-a9fec02",
+  "ok": true,
+  "repo": "edarchimbaud/systematic-trading"
+ },
+ "eloimoliner-BABE-777b624": {
+  "name": "eloimoliner-BABE-777b624",
+  "ok": true,
+  "repo": "eloimoliner/BABE"
+ },
+ "evalplus-evalplus-8b713cd": {
+  "name": "evalplus-evalplus-8b713cd",
+  "ok": true,
+  "repo": "evalplus/evalplus"
+ },
+ "imaginationtech-constrainedrandom-db5b49a": {
+  "name": "imaginationtech-constrainedrandom-db5b49a",
+  "ok": true,
+  "repo": "imaginationtech/constrainedrandom"
+ },
+ "kadirnar-segment-anything-video-039392c": {
+  "name": "kadirnar-segment-anything-video-039392c",
+  "ok": true,
+  "repo": "kadirnar/segment-anything-video"
+ },
+ "kaiokendev-superbig-be5500b": {
+  "name": "kaiokendev-superbig-be5500b",
+  "ok": true,
+  "repo": "kaiokendev/superbig"
+ },
+ "kiran94-prfiesta-c37e012": {
+  "name": "kiran94-prfiesta-c37e012",
+  "ok": true,
+  "repo": "kiran94/prfiesta"
+ },
+ "krishnaik06-Chicken-Disease-Classification-Projects-d0f5e13": {
+  "name": "krishnaik06-Chicken-Disease-Classification-Projects-d0f5e13",
+  "ok": true,
+  "repo": "krishnaik06/Chicken-Disease-Classification-Projects"
+ },
+ "lxjmaster-ja3requests-90a33e6": {
+  "name": "lxjmaster-ja3requests-90a33e6",
+  "ok": false,
+  "why": "not found on GitHub"
+ },
+ "melMass-comfy_mtb-3b07984": {
+  "name": "melMass-comfy_mtb-3b07984",
+  "ok": true,
+  "repo": "melMass/comfy_mtb"
+ },
+ "microsoft-gpt-review-b0b9842": {
+  "name": "microsoft-gpt-review-b0b9842",
+  "ok": true,
+  "repo": "microsoft/gpt-review"
+ },
+ "mihirh19-todo_web_app-fed9043": {
+  "name": "mihirh19-todo_web_app-fed9043",
+  "ok": true,
+  "repo": "mihirh19/todo_web_app"
+ },
+ "open-mmlab-Multimodal-GPT-9c73e47": {
+  "name": "open-mmlab-Multimodal-GPT-9c73e47",
+  "ok": false,
+  "why": "not found on GitHub"
+ },
+ "pygfx-gfxmorph-0a3a9d9": {
+  "name": "pygfx-gfxmorph-0a3a9d9",
+  "ok": true,
+  "repo": "pygfx/gfxmorph"
+ },
+ "remixer-dec-botality-ii-f8402d5": {
+  "name": "remixer-dec-botality-ii-f8402d5",
+  "ok": true,
+  "repo": "remixer-dec/botality-ii"
+ },
+ "slonogram-slonogram-9f86552": {
+  "name": "slonogram-slonogram-9f86552",
+  "ok": true,
+  "repo": "slonogram/slonogram"
+ },
+ "sprite-neu-SPREAD-API-a2ee03a": {
+  "name": "sprite-neu-SPREAD-API-a2ee03a",
+  "ok": true,
+  "repo": "sprite-neu/SPREAD-API"
+ },
+ "tarsil-databasez-01b23b0": {
+  "name": "tarsil-databasez-01b23b0",
+  "ok": true,
+  "repo": "tarsil/databasez"
+ },
+ "tricktreat-PromptNER-3857235": {
+  "name": "tricktreat-PromptNER-3857235",
+  "ok": true,
+  "repo": "tricktreat/PromptNER"
+ },
+ "tungduongbk-airflow-custom-plugins-f0f571d": {
+  "name": "tungduongbk-airflow-custom-plugins-f0f571d",
+  "ok": true,
+  "repo": "tungduongbk/airflow-custom-plugins"
+ },
+ "turboderp-exllama-a544085": {
+  "name": "turboderp-exllama-a544085",
+  "ok": true,
+  "repo": "turboderp/exllama"
+ },
+ "AdaptChat-adapt.py-9e079c0": {
+  "name": "AdaptChat-adapt.py-9e079c0",
+  "ok": true,
+  "repo": "AdaptChat/adapt.py"
+ },
+ "Facico-Chinese-Vicuna-1c4cbfc": {
+  "name": "Facico-Chinese-Vicuna-1c4cbfc",
+  "ok": true,
+  "repo": "Facico/Chinese-Vicuna"
+ },
+ "FizzleDorf-AIT-ad34668": {
+  "name": "FizzleDorf-AIT-ad34668",
+  "ok": true,
+  "repo": "FizzleDorf/AIT"
+ },
+ "GChristensen-deepfloyd_if_lab-4644b93": {
+  "name": "GChristensen-deepfloyd_if_lab-4644b93",
+  "ok": true,
+  "repo": "GChristensen/deepfloyd_if_lab"
+ },
+ "JunbongJang-contour-tracking-1219b66": {
+  "name": "JunbongJang-contour-tracking-1219b66",
+  "ok": true,
+  "repo": "JunbongJang/contour-tracking"
+ },
+ "NREL-BuildingsBench-cc4b03d": {
+  "name": "NREL-BuildingsBench-cc4b03d",
+  "ok": true,
+  "repo": "NREL/BuildingsBench"
+ },
+ "OpenGSL-OpenGSL-b40738c": {
+  "name": "OpenGSL-OpenGSL-b40738c",
+  "ok": true,
+  "repo": "OpenGSL/OpenGSL"
+ },
+ "Quantomatic-zxlive-c7b5c28": {
+  "name": "Quantomatic-zxlive-c7b5c28",
+  "ok": true,
+  "repo": "Quantomatic/zxlive"
+ },
+ "Thetacz-nautobot-plugin-device-resources-4caef01": {
+  "name": "Thetacz-nautobot-plugin-device-resources-4caef01",
+  "ok": true,
+  "repo": "Thetacz/nautobot-plugin-device-resources"
+ },
+ "ZhengPeng7-CoSOD_fps_collection-bee3764": {
+  "name": "ZhengPeng7-CoSOD_fps_collection-bee3764",
+  "ok": true,
+  "repo": "ZhengPeng7/CoSOD_fps_collection"
+ },
+ "alteryx-locust-grasshopper-632db06": {
+  "name": "alteryx-locust-grasshopper-632db06",
+  "ok": true,
+  "repo": "alteryx/locust-grasshopper"
+ },
+ "anarchy-ai-LLM-VM-83da960": {
+  "name": "anarchy-ai-LLM-VM-83da960",
+  "ok": true,
+  "repo": "anarchy-ai/LLM-VM"
+ },
+ "apple-ml-tract-ad25296": {
+  "name": "apple-ml-tract-ad25296",
+  "ok": true,
+  "repo": "apple/ml-tract"
+ },
+ "blurgyy-jaxngp-adbe49e": {
+  "name": "blurgyy-jaxngp-adbe49e",
+  "ok": true,
+  "repo": "blurgyy/jaxngp"
+ },
+ "bxdoan-venom-auto-da0fcfa": {
+  "name": "bxdoan-venom-auto-da0fcfa",
+  "ok": true,
+  "repo": "bxdoan/venom-auto"
+ },
+ "bytewax-rt-embed-7069fc6": {
+  "name": "bytewax-rt-embed-7069fc6",
+  "ok": false,
+  "why": "not found on GitHub"
+ },
+ "canpool-QxRibbon-4bbd7f5": {
+  "name": "canpool-QxRibbon-4bbd7f5",
+  "ok": true,
+  "repo": "canpool/QxRibbon"
+ },
+ "chunbolang-R2Net-856e1cc": {
+  "name": "chunbolang-R2Net-856e1cc",
+  "ok": true,
+  "repo": "chunbolang/R2Net"
+ },
+ "continuum-llms-acad-gpt-9513178": {
+  "name": "continuum-llms-acad-gpt-9513178",
+  "ok": true,
+  "repo": "continuum-llms/acad-gpt"
+ },
+ "continuum-llms-chatgpt-memory-ee08ccc": {
+  "name": "continuum-llms-chatgpt-memory-ee08ccc",
+  "ok": true,
+  "repo": "continuum-llms/chatgpt-memory"
+ },
+ "datasig-ac-uk-RoughPy-fbd9016": {
+  "name": "datasig-ac-uk-RoughPy-fbd9016",
+  "ok": true,
+  "repo": "datasig-ac-uk/RoughPy"
+ },
+ "diohabara-pychd-b1d0a38": {
+  "name": "diohabara-pychd-b1d0a38",
+  "ok": true,
+  "repo": "diohabara/pychd"
+ },
+ "esnya-lm-talkbot-f072b85": {
+  "name": "esnya-lm-talkbot-f072b85",
+  "ok": true,
+  "repo": "esnya/lm-talkbot"
+ },
+ "graphcore-research-unit-scaling-demo-9d9daed": {
+  "name": "graphcore-research-unit-scaling-demo-9d9daed",
+  "ok": true,
+  "repo": "graphcore-research/unit-scaling-demo"
+ },
+ "griffinbholt-decisionmaking-code-py-e08645e": {
+  "name": "griffinbholt-decisionmaking-code-py-e08645e",
+  "ok": true,
+  "repo": "griffinbholt/decisionmaking-code-py"
+ },
+ "jamescalam-ask-lex-plugin-3769174": {
+  "name": "jamescalam-ask-lex-plugin-3769174",
+  "ok": true,
+  "repo": "jamescalam/ask-lex-plugin"
+ },
+ "jdum-asciinema-scene-82f586d": {
+  "name": "jdum-asciinema-scene-82f586d",
+  "ok": true,
+  "repo": "jdum/asciinema-scene"
+ },
+ "knrdl-acme-ca-server-53598ad": {
+  "name": "knrdl-acme-ca-server-53598ad",
+  "ok": true,
+  "repo": "knrdl/acme-ca-server"
+ },
+ "manoskary-vocsep_ijcai2023-ae7bef9": {
+  "name": "manoskary-vocsep_ijcai2023-ae7bef9",
+  "ok": false,
+  "why": "not found on GitHub"
+ },
+ "memew1se-OpenRSS-f7b766b": {
+  "name": "memew1se-OpenRSS-f7b766b",
+  "ok": false,
+  "why": "not found on GitHub"
+ },
+ "mlfoundations-dataset2metadata-a673a83": {
+  "name": "mlfoundations-dataset2metadata-a673a83",
+  "ok": true,
+  "repo": "mlfoundations/dataset2metadata"
+ },
+ "mp3guy-SymE3-445731e": {
+  "name": "mp3guy-SymE3-445731e",
+  "ok": false,
+  "why": "not found on GitHub"
+ },
+ "probcomp-LLaMPPL-56ef219": {
+  "name": "probcomp-LLaMPPL-56ef219",
+  "ok": true,
+  "repo": "probcomp/LLaMPPL"
+ },
+ "prophecy-io-spark-ai-fd52ad1": {
+  "name": "prophecy-io-spark-ai-fd52ad1",
+  "ok": false,
+  "why": "not found on GitHub"
+ },
+ "rosemary666-chatgpt-3adfb2d": {
+  "name": "rosemary666-chatgpt-3adfb2d",
+  "ok": true,
+  "repo": "rosemary666/chatgpt"
+ },
+ "slewie-HypONIC-5b95063": {
+  "name": "slewie-HypONIC-5b95063",
+  "ok": true,
+  "repo": "slewie/HypONIC"
+ },
+ "tongyuantongyu-cycmunet-3c34dbe": {
+  "name": "tongyuantongyu-cycmunet-3c34dbe",
+  "ok": true,
+  "repo": "tongyuantongyu/cycmunet"
+ },
+ "v-mikhaylov-tfold-release-e2bae1f": {
+  "name": "v-mikhaylov-tfold-release-e2bae1f",
+  "ok": true,
+  "repo": "v-mikhaylov/tfold-release"
+ },
+ "willleeney-ugle-7cfe1b3": {
+  "name": "willleeney-ugle-7cfe1b3",
+  "ok": false,
+  "why": "commit not found"
+ },
+ "AICPS-RS2G-b4e985f": {
+  "name": "AICPS-RS2G-b4e985f",
+  "ok": false,
+  "why": "not found on GitHub"
+ },
+ "BlueBrain-Currentscape-29753e8": {
+  "name": "BlueBrain-Currentscape-29753e8",
+  "ok": true,
+  "repo": "BlueBrain/Currentscape"
+ },
+ "HiPer0-HiPer-48a2f6e": {
+  "name": "HiPer0-HiPer-48a2f6e",
+  "ok": true,
+  "repo": "HiPer0/HiPer"
+ },
+ "OHDSI-Apollo-57fa612": {
+  "name": "OHDSI-Apollo-57fa612",
+  "ok": true,
+  "repo": "OHDSI/Apollo"
+ },
+ "Priesemann-Group-nninfo-8289154": {
+  "name": "Priesemann-Group-nninfo-8289154",
+  "ok": false,
+  "why": "not found on GitHub"
+ },
+ "RangiLyu-llama.mmengine-1887d56": {
+  "name": "RangiLyu-llama.mmengine-1887d56",
+  "ok": false,
+  "why": "not found on GitHub"
+ },
+ "Zhang-Zhiyuan-zzy-hotpot-3a13089": {
+  "name": "Zhang-Zhiyuan-zzy-hotpot-3a13089",
+  "ok": true,
+  "repo": "Zhang-Zhiyuan-zzy/hotpot"
+ },
+ "ansys-pyaedt-toolkit-template-73b2fc9": {
+  "name": "ansys-pyaedt-toolkit-template-73b2fc9",
+  "ok": false,
+  "why": "not found on GitHub"
+ },
+ "bufbuild-protovalidate-python-2eee9ba": {
+  "name": "bufbuild-protovalidate-python-2eee9ba",
+  "ok": true,
+  "repo": "bufbuild/protovalidate-python"
+ },
+ "entangled-entangled.py-4dcbb63": {
+  "name": "entangled-entangled.py-4dcbb63",
+  "ok": false,
+  "why": "not found on GitHub"
+ },
+ "hyp3rd-telegram-discord-bridge-24fa2fb": {
+  "name": "hyp3rd-telegram-discord-bridge-24fa2fb",
+  "ok": false,
+  "why": "not found on GitHub"
+ },
+ "irgolic-AutoPR-10e2891": {
+  "name": "irgolic-AutoPR-10e2891",
+  "ok": true,
+  "repo": "irgolic/AutoPR"
+ },
+ "ironwoodcall-TagTracker-bb1e3d9": {
+  "name": "ironwoodcall-TagTracker-bb1e3d9",
+  "ok": true,
+  "repo": "ironwoodcall/TagTracker"
+ },
+ "line-Meta-AI-Video-Similarity-Challenge-3rd-Place-Solution-b8cf098": {
+  "name": "line-Meta-AI-Video-Similarity-Challenge-3rd-Place-Solution-b8cf098",
+  "ok": true,
+  "repo": "line/Meta-AI-Video-Similarity-Challenge-3rd-Place-Solution"
+ },
+ "marcpage-pylavi-90a3e81": {
+  "name": "marcpage-pylavi-90a3e81",
+  "ok": true,
+  "repo": "marcpage/pylavi"
+ },
+ "medley56-space_packet_parser-d94290c": {
+  "name": "medley56-space_packet_parser-d94290c",
+  "ok": true,
+  "repo": "medley56/space_packet_parser"
+ },
+ "minyoungg-vqtorch-d0022ea": {
+  "name": "minyoungg-vqtorch-d0022ea",
+  "ok": true,
+  "repo": "minyoungg/vqtorch"
+ },
+ "nccgroup-libslub-7732a54": {
+  "name": "nccgroup-libslub-7732a54",
+  "ok": true,
+  "repo": "nccgroup/libslub"
+ },
+ "opticore-netbox-nornir-3cd275e": {
+  "name": "opticore-netbox-nornir-3cd275e",
+  "ok": true,
+  "repo": "opticore/netbox-nornir"
+ },
+ "pimoroni-badger2040-24d6eb6": {
+  "name": "pimoroni-badger2040-24d6eb6",
+  "ok": true,
+  "repo": "pimoroni/badger2040"
+ },
+ "ryongithub-GatedPromptTuning-1de14b5": {
+  "name": "ryongithub-GatedPromptTuning-1de14b5",
+  "ok": true,
+  "repo": "ryongithub/GatedPromptTuning"
+ },
+ "satyapravin-Deribit-Option-Arb-c6fead7": {
+  "name": "satyapravin-Deribit-Option-Arb-c6fead7",
+  "ok": true,
+  "repo": "satyapravin/Deribit-Option-Arb"
+ },
+ "slawekradzyminski-personal-ai-assistant-2736d10": {
+  "name": "slawekradzyminski-personal-ai-assistant-2736d10",
+  "ok": true,
+  "repo": "slawekradzyminski/personal-ai-assistant"
+ },
+ "thismlguy-code-genie-58f789c": {
+  "name": "thismlguy-code-genie-58f789c",
+  "ok": true,
+  "repo": "thismlguy/code-genie"
+ },
+ "vectara-vectara-ingest-0a867f1": {
+  "name": "vectara-vectara-ingest-0a867f1",
+  "ok": true,
+  "repo": "vectara/vectara-ingest"
+ },
+ "yarrow-id-diagrams-9cbd653": {
+  "name": "yarrow-id-diagrams-9cbd653",
+  "ok": true,
+  "repo": "yarrow-id/diagrams"
+ },
+ "yuyujunjun-RSMT-Realtime-Stylized-Motion-Transition-67c65b7": {
+  "name": "yuyujunjun-RSMT-Realtime-Stylized-Motion-Transition-67c65b7",
+  "ok": true,
+  "repo": "yuyujunjun/RSMT-Realtime-Stylized-Motion-Transition"
+ },
+ "20171130-llmux-249dcdb": {
+  "name": "20171130-llmux-249dcdb",
+  "ok": false,
+  "why": "not found on GitHub"
+ },
+ "Genentech-walk-jump-3cfaa37": {
+  "name": "Genentech-walk-jump-3cfaa37",
+  "ok": true,
+  "repo": "Genentech/walk-jump"
+ },
+ "Innocentsax-AirBnB_clone-a48e44b": {
+  "name": "Innocentsax-AirBnB_clone-a48e44b",
+  "ok": true,
+  "repo": "Innocentsax/AirBnB_clone"
+ },
+ "Josh-XT-AGiXT-828a01d": {
+  "name": "Josh-XT-AGiXT-828a01d",
+  "ok": true,
+  "repo": "Josh-XT/AGiXT"
+ },
+ "Mattie-chatsnack-94305b2": {
+  "name": "Mattie-chatsnack-94305b2",
+  "ok": true,
+  "repo": "Mattie/chatsnack"
+ },
+ "Mikanwolfe-Kuro-55d0744": {
+  "name": "Mikanwolfe-Kuro-55d0744",
+  "ok": true,
+  "repo": "Mikanwolfe/Kuro"
+ },
+ "OSIPI-TF2.4_IVIM-MRI_CodeCollection-686d23e": {
+  "name": "OSIPI-TF2.4_IVIM-MRI_CodeCollection-686d23e",
+  "ok": false,
+  "why": "commit not found"
+ },
+ "PatrickKalkman-python-eda-e98886c": {
+  "name": "PatrickKalkman-python-eda-e98886c",
+  "ok": true,
+  "repo": "PatrickKalkman/python-eda"
+ },
+ "SEIAROTg-autobean-format-2a51179": {
+  "name": "SEIAROTg-autobean-format-2a51179",
+  "ok": true,
+  "repo": "SEIAROTg/autobean-format"
+ },
+ "StigLidu-AutoTruss-ffb5707": {
+  "name": "StigLidu-AutoTruss-ffb5707",
+  "ok": true,
+  "repo": "StigLidu/AutoTruss"
+ },
+ "adobe-aepp-0e23c55": {
+  "name": "adobe-aepp-0e23c55",
+  "ok": false,
+  "why": "not found on GitHub"
+ },
+ "axelmunch-laser-tag-38f6fc0": {
+  "name": "axelmunch-laser-tag-38f6fc0",
+  "ok": true,
+  "repo": "axelmunch/laser-tag"
+ },
+ "ches-001-metatune-278c315": {
+  "name": "ches-001-metatune-278c315",
+  "ok": true,
+  "repo": "ches-001/metatune"
+ },
+ "ddPn08-rvc-webui-c4a12a8": {
+  "name": "ddPn08-rvc-webui-c4a12a8",
+  "ok": true,
+  "repo": "ddPn08/rvc-webui"
+ },
+ "doccano-doccano-mini-0ef6c33": {
+  "name": "doccano-doccano-mini-0ef6c33",
+  "ok": true,
+  "repo": "doccano/doccano-mini"
+ },
+ "hyperliquid-dex-hyperliquid-python-sdk-6ddfbfb": {
+  "name": "hyperliquid-dex-hyperliquid-python-sdk-6ddfbfb",
+  "ok": true,
+  "repo": "hyperliquid-dex/hyperliquid-python-sdk"
+ },
+ "iryna-kondr-scikit-llm-38ad5e9": {
+  "name": "iryna-kondr-scikit-llm-38ad5e9",
+  "ok": true,
+  "repo": "iryna-kondr/scikit-llm"
+ },
+ "jborean93-dpapi-ng-57143c3": {
+  "name": "jborean93-dpapi-ng-57143c3",
+  "ok": true,
+  "repo": "jborean93/dpapi-ng"
+ },
+ "opensean-kedro-graphql-75c7dae": {
+  "name": "opensean-kedro-graphql-75c7dae",
+  "ok": true,
+  "repo": "opensean/kedro-graphql"
+ },
+ "steklyashka33-Minecraft-Mod-Translator-92de64d": {
+  "name": "steklyashka33-Minecraft-Mod-Translator-92de64d",
+  "ok": true,
+  "repo": "steklyashka33/Minecraft-Mod-Translator"
+ },
+ "tmori-generative-agents-81cabfd": {
+  "name": "tmori-generative-agents-81cabfd",
+  "ok": true,
+  "repo": "tmori/generative-agents"
+ },
+ "virtualzx-nad-easy_llm_agents-8a29505": {
+  "name": "virtualzx-nad-easy_llm_agents-8a29505",
+  "ok": true,
+  "repo": "virtualzx-nad/easy_llm_agents"
+ },
+ "vsiegel-thoughttree-84b1498": {
+  "name": "vsiegel-thoughttree-84b1498",
+  "ok": true,
+  "repo": "vsiegel/thoughttree"
+ },
+ "yangbang18-ZeroNLG-bbd3f33": {
+  "name": "yangbang18-ZeroNLG-bbd3f33",
+  "ok": true,
+  "repo": "yangbang18/ZeroNLG"
+ },
+ "ycyy-faster-whisper-webui-fe432f8": {
+  "name": "ycyy-faster-whisper-webui-fe432f8",
+  "ok": false,
+  "why": "not found on GitHub"
+ },
+ "CERT-EDF-generaptor-e71eb4c": {
+  "name": "CERT-EDF-generaptor-e71eb4c",
+  "ok": true,
+  "repo": "CERT-EDF/generaptor"
+ },
+ "FabienRoger-concistency-lenses-6500b44": {
+  "name": "FabienRoger-concistency-lenses-6500b44",
+  "ok": true,
+  "repo": "FabienRoger/concistency-lenses"
+ },
+ "Jackory-RPBT-dbf3696": {
+  "name": "Jackory-RPBT-dbf3696",
+  "ok": true,
+  "repo": "Jackory/RPBT"
+ },
+ "SilicalNZ-TapTitans2py-0d5409d": {
+  "name": "SilicalNZ-TapTitans2py-0d5409d",
+  "ok": false,
+  "why": "not found on GitHub"
+ },
+ "Stevenic-promptrix-py-6ed7059": {
+  "name": "Stevenic-promptrix-py-6ed7059",
+  "ok": true,
+  "repo": "Stevenic/promptrix-py"
+ },
+ "ZJUM3-LLMEval_RCC-a731888": {
+  "name": "ZJUM3-LLMEval_RCC-a731888",
+  "ok": true,
+  "repo": "ZJUM3/LLMEval_RCC"
+ },
+ "ZhangJD-ong-MoSID-Breast-Tumor-Segmentation-from-Multi-parametric-MRI-e826e12": {
+  "name": "ZhangJD-ong-MoSID-Breast-Tumor-Segmentation-from-Multi-parametric-MRI-e826e12",
+  "ok": true,
+  "repo": "ZhangJD-ong/MoSID-Breast-Tumor-Segmentation-from-Multi-parametric-MRI"
+ },
+ "amazon-science-ope-learn-action-embeddings-4ff26bf": {
+  "name": "amazon-science-ope-learn-action-embeddings-4ff26bf",
+  "ok": true,
+  "repo": "amazon-science/ope-learn-action-embeddings"
+ },
+ "amd-Open-Field-Health-Check-415e8a6": {
+  "name": "amd-Open-Field-Health-Check-415e8a6",
+  "ok": true,
+  "repo": "amd/Open-Field-Health-Check"
+ },
+ "bazingagin-npc_gzip-928659e": {
+  "name": "bazingagin-npc_gzip-928659e",
+  "ok": true,
+  "repo": "bazingagin/npc_gzip"
+ },
+ "danilonumeroso-dar-64e8631": {
+  "name": "danilonumeroso-dar-64e8631",
+  "ok": true,
+  "repo": "danilonumeroso/dar"
+ },
+ "davidmaamoaix-singleline-311d35f": {
+  "name": "davidmaamoaix-singleline-311d35f",
+  "ok": true,
+  "repo": "davidmaamoaix/singleline"
+ },
+ "ergodicio-adept-2c7eee5": {
+  "name": "ergodicio-adept-2c7eee5",
+  "ok": true,
+  "repo": "ergodicio/adept"
+ },
+ "gabacode-chatGPDP-4701532": {
+  "name": "gabacode-chatGPDP-4701532",
+  "ok": true,
+  "repo": "gabacode/chatGPDP"
+ },
+ "havenhq-haven-fa692f2": {
+  "name": "havenhq-haven-fa692f2",
+  "ok": true,
+  "repo": "havenhq/haven"
+ },
+ "husisy-arxiv-gpt-ef98efb": {
+  "name": "husisy-arxiv-gpt-ef98efb",
+  "ok": true,
+  "repo": "husisy/arxiv-gpt"
+ },
+ "kit-cel-mokka-8a555d9": {
+  "name": "kit-cel-mokka-8a555d9",
+  "ok": true,
+  "repo": "kit-cel/mokka"
+ },
+ "lucmos-powermanim-1bcf62a": {
+  "name": "lucmos-powermanim-1bcf62a",
+  "ok": true,
+  "repo": "lucmos/powermanim"
+ },
+ "lwb2099-stable_diffusion_pytorch-dbdb663": {
+  "name": "lwb2099-stable_diffusion_pytorch-dbdb663",
+  "ok": true,
+  "repo": "lwb2099/stable_diffusion_pytorch"
+ },
+ "odtuyzt-chrono-kit-923b505": {
+  "name": "odtuyzt-chrono-kit-923b505",
+  "ok": true,
+  "repo": "odtuyzt/chrono-kit"
+ },
+ "patio-python-patio-f65bd65": {
+  "name": "patio-python-patio-f65bd65",
+  "ok": true,
+  "repo": "patio-python/patio"
+ },
+ "paulpanwang-Cas6D-245489d": {
+  "name": "paulpanwang-Cas6D-245489d",
+  "ok": true,
+  "repo": "paulpanwang/Cas6D"
+ },
+ "pp-mo-ncdata-555ff35": {
+  "name": "pp-mo-ncdata-555ff35",
+  "ok": true,
+  "repo": "pp-mo/ncdata"
+ },
+ "scottjiao-SlotGAT_ICML23-4aa4583": {
+  "name": "scottjiao-SlotGAT_ICML23-4aa4583",
+  "ok": true,
+  "repo": "scottjiao/SlotGAT_ICML23"
+ },
+ "sweetice-PEER-CVPR23-142442f": {
+  "name": "sweetice-PEER-CVPR23-142442f",
+  "ok": true,
+  "repo": "sweetice/PEER-CVPR23"
+ },
+ "uripeled2-llm-client-sdk-66af541": {
+  "name": "uripeled2-llm-client-sdk-66af541",
+  "ok": true,
+  "repo": "uripeled2/llm-client-sdk"
+ },
+ "wolfhoundgelert-xman-1da4d2d": {
+  "name": "wolfhoundgelert-xman-1da4d2d",
+  "ok": true,
+  "repo": "wolfhoundgelert/xman"
+ },
+ "Adeon18-Mori-Bazius-Backend-f33b8ba": {
+  "name": "Adeon18-Mori-Bazius-Backend-f33b8ba",
+  "ok": true,
+  "repo": "Adeon18/Mori-Bazius-Backend"
+ },
+ "dmlc-tl2cgen-9d135f4": {
+  "name": "dmlc-tl2cgen-9d135f4",
+  "ok": true,
+  "repo": "dmlc/tl2cgen"
+ },
+ "doublewinter0-auto-dns-d9e3a40": {
+  "name": "doublewinter0-auto-dns-d9e3a40",
+  "ok": false,
+  "why": "not found on GitHub"
+ },
+ "happen2me-subgraph-retrieval-toolkit-5655cb3": {
+  "name": "happen2me-subgraph-retrieval-toolkit-5655cb3",
+  "ok": true,
+  "repo": "happen2me/subgraph-retrieval-toolkit"
+ },
+ "hbqjzx-wxxiaozhi-dfc4a65": {
+  "name": "hbqjzx-wxxiaozhi-dfc4a65",
+  "ok": true,
+  "repo": "hbqjzx/wxxiaozhi"
+ },
+ "hugofloresgarcia-vampnet-6de4eeb": {
+  "name": "hugofloresgarcia-vampnet-6de4eeb",
+  "ok": true,
+  "repo": "hugofloresgarcia/vampnet"
+ },
+ "ini-multigrid-01ee811": {
+  "name": "ini-multigrid-01ee811",
+  "ok": true,
+  "repo": "ini/multigrid"
+ },
+ "langchain-ai-kork-3ff7137": {
+  "name": "langchain-ai-kork-3ff7137",
+  "ok": true,
+  "repo": "langchain-ai/kork"
+ },
+ "paulromano-endf-python-745bbb5": {
+  "name": "paulromano-endf-python-745bbb5",
+  "ok": false,
+  "why": "not found on GitHub"
+ },
+ "quarkslab-tritondse-9805288": {
+  "name": "quarkslab-tritondse-9805288",
+  "ok": true,
+  "repo": "quarkslab/tritondse"
+ },
+ "rmihaylov-falcontune-6bd029e": {
+  "name": "rmihaylov-falcontune-6bd029e",
+  "ok": true,
+  "repo": "rmihaylov/falcontune"
+ },
+ "somaonishi-MTR-33b87b3": {
+  "name": "somaonishi-MTR-33b87b3",
+  "ok": true,
+  "repo": "somaonishi/MTR"
+ },
+ "sshh12-llm_oracle-79c8b59": {
+  "name": "sshh12-llm_oracle-79c8b59",
+  "ok": true,
+  "repo": "sshh12/llm_oracle"
+ },
+ "theneonwhale-frt-photo-share-6659afb": {
+  "name": "theneonwhale-frt-photo-share-6659afb",
+  "ok": true,
+  "repo": "theneonwhale/frt-photo-share"
+ },
+ "tricktreat-DiffusionNER-cb095cd": {
+  "name": "tricktreat-DiffusionNER-cb095cd",
+  "ok": true,
+  "repo": "tricktreat/DiffusionNER"
+ },
+ "voneiden-ocp-freecad-cam-4813dc9": {
+  "name": "voneiden-ocp-freecad-cam-4813dc9",
+  "ok": true,
+  "repo": "voneiden/ocp-freecad-cam"
+ },
+ "3dlg-hcvc-M3DRef-CLIP-420419e": {
+  "name": "3dlg-hcvc-M3DRef-CLIP-420419e",
+  "ok": true,
+  "repo": "3dlg-hcvc/M3DRef-CLIP"
+ },
+ "AlphaDinosaur89-glang-de75a3e": {
+  "name": "AlphaDinosaur89-glang-de75a3e",
+  "ok": false,
+  "why": "commit not found"
+ },
+ "DMSintalor-OJ-Be-f04ae6e": {
+  "name": "DMSintalor-OJ-Be-f04ae6e",
+  "ok": true,
+  "repo": "DMSintalor/OJ-Be"
+ },
+ "GoogleCloudPlatform-alloydb-python-connector-a397ea7": {
+  "name": "GoogleCloudPlatform-alloydb-python-connector-a397ea7",
+  "ok": true,
+  "repo": "GoogleCloudPlatform/alloydb-python-connector"
+ },
+ "ZX-Yin-ms-nerf-9009137": {
+  "name": "ZX-Yin-ms-nerf-9009137",
+  "ok": true,
+  "repo": "ZX-Yin/ms-nerf"
+ },
+ "camenduru-minigpt4-439e050": {
+  "name": "camenduru-minigpt4-439e050",
+  "ok": false,
+  "why": "commit not found"
+ },
+ "congtuong-docile-44e4fce": {
+  "name": "congtuong-docile-44e4fce",
+  "ok": true,
+  "repo": "congtuong/docile"
+ },
+ "dSupertramp-PubGPT-253ec52": {
+  "name": "dSupertramp-PubGPT-253ec52",
+  "ok": true,
+  "repo": "dSupertramp/PubGPT"
+ },
+ "epfml-landmark-attention-111ee30": {
+  "name": "epfml-landmark-attention-111ee30",
+  "ok": true,
+  "repo": "epfml/landmark-attention"
+ },
+ "eurobios-scb-acrocord-94aeb5e": {
+  "name": "eurobios-scb-acrocord-94aeb5e",
+  "ok": true,
+  "repo": "eurobios-scb/acrocord"
+ },
+ "google-lineax-4e8a44a": {
+  "name": "google-lineax-4e8a44a",
+  "ok": true,
+  "repo": "google/lineax"
+ },
+ "kyegomez-Blockwise-Parallel-Transformer-f849b04": {
+  "name": "kyegomez-Blockwise-Parallel-Transformer-f849b04",
+  "ok": true,
+  "repo": "kyegomez/Blockwise-Parallel-Transformer"
+ },
+ "maybelinot-yamx-5e304a5": {
+  "name": "maybelinot-yamx-5e304a5",
+  "ok": true,
+  "repo": "maybelinot/yamx"
+ },
+ "mboot-github-WhoisDomain-0b5dbb3": {
+  "name": "mboot-github-WhoisDomain-0b5dbb3",
+  "ok": true,
+  "repo": "mboot-github/WhoisDomain"
+ },
+ "metalbobinou-python-ListComparator-00b6794": {
+  "name": "metalbobinou-python-ListComparator-00b6794",
+  "ok": true,
+  "repo": "metalbobinou/python-ListComparator"
+ },
+ "ml-research-SLASH-8d0f42d": {
+  "name": "ml-research-SLASH-8d0f42d",
+  "ok": true,
+  "repo": "ml-research/SLASH"
+ },
+ "questdb-questdb-connect-459ecb6": {
+  "name": "questdb-questdb-connect-459ecb6",
+  "ok": false,
+  "why": "not found on GitHub"
+ },
+ "IBM-auto-contrastive-generation-4874a25": {
+  "name": "IBM-auto-contrastive-generation-4874a25",
+  "ok": true,
+  "repo": "IBM/auto-contrastive-generation"
+ },
+ "JuniusLuo-VecLucene-8a47c91": {
+  "name": "JuniusLuo-VecLucene-8a47c91",
+  "ok": true,
+  "repo": "JuniusLuo/VecLucene"
+ },
+ "KyGao-ABGNN-1832ca7": {
+  "name": "KyGao-ABGNN-1832ca7",
+  "ok": true,
+  "repo": "KyGao/ABGNN"
+ },
+ "OpenGVLab-VideoMAEv2-9492db0": {
+  "name": "OpenGVLab-VideoMAEv2-9492db0",
+  "ok": true,
+  "repo": "OpenGVLab/VideoMAEv2"
+ },
+ "adrienbrignon-mkdocs-exporter-bdbd7b5": {
+  "name": "adrienbrignon-mkdocs-exporter-bdbd7b5",
+  "ok": true,
+  "repo": "adrienbrignon/mkdocs-exporter"
+ },
+ "blurry-dev-blurry-1d20aad": {
+  "name": "blurry-dev-blurry-1d20aad",
+  "ok": true,
+  "repo": "blurry-dev/blurry"
+ },
+ "celluloseai-sdk-9bb71fb": {
+  "name": "celluloseai-sdk-9bb71fb",
+  "ok": true,
+  "repo": "celluloseai/sdk"
+ },
+ "chatnoir-eu-web-content-extraction-benchmark-221b650": {
+  "name": "chatnoir-eu-web-content-extraction-benchmark-221b650",
+  "ok": true,
+  "repo": "chatnoir-eu/web-content-extraction-benchmark"
+ },
+ "dbt-labs-dbt-meshify-a11e507": {
+  "name": "dbt-labs-dbt-meshify-a11e507",
+  "ok": true,
+  "repo": "dbt-labs/dbt-meshify"
+ },
+ "fbdp1202-tts_data_engine-02353ab": {
+  "name": "fbdp1202-tts_data_engine-02353ab",
+  "ok": true,
+  "repo": "fbdp1202/tts_data_engine"
+ },
+ "livekit-client-sdk-python-b14fa6c": {
+  "name": "livekit-client-sdk-python-b14fa6c",
+  "ok": true,
+  "repo": "livekit/client-sdk-python"
+ },
+ "log10-io-log10-d605f37": {
+  "name": "log10-io-log10-d605f37",
+  "ok": true,
+  "repo": "log10-io/log10"
+ },
+ "lskyset-priconne-asset-extractor-3d54812": {
+  "name": "lskyset-priconne-asset-extractor-3d54812",
+  "ok": true,
+  "repo": "lskyset/priconne-asset-extractor"
+ },
+ "nobu-g-JGLUE-evaluation-scripts-2a39b31": {
+  "name": "nobu-g-JGLUE-evaluation-scripts-2a39b31",
+  "ok": true,
+  "repo": "nobu-g/JGLUE-evaluation-scripts"
+ },
+ "philtabor-ProtoRL-31f81e7": {
+  "name": "philtabor-ProtoRL-31f81e7",
+  "ok": true,
+  "repo": "philtabor/ProtoRL"
+ },
+ "run-llama-llama-lab-3364c9e": {
+  "name": "run-llama-llama-lab-3364c9e",
+  "ok": true,
+  "repo": "run-llama/llama-lab"
+ },
+ "shug2k-content-review-tool-93305bb": {
+  "name": "shug2k-content-review-tool-93305bb",
+  "ok": true,
+  "repo": "shug2k/content-review-tool"
+ },
+ "smpanaro-more-ane-transformers-d5aec6f": {
+  "name": "smpanaro-more-ane-transformers-d5aec6f",
+  "ok": true,
+  "repo": "smpanaro/more-ane-transformers"
+ },
+ "RTIInternational-teehr-2bd727d": {
+  "name": "RTIInternational-teehr-2bd727d",
+  "ok": true,
+  "repo": "RTIInternational/teehr"
+ },
+ "brdav-cma-fdae11a": {
+  "name": "brdav-cma-fdae11a",
+  "ok": true,
+  "repo": "brdav/cma"
+ },
+ "clear-nus-NCDSSM-7212bba": {
+  "name": "clear-nus-NCDSSM-7212bba",
+  "ok": true,
+  "repo": "clear-nus/NCDSSM"
+ },
+ "gdsfactory-kplugins-7a5f7b4": {
+  "name": "gdsfactory-kplugins-7a5f7b4",
+  "ok": true,
+  "repo": "gdsfactory/kplugins"
+ },
+ "google-research-precondition-861d2da": {
+  "name": "google-research-precondition-861d2da",
+  "ok": true,
+  "repo": "google-research/precondition"
+ },
+ "javiber-scrat-748926a": {
+  "name": "javiber-scrat-748926a",
+  "ok": true,
+  "repo": "javiber/scrat"
+ },
+ "jtext-103-jddb-077b729": {
+  "name": "jtext-103-jddb-077b729",
+  "ok": true,
+  "repo": "jtext-103/jddb"
+ },
+ "kaiko-ai-typedspark-cf5bc65": {
+  "name": "kaiko-ai-typedspark-cf5bc65",
+  "ok": true,
+  "repo": "kaiko-ai/typedspark"
+ },
+ "rgbkrk-chatlab-c126c9f": {
+  "name": "rgbkrk-chatlab-c126c9f",
+  "ok": true,
+  "repo": "rgbkrk/chatlab"
+ },
+ "sauljabin-kayak-9fc4a65": {
+  "name": "sauljabin-kayak-9fc4a65",
+  "ok": false,
+  "why": "not found on GitHub"
+ },
+ "BrianPugh-tamp-85634f4": {
+  "name": "BrianPugh-tamp-85634f4",
+  "ok": true,
+  "repo": "BrianPugh/tamp"
+ },
+ "EleutherAI-concept-erasure-0d4dbcb": {
+  "name": "EleutherAI-concept-erasure-0d4dbcb",
+  "ok": true,
+  "repo": "EleutherAI/concept-erasure"
+ },
+ "awslabs-decode-answer-logical-form-08d5790": {
+  "name": "awslabs-decode-answer-logical-form-08d5790",
+  "ok": true,
+  "repo": "awslabs/decode-answer-logical-form"
+ },
+ "davisyoshida-qax-34f0905": {
+  "name": "davisyoshida-qax-34f0905",
+  "ok": true,
+  "repo": "davisyoshida/qax"
+ },
+ "deadblue-py115-ecdcb93": {
+  "name": "deadblue-py115-ecdcb93",
+  "ok": true,
+  "repo": "deadblue/py115"
+ },
+ "lambrou-SemTerm-b57ef90": {
+  "name": "lambrou-SemTerm-b57ef90",
+  "ok": true,
+  "repo": "lambrou/SemTerm"
+ },
+ "lhenault-simpleAI-1ac4954": {
+  "name": "lhenault-simpleAI-1ac4954",
+  "ok": true,
+  "repo": "lhenault/simpleAI"
+ },
+ "maxvanspengler-hyperbolic_learning_library-f6cfca3": {
+  "name": "maxvanspengler-hyperbolic_learning_library-f6cfca3",
+  "ok": true,
+  "repo": "maxvanspengler/hyperbolic_learning_library"
+ },
+ "microsoft-deep-language-networks-e7accd0": {
+  "name": "microsoft-deep-language-networks-e7accd0",
+  "ok": true,
+  "repo": "microsoft/deep-language-networks"
+ },
+ "reko-beep-hsr-data-c73208a": {
+  "name": "reko-beep-hsr-data-c73208a",
+  "ok": false,
+  "why": "not found on GitHub"
+ },
+ "yairl-r1xbot-5323f61": {
+  "name": "yairl-r1xbot-5323f61",
+  "ok": true,
+  "repo": "yairl/r1xbot"
+ },
+ "yangalan123-Amortized-Interpretability-13e3500": {
+  "name": "yangalan123-Amortized-Interpretability-13e3500",
+  "ok": true,
+  "repo": "yangalan123/Amortized-Interpretability"
+ },
+ "yuvalkirstain-PickScore-5fa69e8": {
+  "name": "yuvalkirstain-PickScore-5fa69e8",
+  "ok": true,
+  "repo": "yuvalkirstain/PickScore"
+ },
+ "zmzhang2000-HybRank-b68bd2f": {
+  "name": "zmzhang2000-HybRank-b68bd2f",
+  "ok": true,
+  "repo": "zmzhang2000/HybRank"
+ }
+}
