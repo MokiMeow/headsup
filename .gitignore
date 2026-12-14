@@ -14,3 +14,12 @@ eval/layer4/gold_*/
 .venv-gpu/
 data/emb_cache/
 
+
+data/cceval/src/
+data/cceval/python/
+data/cceval/java/
+data/cceval/csharp/
+data/cceval/typescript/
+data/cceval/LICENSES/
+data/cceval/README
+vendor/cceval-repos/
