@@ -42,4 +42,7 @@ pytest, pydantic and black are MIT: their PR diffs are committed as data. Sentry
 metadata hashes and the manifest are committed; `scripts/fetch_l1_repo.py --repo sentry` rebuilds the diffs.
 
 ## Change log
-(empty)
+- v2 selection, from dev runs only (eval/results/layer1_sqlite_v2dev.json, layer1_pytest_sqlite_v2dev.json), rule score =
+  mean over Django and pytest of (precision@5 + nDCG@10): hybrid 0.978, v1 headsup 1.121, v2_pop 0.958, v2_flat 1.154,
+  v2_flatpop 1.075. **Selected: v2_flat.** The popularity prior lowered every metric on both dev repositories, so that
+  idea is rejected. Committed before v2 is scored on black, pydantic or Sentry.
