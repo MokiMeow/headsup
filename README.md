@@ -199,9 +199,10 @@ HydraDB: `docs/hydradb.md` (Docker, one command), then `--store hydradb`.
 - Layer 1 grades file overlap, not breakage. Layer 2 is a 12-task pilot.
 - The LLM layers use gpt-6.1-sol (low reasoning effort), with one Layer 4 replication on gpt-6.3-astra, through a ChatGPT subscription, so we
   report tokens and seconds per question, not dollars.
-- The product's PR briefing (`headsup brief`, MCP `preflight`) ranks with graph scores and tiers. The PR ranking
-  that wins the held-out repos is v2 (`eval/run_layer1.py`, arm `v2_flat`); it is evaluated, not yet the default in
-  the briefing. The agent-context tool (`cross_file_context`) does run the Layer 6 configuration, with a local
+- The PR briefing (`headsup brief`, MCP `preflight`) ranks by graph tier and score by default. The ranking that
+  wins the held-out repos, v2, is `headsup brief --ranking v2` ([headsup/rank.py](headsup/rank.py)); it reproduces
+  the evaluated v2 metrics on all 205 Django queries ([check](eval/results/rank_v2_check.json),
+  `python scripts/check_rank_v2.py`). It is opt-in because its first call embeds the change pool (2.2 s cold). The agent-context tool (`cross_file_context`) does run the Layer 6 configuration, with a local
   embedding model in place of the benchmark's.
 - `cross_file_context` indexes the whole repo, including the file being edited (its own declarations are filtered
   from the output; the benchmark removed the file before indexing). Its graph and vector caches are keyed by repo

@@ -118,8 +118,27 @@ async def _why(cg: CodeGraph, seed_ids: list[str], flat: set[str], named: set[st
     return "weak link", ["near your task's code in the graph, but no call path of 3 steps or fewer was found"]
 
 
+_V2_CACHE: dict = {}
+
+
+async def _v2_order(cg: CodeGraph, task: str, scored: list[Item]) -> list[Item]:
+    """Order items by the evaluated v2 ranking (headsup/rank.py): BM25 + dense + graph, fused by RRF."""
+    from .rank import V2Ranker, change_doc
+
+    key = tuple(it.change.key for it in scored)
+    if key not in _V2_CACHE:
+        _V2_CACHE.clear()
+        _V2_CACHE[key] = V2Ranker({i: change_doc(it.change.title, it.change.body, it.change.patch)
+                                   for i, it in enumerate(scored)})
+    touched = {i: (it.change.targets if it.change.targets is not None
+                   else cg.touched_entities(touched_names(it.change.patch))) for i, it in enumerate(scored)}
+    order = await _V2_CACHE[key].rank(cg, task, range(len(scored)), touched, prose_names=True)
+    return [scored[i] for i in order]
+
+
 async def brief(cg: CodeGraph, task: str, changes: list[Change], max_items: int = 5,
-                min_score: float = 0.5, traverse: bool = True) -> Briefing:
+                min_score: float = 0.5, traverse: bool = True, ranking: str = "graph") -> Briefing:
+    """ranking="graph" (default) sorts by graph tier and score; ranking="v2" uses the held-out winner from Layer 1."""
     t0 = time.perf_counter()
     seeds = await cg.seeds(task, prose_names=True)
     # Named seeds first, so explanations start from what the task actually mentions.
@@ -138,8 +157,12 @@ async def brief(cg: CodeGraph, task: str, changes: list[Change], max_items: int 
         it = Item(ch, sc, sorted(touched), syms)
         it.tier = tier
         scored.append(it)
-    scored.sort(key=lambda it: (it.tier, -it.score, it.change.key))
-    keep = [it for it in scored if it.score >= min_score][:max_items]
+    if ranking == "v2" and scored:
+        scored = await _v2_order(cg, task, scored)
+        keep = scored[:max_items]
+    else:
+        scored.sort(key=lambda it: (it.tier, -it.score, it.change.key))
+        keep = [it for it in scored if it.score >= min_score][:max_items]
     suppressed = [(it.change.key, f"{it.score:.2f}") for it in scored if it.score > 0 and it not in keep]
     for it in keep:
         src = it.change.targets if it.change.targets is not None else cg.touched_entities(touched_names(it.change.patch))

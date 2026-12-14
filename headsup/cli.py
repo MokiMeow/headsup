@@ -23,7 +23,7 @@ async def _brief(args: argparse.Namespace) -> int:
         cg, cached_pool, _ = await prepared(graph, graph._headsup_label, graph_pool)  # snapshot while unchanged
         pool = json_pool(args.changes) if args.changes else (cached_pool or stale_pool())
         pool = since(pool, args.since)
-        b = await brief(cg, args.task, pool, max_items=args.max)
+        b = await brief(cg, args.task, pool, max_items=args.max, ranking=args.ranking)
         if args.json:
             print(json.dumps({
                 "task": b.task, "seconds": round(b.seconds, 2), "seeds": b.seeds[:20], "unresolved": b.unresolved,
@@ -68,6 +68,8 @@ def main() -> int:
     b.add_argument("--max", type=int, default=5)
     b.add_argument("--since", help="only changes on or after this date, e.g. the day you went on leave")
     b.add_argument("--json", action="store_true")
+    b.add_argument("--ranking", default="graph", choices=["graph", "v2"],
+                   help="v2: BM25 + dense + graph fusion, the ranking that won on held-out repos (slower first call)")
     i = sub.add_parser("impact")
     i.add_argument("symbol", help="path:name, e.g. django/utils/text.py:slugify")
     i.add_argument("--store", default="hydradb", choices=["hydradb", "sqlite"])
