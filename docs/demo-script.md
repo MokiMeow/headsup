@@ -18,26 +18,26 @@ In Claude Code, use the `headsup` stdio server running `.venv\Scripts\python.exe
 |---|---:|
 | None (current file only) | 0.268 |
 | Official vector RAG | 0.395 |
-| Graph only | 0.427 |
+| Graph only | 0.4275 |
 | **HeadsUp (graph + vector)** | **0.490** |
 
 **HeadsUp vs vector** | +9.5 points (95% CI +5.8 to +13.3) | 50 wins / 12 losses
 
-**Say** "HeadsUp raised exact match from 39.5% to 49.0% with the same model and token budget. The graph alone gained 3.3 points over vector. That wasn't statistically significant."
+**Say** "HeadsUp raised exact match from 39.5% to 49.0% with the same model and a matched context budget. The graph alone gained 3.3 points over vector. That wasn't statistically significant."
 
 ## 0:15 to 0:35 | What goes into the prompt
 
 **Screen** Show the [frozen design](../eval/PREREG_CCEVAL.md#change-log). Highlight the graph share, then the vector snippets. Show the following captions in sequence.
 
-- Current file excluded from the index. Graph retrieval takes 4 ms per question at the median after indexing.
+- Current file excluded from the index. Graph-context construction on SQLite took 4 ms at the median and 13 ms at p95. This excludes loading declarations and vector retrieval.
 - Exact McNemar p < 0.0001. Edit similarity +3.6 points (95% CI +2.1 to +5.2).
-- Scored on SQLite. HydraDB check in progress. Identical contexts on every task checked so far ([L6 parity n]).
+- The scored run used SQLite. On a seeded subset of 50 test tasks from 47 repositories, HydraDB produced byte-identical `graph_only` and `headsup` contexts on all 50.
 
 **Say** "We froze the design on 100 separate development tasks before any model call. HeadsUp reads the code before the cursor. It spends up to half the budget on definitions from other files and fills the rest with the top vector matches."
 
 ## 0:35 to 0:50 | From a definition to a pull request
 
-**Screen** Show the [live SelfGraph snapshot](live/hydra-db-selfgraph.md). Highlight PR #1362 and PR #1439. Point to the authors, then trace `check_settings` to `as_input`. Caption the row with `31 overlapping pairs, 6 with a direct call and no shared source file`.
+**Screen** Show the [live SelfGraph snapshot](live/hydra-db-selfgraph.md). Highlight PR #1362 and PR #1439. Point to the authors, then trace `check_settings` to `as_input`. Caption the row with `22 pairs of open PRs linked only by a call, construct or inherit edge with no shared source file`.
 
 **Say** "The same engine can tell me who's changing code I depend on. Here, check settings calls as input. Different files, different authors. I'd read both PRs before assuming anything breaks."
 
@@ -59,13 +59,13 @@ Call the headsup MCP tool preflight with {"task":"Add a text_preview(html, n) he
 
 ## 1:20 to 1:50 | STALE overlap and merge tests
 
-**Screen** Open [Benchmarks](http://127.0.0.1:8765/#bench). Point to Layer 1 recall@5 and precision@5. Cut to the saved blind run below. Highlight `return strip_tags(html)[:n]` and the error. Show the Layer 2 pass counts.
+**Screen** Open [Benchmarks](http://127.0.0.1:8765/#bench). Point to Layer 1 recall@5 and precision@5. Caption the results with `The original SQLite run had 31.62% recall@5. The corrected run had 30.82% on both SQLite and HydraDB.`. Cut to the saved blind run below. Highlight `return strip_tags(html)[:n]` and the error. Show the Layer 2 pass counts.
 
 ```powershell
 Get-Content eval/layer2/runs.jsonl | ForEach-Object { ConvertFrom-Json -InputObject $_ } | Where-Object { $_.id -eq 'strip_tags__rename' -and $_.cond -eq 'blind' } | Format-List b_patch,solo_pass,merged_err
 ```
 
-**Say** "Across 205 Django PRs, precision rose 8.7 points. Recall, our primary measure, rose 2.7 points. That was inconclusive. In the merge pilot this preview passed alone, then failed after a scripted rename. Without a briefing, none of the 12 tasks passed after merge. Ten passed with vector and nine with HeadsUp. The tickets named the helpers. We can't separate the methods here."
+**Say** "In the original SQLite run on 205 Django PRs, precision rose 8.7 points. Recall, our primary measure, rose 2.7 points. That was inconclusive. In the merge pilot this preview passed alone, then failed after a scripted rename. Without a briefing, none of the 12 tasks passed after merge. Ten passed with vector and nine with HeadsUp. The tickets named the helpers. We can't separate the methods here."
 
 ## 1:50 to 2:00 | Where the graph didn't help
 

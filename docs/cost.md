@@ -1,6 +1,6 @@
 # Cost and latency from saved runs
 
-Each cell shows **median / p90**. The p90 is the observation at rank ceil(0.90 x n), counting from one. A smaller n in a cell counts only questions with that measurement. Recorded zeros can reflect rounding.
+For Layers 1 to 5, each timing or token cell shows **median / p90**. The p90 is the observation at rank ceil(0.90 x n), counting from one. A smaller n in a cell counts only questions with that measurement. Recorded zeros can reflect rounding.
 
 Question counts describe this snapshot, including partial runs. Input tokens include cached tokens. Retry totals include both attempts when recorded. Seconds per question use the saved run timer. Retrieval is shown separately. The logs contain no dollar charges.
 
@@ -154,3 +154,19 @@ Source `eval/layer4/runs_sgloc_sqlite.jsonl`
 | issue_only (gpt-6.1-sol) | 147 | 21733 / 22394 | 105 / 206 | 7.3 / 11.2 | not recorded |
 
 Refresh this snapshot with `python scripts/cost_table.py`.
+
+## Layer 6
+
+The [saved report](../eval/results/layer6_cceval.json) uses the higher middle value for each median across 400 tasks. The last column averages the two middle input counts from the [run log](../eval/layer6/runs_test.jsonl). We assume no dollar prices.
+
+| Arm | Report median input tokens | Report median seconds | Median input tokens from log |
+|---|---:|---:|---:|
+| `vector` | 22,042 | 6.3 | 22,041.5 |
+| `headsup` | 22,048 | 5.9 | 22,044.5 |
+| `none` | 21,356 | 6.4 | 21,350.5 |
+| `graph_only` | 21,802 | 6.2 | 21,800.5 |
+| `headsup_noedges` | 22,042 | 13.3 | 22,039.5 |
+
+HeadsUp caps cross-file context at the vector context's token count on each task. The table counts the whole input.
+
+Graph-context construction on SQLite took 4 ms at the median and 13 ms at p95. This excludes loading declarations and vector retrieval. On the 50 parity tasks, HydraDB retrieval took 18.5 ms at the median and 131 ms at p95. On this laptop, indexing a repository snapshot took a median of about 1 s on SQLite and about 59 s on HydraDB.

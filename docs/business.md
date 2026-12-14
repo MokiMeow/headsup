@@ -9,53 +9,45 @@ HeadsUp gives coding agents the definitions they need and warns developers befor
 The [market evidence](market-evidence.md) points to more work arriving at review together.
 
 - Agents started over 40% of pull requests (PRs) in September 2026, according to a GitHub Octoverse search snippet.
-- In a study of agent PRs, 40.2% of repositories had agent PRs open together. Of the cross-agent pairs replayed, 41.7% had textual conflicts. That rate says nothing about how often clean merges break.
+- In a study of agent PRs, 40.2% of repositories had agent PRs open together. Of the cross-agent pairs replayed, 41.7% had textual conflicts. That rate gives no lower bound for semantic interference.
 - Faros reported 91% longer review time among heavy AI adopters.
 
 ## Two jobs per seat
 
-**Give the agent better context.** In [Layer 6](../README.md#results), we replaced half the vector search context with definitions from the graph. On 400 Python tasks from CrossCodeEval, exact match rose from 39.5% to 49.0%. That is **9.5 percentage points**, or about 24% more correct completions at the same token budget with the same model. Graph retrieval took 4 ms at the median after indexing. The [saved results](../eval/results/layer6_cceval.json) report token counts, so we cannot compare dollar charges.
+**Give the agent better context.** In [Layer 6](../README.md#results), we capped HeadsUp context at the vector context's token count and used up to half for declarations. On 400 Python tasks from CrossCodeEval, exact match rose from 39.5% to 49.0%. That is **9.5 percentage points**, or about 24% more correct completions at the same token budget with the same model. Graph-context construction on SQLite took 4 ms at the median and 13 ms at p95. This excludes loading declarations and vector retrieval. The [saved results](../eval/results/layer6_cceval.json) report token counts, so we cannot compare dollar charges.
 
-**Warn teams before changes collide.** In a [live SelfGraph scan](live/hydra-db-selfgraph.md), 32 open PRs yielded 31 overlapping pairs. Six shared no source file. Only a call edge connected them, as when one PR changed `as_input` and another changed its caller `check_settings`. The scan established neither team boundaries nor breakage.
+**Warn teams before changes collide.** In a [live SelfGraph scan](live/hydra-db-selfgraph.md), HeadsUp found 22 pairs of open PRs linked only by a call, construct or inherit edge with no shared source file. For example, one PR changed `as_input` and another changed its caller `check_settings`. The scan established neither team boundaries nor breakage.
 
 On constructed [STALE tasks](../README.md#the-problem), [Layer 2](../README.md#results) recorded 0/12 passing merges without a briefing, 9/12 with HeadsUp and 10/12 with a vector briefing. Both helped. STALE found interference in only 1 of 834 runs on mined PR pairs.
 
 ## How we reach the buyer
 
-Offer a free tier for open source repositories and an open-source core built on SelfGraph and HydraDB. Use the SelfGraph example to invite one platform lead to run a read-only scan. Ask the owners of a shared dependency to check the matches together.
+Offer free, self-hosted open-source software for PR scans. Use the SelfGraph example to invite one platform lead to run a read-only scan. Ask the owners of a shared dependency to check the matches together.
 
 The lead configures the [MCP server and Claude Code hook](../README.md#how-it-uses-selfgraph-and-hydradb) centrally. The rollout goal is zero installation for agent users. A planned GitHub App would comment on overlapping PRs so reviewers can see the call path and rate the warning. Offer the paid pilot where both teams recognize a recurring problem.
 
 ## Price and break-even
 
-Propose **$25 per developer per month**, with self-hosted HydraDB for regulated teams. The [comparables table](market-evidence.md) lists Unblocked at $29 to $35 and Port at $30 to $48. Use $40 for Graphite Team as a planning assumption. The table confirms Graphite's $20 to $40 range only.
+Self-hosted PR detection is free and open source. Test a team plan at **$10 per active developer per month** in pilots. The paid feature is the agent-context MCP tool. Pricing is a hypothesis. At 10 active developers, the plan would cost $100 a month.
 
-**Monthly assumptions for 100 developers.** Each tries 10 cross-file completions per workday over 20 days. Assume a 5-point accuracy gain on their code and one minute saved per extra correct completion. Separately, assume one avoided cross-team rework event per quarter worth 24 engineer-hours. Exclude any fixes already counted under completions.
+**Monthly assumptions for 100 active developers.** Each tries 10 cross-file completions per workday over 20 days. Assume a 5-point accuracy gain on their code and one minute saved per extra correct completion. Separately, assume one avoided cross-team rework event per quarter worth 24 engineer-hours. Exclude any fixes already counted under completions.
 
 | Monthly value at assumed loaded labor rates | $60/hour | $120/hour |
 |---|---:|---:|
 | Context, 1,000 extra correct completions | $1,000 | $2,000 |
 | Warnings, 8 hours of rework avoided | $480 | $960 |
 | Total time value | $1,480 | $2,960 |
-| Subscription | $2,500 | $2,500 |
-| Balance before overhead | -$1,020 | +$460 |
-| Break-even minutes per developer per month | 25 | 12.5 |
+| Subscription | $1,000 | $1,000 |
+| Balance before overhead | +$480 | +$1,960 |
+| Break-even minutes per developer per month | 10 | 5 |
 
-Only the higher rate covers seats in this scenario. Deduct alert review time and hosting before buying. Include setup and the pilot fee in the first-year decision. A useful warning alone earns no credit for avoided rework.
+Both rates cover the subscription under these assumptions. Free detection could deliver the same warning savings. Counting only MCP context, the monthly balance before overhead is $0 at $60/hour and $1,000 at $120/hour. Deduct alert review time and hosting before buying. Include setup and the pilot fee in the first-year decision.
 
 ## Competition
 
-[Local evidence](market-evidence.md) identifies Rosentic as the closest alternative for cross-branch checks. Unknown means the sources do not establish the capability. Code search alone does not establish that a warning follows calls.
+[Rosentic](https://rosentic.com/how-it-works/) checks contracts across branches even when they share no files. Its [free plan](https://rosentic.com/pricing/) includes detection with unlimited scans. Team costs $99 per month. [CodeRabbit](https://www.coderabbit.ai/pricing) uses usage-based pricing for reviews.
 
-| Product | Warns before work starts | Follows calls across files | Cross-team ownership | Since I was away | Public completion benchmark gain |
-|---|---|---|---|---|---|
-| HeadsUp | Yes | Yes | With team mapping | `--since` | CrossCodeEval +9.5 points |
-| Rosentic | Unknown | Unknown | Unknown | Unknown | Unknown |
-| Atlassian Rovo | Unknown | Unknown | Unknown | Unknown | Unknown |
-| Sourcegraph | Unknown | Unknown | Unknown | Unknown | Unknown |
-| Unblocked | Unknown | Unknown | Unknown | Unknown | Unknown |
-| Graphite | Unknown | Unknown | Unknown | Unknown | Unknown |
-| CodeRabbit | Unknown | Unknown | Unknown | Unknown | Unknown |
+The pilot should test whether teams will pay for MCP context when they can already scan for conflicts for free.
 
 ## Paid pilot
 
