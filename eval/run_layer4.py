@@ -144,7 +144,11 @@ def run(split: str, store: str, arms: list[str], limit: int | None, share: float
         for arm in rot:
             if (inp["instance_id"], arm) not in done:
                 ctx = "(no retrieved context)" if arm == "issue_only" else inp["contexts"][ctx_key(arm, share)]
-                jobs.append((inp["instance_id"], arm, PROMPT.format(issue=inp["issue"], context=ctx)))
+                prompt = PROMPT
+                if split == "sgloc":  # Layer 5: same prompt, repository named per eval/PREREG_SGLOC.md
+                    prompt = PROMPT.replace("the Django repository", "the SelfGraph repository (a Python library)") \
+                                   .replace("django/db/models/query.py", "src/selfgraph/client.py")
+                jobs.append((inp["instance_id"], arm, prompt.format(issue=inp["issue"], context=ctx)))
     lock = threading.Lock()
     print(f"{len(jobs)} calls to make", flush=True)
 
@@ -264,7 +268,7 @@ def report(split: str, store: str) -> None:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["run", "report"])
-    ap.add_argument("--split", default="dev", choices=["dev", "lite"])
+    ap.add_argument("--split", default="dev", choices=["dev", "lite", "sgloc"])
     ap.add_argument("--store", default="sqlite", choices=["sqlite", "hydradb"])
     ap.add_argument("--arms", default=",".join(ARMS))
     ap.add_argument("--limit", type=int)

@@ -55,7 +55,12 @@ def commits(split: str) -> list[str]:
     return [r["base_commit"] for r in rows]
 
 
+REPO = {"src": DJANGO, "wt": WT, "cand": None}
+
+
 def checkout(sha: str) -> dict[str, str]:
+    WT, DJANGO = REPO["wt"], REPO["src"]
+    cand = REPO["cand"] or is_candidate
     if not WT.exists():
         subprocess.run(["git", "worktree", "add", "--detach", str(WT), sha], cwd=DJANGO, check=True,
                        capture_output=True)
@@ -66,12 +71,12 @@ def checkout(sha: str) -> dict[str, str]:
         time.sleep(5 * (attempt + 1))
     else:
         raise RuntimeError(r.stderr[-300:])
-    out = subprocess.run(["git", "ls-tree", "-r", "HEAD", "django"], cwd=WT, check=True, capture_output=True,
+    out = subprocess.run(["git", "ls-tree", "-r", "HEAD"], cwd=WT, check=True, capture_output=True,
                          text=True).stdout
     files = {}
     for line in out.splitlines():
         meta, path = line.split("\t", 1)
-        if is_candidate(path):
+        if cand(path):
             files[path] = meta.split()[2]
     return files
 
@@ -86,7 +91,13 @@ def main(split: str) -> None:
     model = TextEmbedding("BAAI/bge-small-en-v1.5", providers=["CUDAExecutionProvider"])
     CACHE.mkdir(parents=True, exist_ok=True)
     shas = []
-    for s in (["lite", "dev"] if split == "both" else [split]):
+    if split == "sgloc":
+        import json as _j
+        REPO.update(src=ROOT / "vendor" / "selfgraph-src", wt=ROOT / "vendor" / "gpu-wt-sg",
+                    cand=lambda p: p.startswith("src/selfgraph/") and p.endswith(".py"))
+        rows = [_j.loads(l) for l in (ROOT / "data" / "sgloc" / "instances.jsonl").read_text(encoding="utf-8").splitlines()]
+        shas = [r["base_commit"] for r in sorted(rows, key=lambda r: (r["created_at"], r["instance_id"]))]
+    for s in ([] if split == "sgloc" else (["lite", "dev"] if split == "both" else [split])):
         shas += list(reversed(commits(s)))  # newest first: the CPU build works oldest first
     seen: set[str] = set()
     t0, done = time.perf_counter(), 0
@@ -97,7 +108,7 @@ def main(split: str) -> None:
             if blob in seen:
                 continue
             seen.add(blob)
-            text = (WT / path).read_text(encoding="utf-8", errors="replace")
+            text = (REPO["wt"] / path).read_text(encoding="utf-8", errors="replace")
             lines = text.splitlines()
             us = [u for u in units(path, text) if u.b >= u.a]
             texts = [render(u, lines) for u in us]
@@ -127,5 +138,5 @@ def main(split: str) -> None:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--split", default="both", choices=["lite", "dev", "both"])
+    ap.add_argument("--split", default="both", choices=["lite", "dev", "both", "sgloc"])
     main(ap.parse_args().split)

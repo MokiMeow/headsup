@@ -32,7 +32,22 @@ sys.path.insert(0, str(ROOT / "eval"))
 import tiktoken  # noqa: E402
 from astunits import render, scope_at, skeleton, units  # noqa: E402
 from run_layer1 import rank_from_scores, rrf, tokenize  # noqa: E402
-from run_swebench import IGNORE, checkout, instances  # noqa: E402
+import run_swebench  # noqa: E402
+import sgloc  # noqa: E402
+
+SPLIT = {"repo": "django"}  # set in main(); "sgloc" switches to SelfGraph's own repo (Layer 5)
+
+
+def instances(split):
+    return sgloc.instances() if split == "sgloc" else run_swebench.instances(split)
+
+
+def checkout(sha, wt):
+    return sgloc.checkout(sha, wt) if SPLIT["repo"] == "selfgraph" else run_swebench.checkout(sha, wt)
+
+
+def ignore():
+    return sgloc.IGNORE if SPLIT["repo"] == "selfgraph" else run_swebench.IGNORE
 
 from headsup.codegraph import CodeGraph, split_id  # noqa: E402
 from headsup.store import open_graph  # noqa: E402
@@ -257,8 +272,11 @@ async def anchors(cg: CodeGraph, corpus: Corpus, issue: str) -> list[tuple[int, 
     files = set(corpus.cur_src)
     for m in FRAME.finditer(issue):
         raw, line = m.group(1).replace("\\", "/"), int(m.group(2))
-        cut = raw.rfind("django/")
-        path = raw[cut:] if cut >= 0 else raw
+        if SPLIT["repo"] == "selfgraph":
+            path = sgloc.frame_path(raw)
+        else:
+            cut = raw.rfind("django/")
+            path = raw[cut:] if cut >= 0 else raw
         if path in files:
             i = corpus.unit_at(path, line)
             if i is not None and i not in seen:
@@ -368,6 +386,7 @@ async def main(split: str, store: str, limit: int | None, budget: int, share: fl
     k, n_sh = (int(x) for x in shard.split("/"))
     sfx = "" if k == 0 else f"-s{k}"  # shard 0 keeps the original worktree and graph file
     wt = ROOT / "vendor" / f"ctx-wt-{split}{sfx}"
+    SPLIT["repo"] = "selfgraph" if split == "sgloc" else "django"
     insts = sorted(instances(split), key=lambda r: (r["created_at"], r["instance_id"]))
     if limit:
         insts = insts[:limit]
@@ -387,9 +406,9 @@ async def main(split: str, store: str, limit: int | None, budget: int, share: fl
                 await g.initialize()
                 g.store._conn.execute("PRAGMA synchronous = NORMAL")
                 async with g.store.transaction():
-                    await g.code.index(str(wt), languages=["python"], ignore=IGNORE, limits={"files": 3000})
+                    await g.code.index(str(wt), languages=["python"], ignore=ignore(), limits={"files": 3000})
             else:
-                await g.code.index(str(wt), languages=["python"], ignore=IGNORE, limits={"files": 3000})
+                await g.code.index(str(wt), languages=["python"], ignore=ignore(), limits={"files": 3000})
             t_index = time.perf_counter() - t0
             t = time.perf_counter()
             cg = CodeGraph(g)
@@ -444,7 +463,7 @@ async def main(split: str, store: str, limit: int | None, budget: int, share: fl
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--split", default="dev", choices=["dev", "lite"])
+    ap.add_argument("--split", default="dev", choices=["dev", "lite", "sgloc"])
     ap.add_argument("--store", default="sqlite", choices=["sqlite", "hydradb"])
     ap.add_argument("--limit", type=int)
     ap.add_argument("--budget", type=int, default=BUDGET)
