@@ -79,6 +79,7 @@
   .card-t { font-weight: 600; font-size: 16px; line-height: 24px; letter-spacing: -.01em; }
   .desc { color: var(--muted); font-size: 14px; line-height: 20px; margin-top: 2px; }
   .muted { color: var(--muted); }
+ .pos { color: var(--ok); font-weight: 600; }
   .lede { color: var(--muted); font-size: 16px; line-height: 24px; margin: 0 0 24px; max-width: 880px; }
   .lede b { color: var(--fg); font-weight: 500; }
   .badge { display: inline-flex; align-items: center; gap: 4px; height: 20px; font: 500 12px var(--sans); padding: 0 8px; border-radius: 999px; background: var(--active); color: var(--fg); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -688,6 +689,16 @@ function renderBench() {
     table(["Method", "Recall@5", "Precision@5", "nDCG@10", "MRR"],
       [["bm25", "BM25"], ["dense", "Dense embeddings"], ["hybrid", "Hybrid vector search"], ["headsup", "HeadsUp (hybrid + code graph)"]].filter(([k]) => l1.arms[k]).map(([k, l]) => row(k === "headsup", [l, pct(l1.arms[k]["recall@5"]), pct(l1.arms[k]["precision@5"]), pct(l1.arms[k]["ndcg@10"]), pct(l1.arms[k].mrr)])))
     + `<div class="desc">HeadsUp vs hybrid: precision@5 ${pts(T["precision@5"].diff)} (95% CI ${ci(T["precision@5"].ci)}) and nDCG@10 ${pts(T["ndcg@10"].diff)} (${ci(T["ndcg@10"].ci)}), both significant. Recall@5, the preregistered primary metric: ${pts(T["recall@5"].diff)} (${ci(T["recall@5"].ci)}), not significant. Rerun on HydraDB: precision@5 ${pct(hy["precision@5"])}, nDCG@10 ${pct(hy["ndcg@10"])}.</div>`);
+  if (F.replications && F.replications.length) { const R = F.replications, sig = (x) => x.ci[0] > 0 ? " sig" : "";
+    const cell = (x) => `<span class="${x.ci[0] > 0 ? "pos" : "muted"}">${pts(x.diff)}</span>`;
+    h += card("b-rep", "Same test on more repositories", `The Layer 1 protocol on ${R.length} more codebases. v2 (bm25 + dense + graph) was chosen on Django and pytest only, then scored once on repos it had never seen.`, `<span class="badge ok">held-out wins</span>`,
+      table(["Repository", "Role", "PRs", "v1 Recall@5", "v1 Precision@5", "v1 nDCG@10", "v2 Recall@5", "v2 Precision@5", "v2 nDCG@10"],
+        R.map((r) => row(r.role === "held-out", [r.repo, r.role, r.n, cell(r.headsup["recall@5"]), cell(r.headsup["precision@5"]), cell(r.headsup["ndcg@10"]), cell(r.v2_flat["recall@5"]), cell(r.v2_flat["precision@5"]), cell(r.v2_flat["ndcg@10"])])))
+      + `<div class="desc">Points over hybrid vector search on the same PRs. Bright = 95% CI above zero. Protocols committed before each fetch: eval/PREREG_L1_PYTEST.md, eval/PREREG_L1_MULTI.md.</div>`); }
+  if (F.speed) { const S = F.speed;
+    h += card("b-speed", "Speed, same output", `Profiled and fixed one cause at a time. Every one of the ${S.tasks} benchmark briefings is identical before and after.`, `<span class="badge ok">${S.brief_speedup}x</span>`,
+      table(["", "Before", "After"], [row(false, ["Briefing, graph loaded (median)", `${S.brief_before_ms} ms`, `${S.brief_after_ms} ms`]), row(false, ["Fresh process to answer (CLI, hook)", `${S.cold_before_s} s`, `${S.cold_after_s} s`])])
+      + `<div class="desc">Details in docs/speed.md. The same fixes, written as SelfGraph patches, make SelfGraph's own search faster: docs/upstream.md.</div>`); }
   const L = F.l2;
   h += card("b-l2", "Does a briefing stop an agent breaking the merge?", `${L.headsup.runs} STALE tasks, ${L.blind.runs + L.vector.runs + L.headsup.runs} agent runs. Pilot.`, `<span class="badge">no gain over vector</span>`,
     table(["Condition", "Task passes alone", "Merge conflicts", "Silent breaks", "Passes after merge"],

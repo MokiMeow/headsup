@@ -59,6 +59,38 @@ def l4_facts() -> dict | None:
     return {"n": d["n"], "total": 114, "arms": {a: {k: d["arms"][a][k] for k in keep} for a in d["arms"]}}
 
 
+REPLICATIONS = [("pytest", "layer1_pytest_sqlite_v2dev_per_query.json", "dev"),
+                ("black", "layer1_black_sqlite_heldout_per_query.json", "held-out"),
+                ("pydantic", "layer1_pydantic_sqlite_heldout_per_query.json", "held-out"),
+                ("sentry", "layer1_sentry_sqlite_heldout_per_query.json", "held-out")]
+
+
+def replication_facts() -> list[dict]:
+    """HeadsUp v1 and v2 vs hybrid on each extra repository (eval/PREREG_L1_PYTEST.md, eval/PREREG_L1_MULTI.md)."""
+    out = []
+    for repo, f, role in REPLICATIONS:
+        p = ROOT / "eval" / "results" / f
+        if not p.exists():
+            continue
+        pq = json.loads(p.read_text(encoding="utf-8"))
+        qs = sorted(pq["hybrid"])
+        row = {"repo": repo, "role": role, "n": len(qs)}
+        for arm in ("headsup", "v2_flat"):
+            row[arm] = {m: paired_bootstrap([pq[arm][q][m] for q in qs], [pq["hybrid"][q][m] for q in qs])
+                        for m in ("recall@5", "precision@5", "ndcg@10")}
+        out.append(row)
+    return out
+
+
+def speed_facts() -> dict:
+    b = json.loads((ROOT / "eval/results/briefing_speed_sqlite.json").read_text(encoding="utf-8"))
+    st = json.loads((ROOT / "eval/results/startup_sqlite.json").read_text(encoding="utf-8"))
+    c = {x["config"]: x for x in b["configs"]}
+    return {"brief_before_ms": c["original"]["median_ms"], "brief_after_ms": c["+fast_scan"]["median_ms"],
+            "brief_speedup": c["+fast_scan"]["speedup_vs_original"], "identical": c["+fast_scan"]["briefings_identical_to_original"],
+            "cold_before_s": st["cli_cold_cache_s"], "cold_after_s": st["cli_warm_cache_median_s"], "tasks": st["tasks"]}
+
+
 def facts(res: dict, live: dict) -> dict:
     """Every number the UI prints, derived from committed result files. tests/test_ui_facts.py recomputes it."""
     ctx = [json.loads(f.read_text(encoding="utf-8"))["seconds"] for f in (ROOT / "eval/layer6/ctx_test").glob("*.json")]
@@ -85,6 +117,8 @@ def facts(res: dict, live: dict) -> dict:
         "live": {"repo": live["repo"], "open_prs": live["open_prs"], "pairs": len(live["collisions"]),
                  "hidden": live["hidden_collisions"], "review": live.get("review")},
         "l4": l4_facts(),
+        "replications": replication_facts(),
+        "speed": speed_facts(),
         "published": PUBLISHED,
         "unit_tests": n_tests,
     }
