@@ -129,6 +129,20 @@ The [corrected run](eval/RESULTS.md) had 30.82% recall@5 on both SQLite and Hydr
 nDCG@10 +5.5 (+2.8 to +8.3) over hybrid vector search, both significant; recall@5 +0.9, not significant; MRR -4.3, not
 significant. The effect is smaller than on Django and the walk again adds nothing. [Full results](eval/RESULTS_L1_PYTEST.md).
 
+**Then tested on repositories the design never saw.** A second ranking, v2, fuses BM25, dense embeddings and the
+code graph side by side instead of nesting the first two. It was picked from three candidates on Django and pytest
+only, by a rule committed before any candidate was scored ([protocol](eval/PREREG_L1_MULTI.md)), then scored once
+on black and pydantic, 250 merged PRs each, against hybrid vector search on the same PRs:
+
+| Held-out repository | Recall@5 (primary) | Precision@5 | nDCG@10 | MRR |
+|---|---|---|---|---|
+| black | **+1.7** (+0.9 to +2.6) | **+3.6** (+0.8 to +6.4) | **+6.1** (+4.2 to +7.9) | +1.5 (-2.5 to +5.5) |
+| pydantic | **+4.0** (+2.4 to +5.6) | **+13.4** (+10.5 to +16.4) | **+11.6** (+9.0 to +14.1) | **+8.4** (+4.5 to +12.3) |
+
+Points over hybrid, 95% bootstrap CI; bold is significant. v2 wins the preregistered primary metric on both, which
+v1 never did. v1 stays the result of record for Django; the [cross-repo table](eval/results/layer1_all_repos.json)
+has every arm. <!-- sentry --> Sentry, a company's production monorepo, is the third held-out repository; its run is in progress.
+
 ### Layer 2: does a briefing stop a coding agent from breaking the merge? (STALE, 12 tasks, 36 agent runs)
 | Condition | Passed after merge | Silent break | Merge conflict |
 |---|---|---|---|
