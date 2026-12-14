@@ -29,6 +29,7 @@ from run_layer1 import paired_bootstrap  # noqa: E402
 L4 = ROOT / "eval" / "layer4"
 MODEL, EFFORT, WORKERS, TIMEOUT = "gpt-6.1-sol", "low", 4, 600
 ARMS = ["vector", "headsup", "no_edges", "issue_only"]
+RUN_SUFFIX = ""  # "" for the primary model; "_astra" for the declared replication
 DISABLE = ["shell_tool", "unified_exec", "apps", "browser_use", "browser_use_external", "in_app_browser",
            "tool_suggest", "code_mode_host", "sleep_tool"]
 OK_ITEMS = {"agent_message", "reasoning", "error"}
@@ -102,10 +103,14 @@ def call(prompt: str) -> dict:
                 "tool_items": tools, "contaminated": bool(tools), "rc": rc}
 
 
-def run(split: str, store: str, arms: list[str], limit: int | None) -> None:
-    tag = f"{split}_{store}"
+def ctx_key(arm: str, share: float) -> str:
+    return arm if arm == "vector" else f"{arm}@{share}"
+
+
+def run(split: str, store: str, arms: list[str], limit: int | None, share: float) -> None:
+    tag = f"{split}_{store}" + RUN_SUFFIX
     (L4 / "schema.json").write_text(json.dumps(SCHEMA), encoding="utf-8")
-    in_dir = L4 / f"inputs_{tag}"
+    in_dir = L4 / f"inputs_{split}_{store}"  # same frozen contexts for every model
     files = sorted(in_dir.glob("*.json"))
     if limit:
         files = files[:limit]
@@ -121,7 +126,7 @@ def run(split: str, store: str, arms: list[str], limit: int | None) -> None:
         rot = arms[k % len(arms):] + arms[:k % len(arms)]  # interleave arm order
         for arm in rot:
             if (inp["instance_id"], arm) not in done:
-                ctx = "(no retrieved context)" if arm == "issue_only" else inp["contexts"][arm]
+                ctx = "(no retrieved context)" if arm == "issue_only" else inp["contexts"][ctx_key(arm, share)]
                 jobs.append((inp["instance_id"], arm, PROMPT.format(issue=inp["issue"], context=ctx)))
     lock = threading.Lock()
     print(f"{len(jobs)} calls to make", flush=True)
@@ -160,10 +165,11 @@ def mcnemar_exact(b: int, c: int) -> float:
 
 def report(split: str, store: str) -> None:
     tag = f"{split}_{store}"
+    rtag = tag + RUN_SUFFIX
     gold = {json.loads(f.read_text())["instance_id"]: json.loads(f.read_text())
             for f in (L4 / f"gold_{tag}").glob("*.json")}
     runs = {}
-    for l in (L4 / f"runs_{tag}.jsonl").read_text(encoding="utf-8").splitlines():
+    for l in (L4 / f"runs_{rtag}.jsonl").read_text(encoding="utf-8").splitlines():
         r = json.loads(l)
         runs[(r["instance_id"], r["arm"])] = r
     arms = [a for a in ARMS if any(k[1] == a for k in runs)]
@@ -220,7 +226,7 @@ def report(split: str, store: str) -> None:
                       f"W/T/L {bs['wins']}/{bs['ties']}/{bs['losses']}"
                       + (f" McNemar p={bs['mcnemar_p']:.3f}" if bs["mcnemar_p"] is not None else ""))
     (ROOT / "eval" / "results").mkdir(exist_ok=True)
-    (ROOT / "eval" / "results" / f"layer4_{tag}.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    (ROOT / "eval" / "results" / f"layer4_{rtag}.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":
@@ -230,8 +236,12 @@ if __name__ == "__main__":
     ap.add_argument("--store", default="sqlite", choices=["sqlite", "hydradb"])
     ap.add_argument("--arms", default=",".join(ARMS))
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--share", type=float, default=0.5, help="graph share frozen in PREREG_LAYER4.md")
+    ap.add_argument("--replication", action="store_true", help="declared second model: gpt-6.3-astra, effort high")
     a = ap.parse_args()
+    if a.replication:
+        MODEL, EFFORT, RUN_SUFFIX = "gpt-6.3-astra", "high", "_astra"
     if a.cmd == "run":
-        run(a.split, a.store, a.arms.split(","), a.limit)
+        run(a.split, a.store, a.arms.split(","), a.limit, a.share)
     else:
         report(a.split, a.store)

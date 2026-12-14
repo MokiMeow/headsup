@@ -64,3 +64,7 @@ Contexts are built on SQLite for speed, then the graph arms are rebuilt on Hydra
   Units embedded before this change came from the CPU; both are in the cache and either is used as found.
 - The dev build was cut short to keep memory under the laptop's limit; it is rerun from the cache, and the
   graph share is chosen on whatever dev instances finish, with the count reported.
+- 2026-12-14 19:30 IST: **declared second-model replication**, before any Lite inference with either model.
+  gpt-6.3-astra at reasoning effort high reads the same frozen contexts for the `vector` and `headsup` arms,
+  same prompt, schema, isolation and failure policy. Its result is reported next to the primary, whatever
+  it shows. The primary model, metric and decision rule above do not change.
