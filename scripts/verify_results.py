@@ -99,6 +99,10 @@ def parity() -> None:
     p = read(RES / "layer6_hydradb_parity.json")
     rows = p["tasks"]
     check("HydraDB parity: all identical", p["identical"] == len(rows) == 50, f"{p['identical']} of {len(rows)}")
+    for r in rows:
+        for fld in p["compared_fields"]:
+            a_, b_ = r.get(f"sha256_{fld}_sqlite"), r.get(f"sha256_{fld}_hydradb")
+            check(f"parity record {r['task']} {fld}: SQLite hash equals HydraDB hash", bool(a_) and a_ == b_, f"{a_} vs {b_}")
     base = ROOT / "eval" / "layer6"
     checked = 0
     for r in rows:
