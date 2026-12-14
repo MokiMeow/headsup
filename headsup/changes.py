@@ -12,6 +12,7 @@ from collections import Counter
 from pathlib import Path
 
 from .brief import Change
+from .codegraph import split_id
 from .prs import load_prs
 
 
@@ -39,8 +40,6 @@ def stale_pool(exclude: set[int] | None = None) -> list[Change]:
 
 async def graph_pool(g) -> list[Change]:
     """Changes as stored in the graph by scripts/ingest_changes.py: Change entities, TOUCHES, OWNED_BY."""
-    from .codegraph import split_id
-
     out = []
     async for e in g.entities.iterate(type="Change"):
         res = await g.neighbors(e.id, depth=1, direction="out", types=["TOUCHES", "OWNED_BY"], limit=1000)

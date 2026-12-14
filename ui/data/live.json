@@ -1,9 +1,1770 @@
 {
 "repo": "hydra-db/selfgraph",
-"head": "1fe4d9fdd03bce6c35c03c180c124b0e5a420a99",
-"open_prs": 32,
-"prs_with_code": 30,
+"head": "c727aca62b23752b21b9812c2f202fb4d4285cda",
+"open_prs": 47,
+"prs_with_code": 44,
 "collisions": [
+{
+"a": "PR #1602",
+"b": "PR #1589",
+"a_author": "@thebhavye",
+"b_author": "@sahilahmed21",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_maintenance.py",
+"typescript/src/maintenance.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1602",
+"b": "PR #1525",
+"a_author": "@thebhavye",
+"b_author": "@wolf1276",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_maintenance.py",
+"typescript/src/maintenance.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1602",
+"b": "PR #1479",
+"a_author": "@thebhavye",
+"b_author": "@sumeethofficial-svg",
+"kind": "call edge",
+"shared_files": [],
+"same": [],
+"links": [
+"unmerge <-> update_entity",
+"unmerge <-> updateEntity"
+],
+"edges": [
+[
+"function:src/selfgraph/_ops.py:update_entity",
+"function:src/selfgraph/resolution.py:unmerge"
+],
+[
+"function:typescript/src/ops.ts:updateentity",
+"function:typescript/src/resolution.ts:unmerge"
+]
+]
+},
+{
+"a": "PR #1602",
+"b": "PR #1439",
+"a_author": "@thebhavye",
+"b_author": "@Sarcastic-Soul",
+"kind": "call edge",
+"shared_files": [
+"src/selfgraph/models.py",
+"typescript/src/models.ts"
+],
+"same": [],
+"links": [
+"mergeEntities <-> parseOrThrow",
+"unmerge <-> parseOrThrow"
+],
+"edges": [
+[
+"function:typescript/src/models.ts:parseorthrow",
+"function:typescript/src/resolution.ts:mergeentities"
+],
+[
+"function:typescript/src/models.ts:parseorthrow",
+"function:typescript/src/resolution.ts:unmerge"
+]
+]
+},
+{
+"a": "PR #1602",
+"b": "PR #1427",
+"a_author": "@thebhavye",
+"b_author": "@Vedant817",
+"kind": "call edge",
+"shared_files": [],
+"same": [],
+"links": [
+"move_relations <-> schedule",
+"moveRelations <-> schedule"
+],
+"edges": [
+[
+"function:src/selfgraph/_maintenance.py:move_relations",
+"function:src/selfgraph/_ops.py:schedule"
+],
+[
+"function:typescript/src/maintenance.ts:moverelations",
+"function:typescript/src/ops.ts:schedule"
+]
+]
+},
+{
+"a": "PR #1593",
+"b": "PR #1591",
+"a_author": "@kunalgoesbyken",
+"b_author": "@thebhavye",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1593",
+"b": "PR #1589",
+"a_author": "@kunalgoesbyken",
+"b_author": "@sahilahmed21",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1593",
+"b": "PR #1539",
+"a_author": "@kunalgoesbyken",
+"b_author": "@PrathamS1",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1593",
+"b": "PR #1479",
+"a_author": "@kunalgoesbyken",
+"b_author": "@sumeethofficial-svg",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1593",
+"b": "PR #1450",
+"a_author": "@kunalgoesbyken",
+"b_author": "@Vaibhaav-Tiwari",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1593",
+"b": "PR #1439",
+"a_author": "@kunalgoesbyken",
+"b_author": "@Sarcastic-Soul",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1593",
+"b": "PR #1430",
+"a_author": "@kunalgoesbyken",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1593",
+"b": "PR #1429",
+"a_author": "@kunalgoesbyken",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1593",
+"b": "PR #1427",
+"a_author": "@kunalgoesbyken",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1593",
+"b": "PR #824",
+"a_author": "@kunalgoesbyken",
+"b_author": "@jaywyawhare",
+"kind": "call edge",
+"shared_files": [],
+"same": [],
+"links": [
+"foldedWarnings <-> Insert.apply"
+],
+"edges": [
+[
+"function:typescript/src/ops.ts:foldedwarnings",
+"method:typescript/src/insert.ts:insert.apply"
+]
+]
+},
+{
+"a": "PR #1591",
+"b": "PR #1589",
+"a_author": "@thebhavye",
+"b_author": "@sahilahmed21",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1591",
+"b": "PR #1576",
+"a_author": "@thebhavye",
+"b_author": "@batmnnn",
+"kind": "call edge",
+"shared_files": [
+"typescript/src/retrieval.ts"
+],
+"same": [],
+"links": [
+"SelfGraph.checkAnswerable <-> checkAnswerable"
+],
+"edges": [
+[
+"function:typescript/src/retrieval.ts:checkanswerable",
+"method:typescript/src/client.ts:selfgraph.checkanswerable"
+]
+]
+},
+{
+"a": "PR #1591",
+"b": "PR #1574",
+"a_author": "@thebhavye",
+"b_author": "@vaibhav4046",
+"kind": "same file",
+"shared_files": [
+"typescript/src/retrieval.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1591",
+"b": "PR #1546",
+"a_author": "@thebhavye",
+"b_author": "@Vedant817",
+"kind": "call edge",
+"shared_files": [],
+"same": [],
+"links": [
+"read_at <-> _cypher_notes",
+"readAt <-> cypherNotes",
+"SelfGraph.run_cypher <-> checked_cypher"
+],
+"edges": [
+[
+"function:src/selfgraph/_ops.py:read_at",
+"function:src/selfgraph/runtime.py:_cypher_notes"
+],
+[
+"function:src/selfgraph/runtime.py:checked_cypher",
+"method:src/selfgraph/client.py:selfgraph.run_cypher"
+],
+[
+"function:typescript/src/ops.ts:readat",
+"function:typescript/src/runtime.ts:cyphernotes"
+]
+]
+},
+{
+"a": "PR #1591",
+"b": "PR #1539",
+"a_author": "@thebhavye",
+"b_author": "@PrathamS1",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1591",
+"b": "PR #1538",
+"a_author": "@thebhavye",
+"b_author": "@Vedant817",
+"kind": "same function",
+"shared_files": [
+"src/selfgraph/client.py",
+"typescript/src/client.ts",
+"typescript/src/retrieval.ts"
+],
+"same": [
+"SelfGraph.checkAnswerable"
+],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1591",
+"b": "PR #1533",
+"a_author": "@thebhavye",
+"b_author": "@sahilahmed21",
+"kind": "same file",
+"shared_files": [
+"typescript/src/retrieval.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1591",
+"b": "PR #1525",
+"a_author": "@thebhavye",
+"b_author": "@wolf1276",
+"kind": "call edge",
+"shared_files": [],
+"same": [],
+"links": [
+"read_at <-> inspect",
+"readAt <-> inspect"
+],
+"edges": [
+[
+"function:src/selfgraph/_maintenance.py:inspect",
+"function:src/selfgraph/_ops.py:read_at"
+],
+[
+"function:typescript/src/maintenance.ts:inspect",
+"function:typescript/src/ops.ts:readat"
+]
+]
+},
+{
+"a": "PR #1591",
+"b": "PR #1524",
+"a_author": "@thebhavye",
+"b_author": "@wolf1276",
+"kind": "same function",
+"shared_files": [
+"typescript/src/retrieval.ts"
+],
+"same": [
+"findPath",
+"listNeighbors"
+],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1591",
+"b": "PR #1479",
+"a_author": "@thebhavye",
+"b_author": "@sumeethofficial-svg",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1591",
+"b": "PR #1455",
+"a_author": "@thebhavye",
+"b_author": "@adityamishra-hydradb",
+"kind": "call edge",
+"shared_files": [],
+"same": [],
+"links": [
+"SelfGraph.checkAnswerable <-> buildParser",
+"SelfGraph.suggestSchema <-> buildParser"
+],
+"edges": [
+[
+"function:typescript/src/cli.ts:buildparser",
+"method:typescript/src/client.ts:selfgraph.checkanswerable"
+],
+[
+"function:typescript/src/cli.ts:buildparser",
+"method:typescript/src/client.ts:selfgraph.suggestschema"
+]
+]
+},
+{
+"a": "PR #1591",
+"b": "PR #1450",
+"a_author": "@thebhavye",
+"b_author": "@Vaibhaav-Tiwari",
+"kind": "same function",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts",
+"typescript/src/resources/relations.ts"
+],
+"same": [
+"Relations.list"
+],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1591",
+"b": "PR #1439",
+"a_author": "@thebhavye",
+"b_author": "@Sarcastic-Soul",
+"kind": "call edge",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
+],
+"same": [],
+"links": [
+"SelfGraph.__init__ <-> as_input"
+],
+"edges": [
+[
+"function:src/selfgraph/models.py:as_input",
+"method:src/selfgraph/client.py:selfgraph.__init__"
+]
+]
+},
+{
+"a": "PR #1591",
+"b": "PR #1430",
+"a_author": "@thebhavye",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1591",
+"b": "PR #1429",
+"a_author": "@thebhavye",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1591",
+"b": "PR #1428",
+"a_author": "@thebhavye",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/client.py"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1591",
+"b": "PR #1427",
+"a_author": "@thebhavye",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1591",
+"b": "PR #1425",
+"a_author": "@thebhavye",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"typescript/src/retrieval.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1591",
+"b": "PR #1362",
+"a_author": "@thebhavye",
+"b_author": "@Vedant817",
+"kind": "call edge",
+"shared_files": [
+"src/selfgraph/client.py"
+],
+"same": [],
+"links": [
+"SelfGraph.checkAnswerable <-> buildParser",
+"SelfGraph.suggestSchema <-> buildParser"
+],
+"edges": [
+[
+"function:typescript/src/cli.ts:buildparser",
+"method:typescript/src/client.ts:selfgraph.checkanswerable"
+],
+[
+"function:typescript/src/cli.ts:buildparser",
+"method:typescript/src/client.ts:selfgraph.suggestschema"
+]
+]
+},
+{
+"a": "PR #1591",
+"b": "PR #824",
+"a_author": "@thebhavye",
+"b_author": "@jaywyawhare",
+"kind": "call edge",
+"shared_files": [
+"src/selfgraph/client.py",
+"typescript/src/access.ts",
+"typescript/src/client.ts"
+],
+"same": [],
+"links": [
+"readAt <-> cypherNotes"
+],
+"edges": [
+[
+"function:typescript/src/ops.ts:readat",
+"function:typescript/src/runtime.ts:cyphernotes"
+]
+]
+},
+{
+"a": "PR #1590",
+"b": "PR #1574",
+"a_author": "@thebhavye",
+"b_author": "@vaibhav4046",
+"kind": "same function",
+"shared_files": [
+"src/selfgraph/citations.py",
+"typescript/src/citations.ts"
+],
+"same": [
+"_terms",
+"terms"
+],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1590",
+"b": "PR #1533",
+"a_author": "@thebhavye",
+"b_author": "@sahilahmed21",
+"kind": "same function",
+"shared_files": [
+"src/selfgraph/citations.py",
+"typescript/src/citations.ts"
+],
+"same": [
+"_terms",
+"terms"
+],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1589",
+"b": "PR #1539",
+"a_author": "@sahilahmed21",
+"b_author": "@PrathamS1",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1589",
+"b": "PR #1525",
+"a_author": "@sahilahmed21",
+"b_author": "@wolf1276",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_maintenance.py",
+"typescript/src/maintenance.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1589",
+"b": "PR #1479",
+"a_author": "@sahilahmed21",
+"b_author": "@sumeethofficial-svg",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1589",
+"b": "PR #1450",
+"a_author": "@sahilahmed21",
+"b_author": "@Vaibhaav-Tiwari",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1589",
+"b": "PR #1439",
+"a_author": "@sahilahmed21",
+"b_author": "@Sarcastic-Soul",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1589",
+"b": "PR #1430",
+"a_author": "@sahilahmed21",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1589",
+"b": "PR #1429",
+"a_author": "@sahilahmed21",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1589",
+"b": "PR #1427",
+"a_author": "@sahilahmed21",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1588",
+"b": "PR #1574",
+"a_author": "@debojyoti10CC",
+"b_author": "@vaibhav4046",
+"kind": "call edge",
+"shared_files": [],
+"same": [],
+"links": [
+"stem <-> check_citations",
+"stem <-> _covers",
+"stem <-> checkCitations"
+],
+"edges": [
+[
+"function:src/selfgraph/citations.py:check_citations",
+"function:src/selfgraph/terms.py:stem"
+],
+[
+"function:src/selfgraph/retrieval.py:_covers",
+"function:src/selfgraph/terms.py:stem"
+],
+[
+"function:typescript/src/citations.ts:checkcitations",
+"function:typescript/src/terms.ts:stem"
+]
+]
+},
+{
+"a": "PR #1588",
+"b": "PR #1533",
+"a_author": "@debojyoti10CC",
+"b_author": "@sahilahmed21",
+"kind": "call edge",
+"shared_files": [],
+"same": [],
+"links": [
+"stem <-> check_citations",
+"stem <-> _covers",
+"stem <-> checkCitations",
+"stem <-> covers"
+],
+"edges": [
+[
+"function:src/selfgraph/citations.py:check_citations",
+"function:src/selfgraph/terms.py:stem"
+],
+[
+"function:src/selfgraph/retrieval.py:_covers",
+"function:src/selfgraph/terms.py:stem"
+],
+[
+"function:typescript/src/citations.ts:checkcitations",
+"function:typescript/src/terms.ts:stem"
+],
+[
+"function:typescript/src/retrieval.ts:covers",
+"function:typescript/src/terms.ts:stem"
+]
+]
+},
+{
+"a": "PR #1583",
+"b": "PR #1582",
+"a_author": "@sahilahmed21",
+"b_author": "@adityamishra-hydradb",
+"kind": "call edge",
+"shared_files": [],
+"same": [],
+"links": [
+"mask_uri <-> read_commits",
+"maskUri <-> readCommits"
+],
+"edges": [
+[
+"function:src/selfgraph/code/_commits.py:read_commits",
+"function:src/selfgraph/errors.py:mask_uri"
+],
+[
+"function:typescript/src/code/commits.ts:readcommits",
+"function:typescript/src/errors.ts:maskuri"
+]
+]
+},
+{
+"a": "PR #1583",
+"b": "PR #1580",
+"a_author": "@sahilahmed21",
+"b_author": "@aijadugar",
+"kind": "call edge",
+"shared_files": [],
+"same": [],
+"links": [
+"mask_uri <-> migrate_graph",
+"maskUri <-> migrateGraph"
+],
+"edges": [
+[
+"function:src/selfgraph/errors.py:mask_uri",
+"function:src/selfgraph/runtime.py:migrate_graph"
+],
+[
+"function:typescript/src/cli.ts:migrategraph",
+"function:typescript/src/errors.ts:maskuri"
+]
+]
+},
+{
+"a": "PR #1583",
+"b": "PR #1479",
+"a_author": "@sahilahmed21",
+"b_author": "@sumeethofficial-svg",
+"kind": "call edge",
+"shared_files": [
+"src/selfgraph/errors.py",
+"typescript/src/errors.ts"
+],
+"same": [],
+"links": [
+"mask_uri <-> read_commits",
+"maskUri <-> readCommits"
+],
+"edges": [
+[
+"function:src/selfgraph/code/_commits.py:read_commits",
+"function:src/selfgraph/errors.py:mask_uri"
+],
+[
+"function:typescript/src/code/commits.ts:readcommits",
+"function:typescript/src/errors.ts:maskuri"
+]
+]
+},
+{
+"a": "PR #1583",
+"b": "PR #1457",
+"a_author": "@sahilahmed21",
+"b_author": "@adityamishra-hydradb",
+"kind": "call edge",
+"shared_files": [
+"src/selfgraph/errors.py",
+"src/selfgraph/llm/base.py",
+"typescript/src/errors.ts"
+],
+"same": [],
+"links": [
+"mask_uri <-> KuzuStore.__init__",
+"summarize_error <-> _LibraryEmbedder.embed"
+],
+"edges": [
+[
+"function:src/selfgraph/errors.py:mask_uri",
+"method:src/selfgraph/stores/kuzu.py:kuzustore.__init__"
+],
+[
+"function:src/selfgraph/llm/base.py:summarize_error",
+"method:src/selfgraph/llm/base.py:_libraryembedder.embed"
+]
+]
+},
+{
+"a": "PR #1583",
+"b": "PR #1455",
+"a_author": "@sahilahmed21",
+"b_author": "@adityamishra-hydradb",
+"kind": "call edge",
+"shared_files": [
+"src/selfgraph/errors.py",
+"typescript/src/errors.ts"
+],
+"same": [],
+"links": [
+"mask_uri <-> migrate_graph"
+],
+"edges": [
+[
+"function:src/selfgraph/errors.py:mask_uri",
+"function:src/selfgraph/runtime.py:migrate_graph"
+]
+]
+},
+{
+"a": "PR #1583",
+"b": "PR #1362",
+"a_author": "@sahilahmed21",
+"b_author": "@Vedant817",
+"kind": "call edge",
+"shared_files": [],
+"same": [],
+"links": [
+"mask_uri <-> SQLiteStore.__init__",
+"maskUri <-> SQLiteStore.constructor"
+],
+"edges": [
+[
+"function:src/selfgraph/errors.py:mask_uri",
+"method:src/selfgraph/stores/sqlite.py:sqlitestore.__init__"
+],
+[
+"function:typescript/src/errors.ts:maskuri",
+"method:typescript/src/stores/sqlite.ts:sqlitestore.constructor"
+]
+]
+},
+{
+"a": "PR #1583",
+"b": "PR #824",
+"a_author": "@sahilahmed21",
+"b_author": "@jaywyawhare",
+"kind": "call edge",
+"shared_files": [],
+"same": [],
+"links": [
+"mask_uri <-> _require_server_uri",
+"maskUri <-> falkorAddress"
+],
+"edges": [
+[
+"function:src/selfgraph/errors.py:mask_uri",
+"function:src/selfgraph/runtime.py:_require_server_uri"
+],
+[
+"function:typescript/src/errors.ts:maskuri",
+"function:typescript/src/runtime.ts:falkoraddress"
+]
+]
+},
+{
+"a": "PR #1582",
+"b": "PR #1479",
+"a_author": "@adityamishra-hydradb",
+"b_author": "@sumeethofficial-svg",
+"kind": "same function",
+"shared_files": [
+"src/selfgraph/code/_commits.py",
+"typescript/src/code/commits.ts"
+],
+"same": [
+"read_commits",
+"readCommits"
+],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1581",
+"b": "PR #1579",
+"a_author": "@debojyoti10CC",
+"b_author": "@debojyoti10CC",
+"kind": "call edge",
+"shared_files": [
+"src/selfgraph/code/_parse.py",
+"typescript/src/code/parse.ts"
+],
+"same": [],
+"links": [
+"_routes <-> _template",
+"routesOf <-> template"
+],
+"edges": [
+[
+"function:src/selfgraph/code/_parse.py:_routes",
+"function:src/selfgraph/code/_parse.py:_template"
+],
+[
+"function:typescript/src/code/parse.ts:routesof",
+"function:typescript/src/code/parse.ts:template"
+]
+]
+},
+{
+"a": "PR #1581",
+"b": "PR #1578",
+"a_author": "@debojyoti10CC",
+"b_author": "@debojyoti10CC",
+"kind": "call edge",
+"shared_files": [
+"src/selfgraph/code/_parse.py",
+"typescript/src/code/parse.ts"
+],
+"same": [],
+"links": [
+"_routes <-> _methods",
+"routesOf <-> methods"
+],
+"edges": [
+[
+"function:src/selfgraph/code/_parse.py:_methods",
+"function:src/selfgraph/code/_parse.py:_routes"
+],
+[
+"function:typescript/src/code/parse.ts:methods",
+"function:typescript/src/code/parse.ts:routesof"
+]
+]
+},
+{
+"a": "PR #1581",
+"b": "PR #1487",
+"a_author": "@debojyoti10CC",
+"b_author": "@debojyoti10CC",
+"kind": "same function",
+"shared_files": [
+"src/selfgraph/code/_parse.py",
+"typescript/src/code/parse.ts"
+],
+"same": [
+"_routes",
+"routesOf"
+],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1580",
+"b": "PR #1563",
+"a_author": "@aijadugar",
+"b_author": "@cipoklean",
+"kind": "call edge",
+"shared_files": [
+"typescript/src/stores/hydradb.ts"
+],
+"same": [],
+"links": [
+"emptyEdgeFilter <-> HydraDBStore.matchEdges"
+],
+"edges": [
+[
+"function:typescript/src/stores/hydradb.ts:emptyedgefilter",
+"method:typescript/src/stores/hydradb.ts:hydradbstore.matchedges"
+]
+]
+},
+{
+"a": "PR #1580",
+"b": "PR #1555",
+"a_author": "@aijadugar",
+"b_author": "@cipoklean",
+"kind": "same file",
+"shared_files": [
+"typescript/src/stores/hydradb.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1580",
+"b": "PR #1551",
+"a_author": "@aijadugar",
+"b_author": "@0xNexuz",
+"kind": "same file",
+"shared_files": [
+"typescript/src/stores/hydradb.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1580",
+"b": "PR #1546",
+"a_author": "@aijadugar",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/runtime.py"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1580",
+"b": "PR #1545",
+"a_author": "@aijadugar",
+"b_author": "@ygxio",
+"kind": "same file",
+"shared_files": [
+"typescript/src/stores/hydradb.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1580",
+"b": "PR #1499",
+"a_author": "@aijadugar",
+"b_author": "@saurav-shakya",
+"kind": "same file",
+"shared_files": [
+"typescript/src/stores/hydradb.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1580",
+"b": "PR #1485",
+"a_author": "@aijadugar",
+"b_author": "@cipoklean",
+"kind": "same function",
+"shared_files": [
+"src/selfgraph/stores/_local.py",
+"typescript/src/stores/hydradb.ts"
+],
+"same": [
+"ensure_node",
+"LocalHydraDBStore.initialize"
+],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1580",
+"b": "PR #1457",
+"a_author": "@aijadugar",
+"b_author": "@adityamishra-hydradb",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/runtime.py"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1580",
+"b": "PR #1455",
+"a_author": "@aijadugar",
+"b_author": "@adityamishra-hydradb",
+"kind": "same function",
+"shared_files": [
+"src/selfgraph/runtime.py",
+"src/selfgraph/stores/_local.py",
+"typescript/src/cli.ts"
+],
+"same": [
+"migrate_graph",
+"_launch",
+"ensure_node"
+],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1580",
+"b": "PR #1450",
+"a_author": "@aijadugar",
+"b_author": "@Vaibhaav-Tiwari",
+"kind": "call edge",
+"shared_files": [
+"typescript/src/cli.ts"
+],
+"same": [],
+"links": [
+"migrate_graph <-> build_parser"
+],
+"edges": [
+[
+"function:src/selfgraph/cli.py:build_parser",
+"function:src/selfgraph/runtime.py:migrate_graph"
+]
+]
+},
+{
+"a": "PR #1580",
+"b": "PR #1362",
+"a_author": "@aijadugar",
+"b_author": "@Vedant817",
+"kind": "call edge",
+"shared_files": [
+"src/selfgraph/runtime.py",
+"typescript/src/cli.ts"
+],
+"same": [],
+"links": [
+"migrate_graph <-> _build_store",
+"migrate_graph <-> check_settings",
+"migrateGraph <-> buildParser",
+"migrateGraph <-> buildStore",
+"migrateGraph <-> checkSettings"
+],
+"edges": [
+[
+"function:src/selfgraph/runtime.py:_build_store",
+"function:src/selfgraph/runtime.py:migrate_graph"
+],
+[
+"function:src/selfgraph/runtime.py:check_settings",
+"function:src/selfgraph/runtime.py:migrate_graph"
+],
+[
+"function:typescript/src/cli.ts:buildparser",
+"function:typescript/src/cli.ts:migrategraph"
+],
+[
+"function:typescript/src/cli.ts:migrategraph",
+"function:typescript/src/runtime.ts:buildstore"
+],
+[
+"function:typescript/src/cli.ts:migrategraph",
+"function:typescript/src/runtime.ts:checksettings"
+]
+]
+},
+{
+"a": "PR #1580",
+"b": "PR #824",
+"a_author": "@aijadugar",
+"b_author": "@jaywyawhare",
+"kind": "call edge",
+"shared_files": [
+"src/selfgraph/runtime.py",
+"typescript/src/cli.ts"
+],
+"same": [],
+"links": [
+"migrate_graph <-> _default_store_path"
+],
+"edges": [
+[
+"function:src/selfgraph/runtime.py:_default_store_path",
+"function:src/selfgraph/runtime.py:migrate_graph"
+]
+]
+},
+{
+"a": "PR #1579",
+"b": "PR #1578",
+"a_author": "@debojyoti10CC",
+"b_author": "@debojyoti10CC",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/code/_parse.py",
+"typescript/src/code/parse.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1579",
+"b": "PR #1487",
+"a_author": "@debojyoti10CC",
+"b_author": "@debojyoti10CC",
+"kind": "call edge",
+"shared_files": [
+"src/selfgraph/code/_parse.py",
+"typescript/src/code/parse.ts"
+],
+"same": [],
+"links": [
+"_template <-> _routes",
+"template <-> routesOf"
+],
+"edges": [
+[
+"function:src/selfgraph/code/_parse.py:_routes",
+"function:src/selfgraph/code/_parse.py:_template"
+],
+[
+"function:typescript/src/code/parse.ts:routesof",
+"function:typescript/src/code/parse.ts:template"
+]
+]
+},
+{
+"a": "PR #1578",
+"b": "PR #1487",
+"a_author": "@debojyoti10CC",
+"b_author": "@debojyoti10CC",
+"kind": "call edge",
+"shared_files": [
+"src/selfgraph/code/_parse.py",
+"typescript/src/code/parse.ts"
+],
+"same": [],
+"links": [
+"_methods <-> _routes",
+"methods <-> routesOf"
+],
+"edges": [
+[
+"function:src/selfgraph/code/_parse.py:_methods",
+"function:src/selfgraph/code/_parse.py:_routes"
+],
+[
+"function:typescript/src/code/parse.ts:methods",
+"function:typescript/src/code/parse.ts:routesof"
+]
+]
+},
+{
+"a": "PR #1576",
+"b": "PR #1574",
+"a_author": "@batmnnn",
+"b_author": "@vaibhav4046",
+"kind": "call edge",
+"shared_files": [
+"src/selfgraph/retrieval.py",
+"typescript/src/retrieval.ts"
+],
+"same": [],
+"links": [
+"check_answerable <-> answerability",
+"checkAnswerable <-> answerability"
+],
+"edges": [
+[
+"function:src/selfgraph/retrieval.py:answerability",
+"function:src/selfgraph/retrieval.py:check_answerable"
+],
+[
+"function:typescript/src/retrieval.ts:answerability",
+"function:typescript/src/retrieval.ts:checkanswerable"
+]
+]
+},
+{
+"a": "PR #1576",
+"b": "PR #1538",
+"a_author": "@batmnnn",
+"b_author": "@Vedant817",
+"kind": "call edge",
+"shared_files": [
+"src/selfgraph/retrieval.py",
+"typescript/src/retrieval.ts"
+],
+"same": [],
+"links": [
+"check_answerable <-> answerability",
+"check_answerable <-> SelfGraph.check_answerable",
+"checkAnswerable <-> answerability",
+"checkAnswerable <-> SelfGraph.checkAnswerable"
+],
+"edges": [
+[
+"function:src/selfgraph/retrieval.py:answerability",
+"function:src/selfgraph/retrieval.py:check_answerable"
+],
+[
+"function:src/selfgraph/retrieval.py:check_answerable",
+"method:src/selfgraph/client.py:selfgraph.check_answerable"
+],
+[
+"function:typescript/src/retrieval.ts:answerability",
+"function:typescript/src/retrieval.ts:checkanswerable"
+],
+[
+"function:typescript/src/retrieval.ts:checkanswerable",
+"method:typescript/src/client.ts:selfgraph.checkanswerable"
+]
+]
+},
+{
+"a": "PR #1576",
+"b": "PR #1533",
+"a_author": "@batmnnn",
+"b_author": "@sahilahmed21",
+"kind": "call edge",
+"shared_files": [
+"src/selfgraph/retrieval.py",
+"typescript/src/retrieval.ts"
+],
+"same": [],
+"links": [
+"check_answerable <-> answerability",
+"checkAnswerable <-> answerability"
+],
+"edges": [
+[
+"function:src/selfgraph/retrieval.py:answerability",
+"function:src/selfgraph/retrieval.py:check_answerable"
+],
+[
+"function:typescript/src/retrieval.ts:answerability",
+"function:typescript/src/retrieval.ts:checkanswerable"
+]
+]
+},
+{
+"a": "PR #1576",
+"b": "PR #1524",
+"a_author": "@batmnnn",
+"b_author": "@wolf1276",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/retrieval.py",
+"typescript/src/retrieval.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1576",
+"b": "PR #1425",
+"a_author": "@batmnnn",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/retrieval.py",
+"typescript/src/retrieval.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1574",
+"b": "PR #1538",
+"a_author": "@vaibhav4046",
+"b_author": "@Vedant817",
+"kind": "same function",
+"shared_files": [
+"src/selfgraph/retrieval.py",
+"typescript/src/retrieval.ts"
+],
+"same": [
+"answerability",
+"answerability"
+],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1574",
+"b": "PR #1533",
+"a_author": "@vaibhav4046",
+"b_author": "@sahilahmed21",
+"kind": "same function",
+"shared_files": [
+"src/selfgraph/citations.py",
+"src/selfgraph/retrieval.py",
+"typescript/src/citations.ts",
+"typescript/src/retrieval.ts"
+],
+"same": [
+"_terms",
+"check_citations",
+"_covers",
+"_names_match",
+"answerability",
+"checkCitations"
+],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1574",
+"b": "PR #1524",
+"a_author": "@vaibhav4046",
+"b_author": "@wolf1276",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/retrieval.py",
+"typescript/src/retrieval.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1574",
+"b": "PR #1455",
+"a_author": "@vaibhav4046",
+"b_author": "@adityamishra-hydradb",
+"kind": "call edge",
+"shared_files": [],
+"same": [],
+"links": [
+"checkCitations <-> buildParser"
+],
+"edges": [
+[
+"function:typescript/src/citations.ts:checkcitations",
+"function:typescript/src/cli.ts:buildparser"
+]
+]
+},
+{
+"a": "PR #1574",
+"b": "PR #1425",
+"a_author": "@vaibhav4046",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/retrieval.py",
+"typescript/src/retrieval.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1574",
+"b": "PR #1362",
+"a_author": "@vaibhav4046",
+"b_author": "@Vedant817",
+"kind": "call edge",
+"shared_files": [],
+"same": [],
+"links": [
+"checkCitations <-> buildParser"
+],
+"edges": [
+[
+"function:typescript/src/citations.ts:checkcitations",
+"function:typescript/src/cli.ts:buildparser"
+]
+]
+},
+{
+"a": "PR #1563",
+"b": "PR #1555",
+"a_author": "@cipoklean",
+"b_author": "@cipoklean",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/stores/hydradb.py",
+"typescript/src/stores/hydradb.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1563",
+"b": "PR #1551",
+"a_author": "@cipoklean",
+"b_author": "@0xNexuz",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/stores/hydradb.py",
+"typescript/src/stores/hydradb.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1563",
+"b": "PR #1545",
+"a_author": "@cipoklean",
+"b_author": "@ygxio",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/stores/hydradb.py",
+"typescript/src/stores/hydradb.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1563",
+"b": "PR #1499",
+"a_author": "@cipoklean",
+"b_author": "@saurav-shakya",
+"kind": "same file",
+"shared_files": [
+"typescript/src/stores/hydradb.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1563",
+"b": "PR #1485",
+"a_author": "@cipoklean",
+"b_author": "@cipoklean",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/stores/hydradb.py",
+"typescript/src/stores/hydradb.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1555",
+"b": "PR #1551",
+"a_author": "@cipoklean",
+"b_author": "@0xNexuz",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/stores/hydradb.py",
+"typescript/src/stores/hydradb.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1555",
+"b": "PR #1545",
+"a_author": "@cipoklean",
+"b_author": "@ygxio",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/stores/hydradb.py",
+"typescript/src/stores/hydradb.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1555",
+"b": "PR #1499",
+"a_author": "@cipoklean",
+"b_author": "@saurav-shakya",
+"kind": "same file",
+"shared_files": [
+"typescript/src/stores/hydradb.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1555",
+"b": "PR #1485",
+"a_author": "@cipoklean",
+"b_author": "@cipoklean",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/stores/hydradb.py",
+"typescript/src/stores/hydradb.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1551",
+"b": "PR #1545",
+"a_author": "@0xNexuz",
+"b_author": "@ygxio",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/stores/hydradb.py",
+"typescript/src/stores/hydradb.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1551",
+"b": "PR #1499",
+"a_author": "@0xNexuz",
+"b_author": "@saurav-shakya",
+"kind": "same file",
+"shared_files": [
+"typescript/src/stores/hydradb.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1551",
+"b": "PR #1485",
+"a_author": "@0xNexuz",
+"b_author": "@cipoklean",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/stores/hydradb.py",
+"typescript/src/stores/hydradb.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1546",
+"b": "PR #1545",
+"a_author": "@Vedant817",
+"b_author": "@ygxio",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/stores/_cypher.py",
+"src/selfgraph/stores/kuzu.py",
+"src/selfgraph/stores/sqlite.py",
+"typescript/src/stores/kuzu.ts",
+"typescript/src/stores/sqlite.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1546",
+"b": "PR #1457",
+"a_author": "@Vedant817",
+"b_author": "@adityamishra-hydradb",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/runtime.py",
+"src/selfgraph/stores/kuzu.py",
+"typescript/src/runtime.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1546",
+"b": "PR #1455",
+"a_author": "@Vedant817",
+"b_author": "@adityamishra-hydradb",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/runtime.py",
+"typescript/src/runtime.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
 {
 "a": "PR #1546",
 "b": "PR #1450",
@@ -21,6 +1782,36 @@
 "function:src/selfgraph/runtime.py:checked_cypher"
 ]
 ]
+},
+{
+"a": "PR #1546",
+"b": "PR #1426",
+"a_author": "@Vedant817",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/stores/sqlite.py",
+"typescript/src/stores/sqlite.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1546",
+"b": "PR #1362",
+"a_author": "@Vedant817",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/runtime.py",
+"src/selfgraph/stores/sqlite.py",
+"typescript/src/runtime.ts",
+"typescript/src/stores/sqlite.ts"
+],
+"same": [],
+"links": [],
+"edges": []
 },
 {
 "a": "PR #1546",
@@ -66,6 +1857,158 @@
 "edges": []
 },
 {
+"a": "PR #1545",
+"b": "PR #1457",
+"a_author": "@ygxio",
+"b_author": "@adityamishra-hydradb",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/stores/kuzu.py",
+"src/selfgraph/stores/pg_hydradb.py"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1545",
+"b": "PR #1430",
+"a_author": "@ygxio",
+"b_author": "@Vedant817",
+"kind": "call edge",
+"shared_files": [],
+"same": [],
+"links": [
+"GraphPrimitives.matchNodes <-> listEntities"
+],
+"edges": [
+[
+"function:typescript/src/ops.ts:listentities",
+"method:typescript/src/protocols.ts:graphprimitives.matchnodes"
+]
+]
+},
+{
+"a": "PR #1545",
+"b": "PR #1428",
+"a_author": "@ygxio",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_snapshot.py",
+"typescript/src/snapshot.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1545",
+"b": "PR #1426",
+"a_author": "@ygxio",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/stores/sqlite.py",
+"typescript/src/stores/sqlite.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1545",
+"b": "PR #1362",
+"a_author": "@ygxio",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/stores/sqlite.py",
+"typescript/src/stores/sqlite.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1539",
+"b": "PR #1479",
+"a_author": "@PrathamS1",
+"b_author": "@sumeethofficial-svg",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1539",
+"b": "PR #1450",
+"a_author": "@PrathamS1",
+"b_author": "@Vaibhaav-Tiwari",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1539",
+"b": "PR #1439",
+"a_author": "@PrathamS1",
+"b_author": "@Sarcastic-Soul",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1539",
+"b": "PR #1430",
+"a_author": "@PrathamS1",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1539",
+"b": "PR #1429",
+"a_author": "@PrathamS1",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1539",
+"b": "PR #1427",
+"a_author": "@PrathamS1",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
 "a": "PR #1538",
 "b": "PR #1533",
 "a_author": "@Vedant817",
@@ -79,6 +2022,33 @@
 "answerability",
 "answerability"
 ],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1538",
+"b": "PR #1524",
+"a_author": "@Vedant817",
+"b_author": "@wolf1276",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/retrieval.py",
+"typescript/src/retrieval.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1538",
+"b": "PR #1457",
+"a_author": "@Vedant817",
+"b_author": "@adityamishra-hydradb",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/mcp/server.py"
+],
+"same": [],
 "links": [],
 "edges": []
 },
@@ -116,6 +2086,33 @@
 },
 {
 "a": "PR #1538",
+"b": "PR #1428",
+"a_author": "@Vedant817",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/client.py"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1538",
+"b": "PR #1425",
+"a_author": "@Vedant817",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/retrieval.py",
+"typescript/src/retrieval.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1538",
 "b": "PR #1362",
 "a_author": "@Vedant817",
 "b_author": "@Vedant817",
@@ -135,6 +2132,36 @@
 ]
 },
 {
+"a": "PR #1538",
+"b": "PR #824",
+"a_author": "@Vedant817",
+"b_author": "@jaywyawhare",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/client.py",
+"src/selfgraph/mcp/server.py",
+"typescript/src/client.ts",
+"typescript/src/mcp.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1533",
+"b": "PR #1524",
+"a_author": "@sahilahmed21",
+"b_author": "@wolf1276",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/retrieval.py",
+"typescript/src/retrieval.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
 "a": "PR #1533",
 "b": "PR #1455",
 "a_author": "@sahilahmed21",
@@ -151,6 +2178,20 @@
 "function:typescript/src/cli.ts:buildparser"
 ]
 ]
+},
+{
+"a": "PR #1533",
+"b": "PR #1425",
+"a_author": "@sahilahmed21",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/retrieval.py",
+"typescript/src/retrieval.ts"
+],
+"same": [],
+"links": [],
+"edges": []
 },
 {
 "a": "PR #1533",
@@ -171,30 +2212,18 @@
 ]
 },
 {
-"a": "PR #1505",
-"b": "PR #1450",
-"a_author": "@PrathamS1",
-"b_author": "@Vaibhaav-Tiwari",
-"kind": "call edge",
+"a": "PR #1524",
+"b": "PR #1425",
+"a_author": "@wolf1276",
+"b_author": "@Vedant817",
+"kind": "same file",
 "shared_files": [
-"src/selfgraph/_ops.py",
-"typescript/src/ops.ts"
+"src/selfgraph/retrieval.py",
+"typescript/src/retrieval.ts"
 ],
 "same": [],
-"links": [
-"get_relation_current <-> version_as_of",
-"getRelationCurrent <-> versionAsOf"
-],
-"edges": [
-[
-"function:src/selfgraph/_ops.py:get_relation_current",
-"function:src/selfgraph/_ops.py:version_as_of"
-],
-[
-"function:typescript/src/ops.ts:getrelationcurrent",
-"function:typescript/src/ops.ts:versionasof"
-]
-]
+"links": [],
+"edges": []
 },
 {
 "a": "PR #1499",
@@ -204,6 +2233,19 @@
 "kind": "same file",
 "shared_files": [
 "typescript/src/stores/hydradb.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1490",
+"b": "PR #1455",
+"a_author": "@adityamishra-hydradb",
+"b_author": "@adityamishra-hydradb",
+"kind": "same file",
+"shared_files": [
+"typescript/src/install.ts"
 ],
 "same": [],
 "links": [],
@@ -220,23 +2262,6 @@
 ],
 "same": [
 "ensure_node"
-],
-"links": [],
-"edges": []
-},
-{
-"a": "PR #1485",
-"b": "PR #1402",
-"a_author": "@cipoklean",
-"b_author": "@aijadugar",
-"kind": "same function",
-"shared_files": [
-"src/selfgraph/stores/_local.py",
-"typescript/src/stores/hydradb.ts"
-],
-"same": [
-"ensure_node",
-"LocalHydraDBStore.initialize"
 ],
 "links": [],
 "edges": []
@@ -271,24 +2296,73 @@
 },
 {
 "a": "PR #1479",
-"b": "PR #1439",
+"b": "PR #1450",
 "a_author": "@sumeethofficial-svg",
-"b_author": "@Sarcastic-Soul",
-"kind": "call edge",
+"b_author": "@Vaibhaav-Tiwari",
+"kind": "same file",
 "shared_files": [
 "src/selfgraph/_ops.py",
 "typescript/src/ops.ts"
 ],
 "same": [],
-"links": [
-"update_entities <-> _validate_entity_identity"
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1479",
+"b": "PR #1439",
+"a_author": "@sumeethofficial-svg",
+"b_author": "@Sarcastic-Soul",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
 ],
-"edges": [
-[
-"function:src/selfgraph/_ops.py:_validate_entity_identity",
-"function:src/selfgraph/_ops.py:update_entities"
-]
-]
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1479",
+"b": "PR #1430",
+"a_author": "@sumeethofficial-svg",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1479",
+"b": "PR #1429",
+"a_author": "@sumeethofficial-svg",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1479",
+"b": "PR #1427",
+"a_author": "@sumeethofficial-svg",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
+],
+"same": [],
+"links": [],
+"edges": []
 },
 {
 "a": "PR #1457",
@@ -308,6 +2382,19 @@
 "_local_store",
 "localStore"
 ],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1457",
+"b": "PR #1450",
+"a_author": "@adityamishra-hydradb",
+"b_author": "@Vaibhaav-Tiwari",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/mcp/server.py"
+],
+"same": [],
 "links": [],
 "edges": []
 },
@@ -411,25 +2498,6 @@
 },
 {
 "a": "PR #1455",
-"b": "PR #1402",
-"a_author": "@adityamishra-hydradb",
-"b_author": "@aijadugar",
-"kind": "same function",
-"shared_files": [
-"src/selfgraph/runtime.py",
-"src/selfgraph/stores/_local.py",
-"typescript/src/cli.ts"
-],
-"same": [
-"migrate_graph",
-"_launch",
-"ensure_node"
-],
-"links": [],
-"edges": []
-},
-{
-"a": "PR #1455",
 "b": "PR #1362",
 "a_author": "@adityamishra-hydradb",
 "b_author": "@Vedant817",
@@ -496,23 +2564,59 @@
 },
 {
 "a": "PR #1450",
-"b": "PR #1402",
+"b": "PR #1439",
 "a_author": "@Vaibhaav-Tiwari",
-"b_author": "@aijadugar",
-"kind": "call edge",
+"b_author": "@Sarcastic-Soul",
+"kind": "same file",
 "shared_files": [
-"typescript/src/cli.ts"
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
 ],
 "same": [],
-"links": [
-"build_parser <-> migrate_graph"
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1450",
+"b": "PR #1430",
+"a_author": "@Vaibhaav-Tiwari",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
 ],
-"edges": [
-[
-"function:src/selfgraph/cli.py:build_parser",
-"function:src/selfgraph/runtime.py:migrate_graph"
-]
-]
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1450",
+"b": "PR #1429",
+"a_author": "@Vaibhaav-Tiwari",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1450",
+"b": "PR #1427",
+"a_author": "@Vaibhaav-Tiwari",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
+],
+"same": [],
+"links": [],
+"edges": []
 },
 {
 "a": "PR #1450",
@@ -541,6 +2645,64 @@
 ]
 },
 {
+"a": "PR #1450",
+"b": "PR #824",
+"a_author": "@Vaibhaav-Tiwari",
+"b_author": "@jaywyawhare",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/cli.py",
+"src/selfgraph/mcp/server.py",
+"typescript/src/cli.ts",
+"typescript/src/mcp.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1439",
+"b": "PR #1430",
+"a_author": "@Sarcastic-Soul",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1439",
+"b": "PR #1429",
+"a_author": "@Sarcastic-Soul",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1439",
+"b": "PR #1427",
+"a_author": "@Sarcastic-Soul",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
 "a": "PR #1439",
 "b": "PR #1362",
 "a_author": "@Sarcastic-Soul",
@@ -559,66 +2721,104 @@
 ]
 },
 {
-"a": "PR #1402",
-"b": "PR #1362",
-"a_author": "@aijadugar",
-"b_author": "@Vedant817",
+"a": "PR #1439",
+"b": "PR #824",
+"a_author": "@Sarcastic-Soul",
+"b_author": "@jaywyawhare",
 "kind": "call edge",
-"shared_files": [
-"src/selfgraph/runtime.py",
-"typescript/src/cli.ts"
-],
+"shared_files": [],
 "same": [],
 "links": [
-"migrate_graph <-> _build_store",
-"migrate_graph <-> check_settings",
-"migrateGraph <-> buildParser",
-"migrateGraph <-> buildStore",
-"migrateGraph <-> checkSettings"
+"validateFacts <-> Insert.apply"
 ],
 "edges": [
 [
-"function:src/selfgraph/runtime.py:_build_store",
-"function:src/selfgraph/runtime.py:migrate_graph"
-],
-[
-"function:src/selfgraph/runtime.py:check_settings",
-"function:src/selfgraph/runtime.py:migrate_graph"
-],
-[
-"function:typescript/src/cli.ts:buildparser",
-"function:typescript/src/cli.ts:migrategraph"
-],
-[
-"function:typescript/src/cli.ts:migrategraph",
-"function:typescript/src/runtime.ts:buildstore"
-],
-[
-"function:typescript/src/cli.ts:migrategraph",
-"function:typescript/src/runtime.ts:checksettings"
+"function:typescript/src/ops.ts:validatefacts",
+"method:typescript/src/insert.ts:insert.apply"
 ]
 ]
 },
 {
-"a": "PR #1402",
-"b": "PR #824",
-"a_author": "@aijadugar",
-"b_author": "@jaywyawhare",
-"kind": "call edge",
+"a": "PR #1430",
+"b": "PR #1429",
+"a_author": "@Vedant817",
+"b_author": "@Vedant817",
+"kind": "same file",
 "shared_files": [
-"src/selfgraph/runtime.py",
-"typescript/src/cli.ts"
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
 ],
 "same": [],
-"links": [
-"migrate_graph <-> _default_store_path"
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1430",
+"b": "PR #1427",
+"a_author": "@Vedant817",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
 ],
-"edges": [
-[
-"function:src/selfgraph/runtime.py:_default_store_path",
-"function:src/selfgraph/runtime.py:migrate_graph"
-]
-]
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1429",
+"b": "PR #1427",
+"a_author": "@Vedant817",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1428",
+"b": "PR #1362",
+"a_author": "@Vedant817",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/client.py"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1428",
+"b": "PR #824",
+"a_author": "@Vedant817",
+"b_author": "@jaywyawhare",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/client.py"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1426",
+"b": "PR #1362",
+"a_author": "@Vedant817",
+"b_author": "@Vedant817",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/stores/sqlite.py",
+"typescript/src/stores/sqlite.ts"
+],
+"same": [],
+"links": [],
+"edges": []
 },
 {
 "a": "PR #1362",
@@ -674,10 +2874,224 @@
 ]
 }
 ],
-"hidden_collisions": 6,
-"hidden_edges": 4,
-"seconds": 63,
+"hidden_collisions": 22,
+"hidden_edges": 29,
+"seconds": 85,
 "prs": {
+"PR #1602": {
+"title": "Keep retired relations and preferences through a merge and its unmerge",
+"author": "thebhavye",
+"created": "2026-12-14",
+"entities": [
+"file:src/selfgraph/models.py",
+"file:typescript/src/models.ts",
+"function:src/selfgraph/_maintenance.py:move_relations",
+"function:src/selfgraph/resolution.py:merge_entities",
+"function:src/selfgraph/resolution.py:unmerge",
+"function:typescript/src/maintenance.ts:moverelations",
+"function:typescript/src/maintenance.ts:relationids",
+"function:typescript/src/resolution.ts:decodemerge",
+"function:typescript/src/resolution.ts:mergeentities",
+"function:typescript/src/resolution.ts:rewriterefs",
+"function:typescript/src/resolution.ts:unmerge"
+]
+},
+"PR #1596": {
+"title": "Mask PGP private key blocks in default redaction",
+"author": "prashantxy",
+"created": "2026-12-14",
+"entities": [
+"file:src/selfgraph/_redact.py",
+"file:typescript/src/redact.ts"
+]
+},
+"PR #1593": {
+"title": "Warn when extraction folds relation rows that clash on one id",
+"author": "kunalgoesbyken",
+"created": "2026-12-14",
+"entities": [
+"function:src/selfgraph/_ops.py:folded_warnings",
+"function:src/selfgraph/extraction/extractor.py:llmextractor._assemble.add_relation",
+"function:typescript/src/extraction/extractor.ts:assembleextraction",
+"function:typescript/src/extraction/extractor.ts:assembleextraction.addrelation",
+"function:typescript/src/ops.ts:foldedwarnings",
+"method:src/selfgraph/extraction/extractor.py:llmextractor._assemble"
+]
+},
+"PR #1591": {
+"title": "Keep the schedule's versions per namespace until the write token changes",
+"author": "thebhavye",
+"created": "2026-12-14",
+"entities": [
+"function:src/selfgraph/_ops.py:read_at",
+"function:typescript/src/code/git.ts:readatcommit",
+"function:typescript/src/ops.ts:readat",
+"function:typescript/src/retrieval.ts:codechangeimpact",
+"function:typescript/src/retrieval.ts:codeimpact",
+"function:typescript/src/retrieval.ts:findpath",
+"function:typescript/src/retrieval.ts:listneighbors",
+"function:typescript/src/retrieval.ts:retrieve",
+"function:typescript/src/retrieval.ts:search",
+"method:src/selfgraph/client.py:selfgraph.__init__",
+"method:src/selfgraph/client.py:selfgraph._read_at",
+"method:src/selfgraph/client.py:selfgraph._run_tx",
+"method:src/selfgraph/client.py:selfgraph.run_cypher",
+"method:typescript/src/access.ts:graphaccess.runwrite",
+"method:typescript/src/client.ts:selfgraph.checkanswerable",
+"method:typescript/src/client.ts:selfgraph.runcypher",
+"method:typescript/src/client.ts:selfgraph.suggestschema",
+"method:typescript/src/resources/preferences.ts:preferences.get",
+"method:typescript/src/resources/preferences.ts:preferences.list",
+"method:typescript/src/resources/relations.ts:relations.get",
+"method:typescript/src/resources/relations.ts:relations.list"
+]
+},
+"PR #1590": {
+"title": "Ignore Romance and German function words and elisions in check_citations",
+"author": "thebhavye",
+"created": "2026-12-14",
+"entities": [
+"function:src/selfgraph/citations.py:_terms",
+"function:typescript/src/citations.ts:terms"
+]
+},
+"PR #1589": {
+"title": "Write the tombstone before a delete, prune or dedupe removes anything",
+"author": "sahilahmed21",
+"created": "2026-12-14",
+"entities": [
+"function:src/selfgraph/_diff.py:_relations",
+"function:src/selfgraph/_maintenance.py:merge_relations",
+"function:src/selfgraph/_ops.py:bury",
+"function:src/selfgraph/_ops.py:delete_entities",
+"function:src/selfgraph/_ops.py:delete_relations",
+"function:typescript/src/diff.ts:relations",
+"function:typescript/src/maintenance.ts:mergerelations",
+"function:typescript/src/ops.ts:bury",
+"function:typescript/src/ops.ts:deleteentities",
+"function:typescript/src/ops.ts:deleterelations"
+]
+},
+"PR #1588": {
+"title": "Keep the s of singulars in -us, -is and -as and match their -es plurals",
+"author": "debojyoti10CC",
+"created": "2026-12-14",
+"entities": [
+"function:src/selfgraph/terms.py:stem",
+"function:typescript/src/terms.ts:stem"
+]
+},
+"PR #1583": {
+"title": "Mask credentialed URLs in error summaries whichever call site builds them",
+"author": "sahilahmed21",
+"created": "2026-12-14",
+"entities": [
+"function:src/selfgraph/errors.py:mask_uri",
+"function:src/selfgraph/errors.py:redact_uri",
+"function:src/selfgraph/llm/base.py:summarize_error",
+"function:typescript/src/errors.ts:maskuri",
+"function:typescript/src/errors.ts:redacturi",
+"function:typescript/src/llm/index.ts:summarizeerror"
+]
+},
+"PR #1582": {
+"title": "Replace the git log record marker in the rethrown git error",
+"author": "adityamishra-hydradb",
+"created": "2026-12-14",
+"entities": [
+"function:src/selfgraph/code/_commits.py:read_commits",
+"function:typescript/src/code/commits.ts:readcommits"
+]
+},
+"PR #1581": {
+"title": "Keep Spring routes whose mapping sets no path or lists its paths",
+"author": "debojyoti10CC",
+"created": "2026-12-14",
+"entities": [
+"function:src/selfgraph/code/_parse.py:_routes",
+"function:typescript/src/code/parse.ts:routesof"
+]
+},
+"PR #1580": {
+"title": "Record the local node's port and move off a taken port (2/2)",
+"author": "aijadugar",
+"created": "2026-12-14",
+"entities": [
+"function:src/selfgraph/runtime.py:migrate_graph",
+"function:src/selfgraph/stores/_local.py:_launch",
+"function:src/selfgraph/stores/_local.py:ensure_node",
+"function:src/selfgraph/stores/_local.py:node_port",
+"function:src/selfgraph/stores/_local.py:start_command",
+"function:typescript/src/cli.ts:migrategraph",
+"function:typescript/src/stores/hydradb.ts:emptyedgefilter",
+"method:src/selfgraph/stores/_local.py:localhydradbstore.__init__",
+"method:src/selfgraph/stores/_local.py:localhydradbstore.initialize"
+]
+},
+"PR #1579": {
+"title": "Write patterned path parameters as {name} slots",
+"author": "debojyoti10CC",
+"created": "2026-12-14",
+"entities": [
+"function:src/selfgraph/code/_parse.py:_template",
+"function:typescript/src/code/parse.ts:template"
+]
+},
+"PR #1578": {
+"title": "Read net/http method constants in a Go route's Methods",
+"author": "debojyoti10CC",
+"created": "2026-12-14",
+"entities": [
+"file:typescript/src/code/languages.ts",
+"function:src/selfgraph/code/_parse.py:_methods",
+"function:typescript/src/code/parse.ts:methods"
+]
+},
+"PR #1576": {
+"title": "Read historical entity properties in check_answerable",
+"author": "batmnnn",
+"created": "2026-12-14",
+"entities": [
+"function:src/selfgraph/retrieval.py:check_answerable",
+"function:typescript/src/retrieval.ts:checkanswerable"
+]
+},
+"PR #1574": {
+"title": "Keep numbers with a decimal or group separator whole in check_citations and check_answerable",
+"author": "vaibhav4046",
+"created": "2026-12-14",
+"entities": [
+"function:src/selfgraph/citations.py:_terms",
+"function:src/selfgraph/citations.py:check_citations",
+"function:src/selfgraph/retrieval.py:_covers",
+"function:src/selfgraph/retrieval.py:_date_words",
+"function:src/selfgraph/retrieval.py:_names_match",
+"function:src/selfgraph/retrieval.py:answerability",
+"function:typescript/src/citations.ts:checkcitations",
+"function:typescript/src/citations.ts:terms",
+"function:typescript/src/retrieval.ts:answerability"
+]
+},
+"PR #1563": {
+"title": "Seek etype and non-Entity source label in unanchored HydraDB match_edges",
+"author": "cipoklean",
+"created": "2026-12-14",
+"entities": [
+"method:src/selfgraph/stores/hydradb.py:hydradbstore.match_edges",
+"method:typescript/src/stores/hydradb.ts:hydradbstore.matchedges"
+]
+},
+"PR #1555": {
+"title": "Scope and batch HydraDB create_edges unset probes and removes",
+"author": "cipoklean",
+"created": "2026-12-14",
+"entities": [
+"function:src/selfgraph/stores/hydradb.py:_edge_write_row",
+"function:typescript/src/stores/hydradb.ts:edgewriterow",
+"method:src/selfgraph/stores/hydradb.py:hydradbstore.create_edges",
+"method:typescript/src/stores/hydradb.ts:hydradbstore.createedges"
+]
+},
 "PR #1551": {
 "title": "Read a value list with one seek per value and probe cleared columns by id on HydraDB",
 "author": "0xNexuz",
@@ -705,16 +3119,22 @@
 ]
 },
 "PR #1545": {
-"title": "Scope HydraDB drop counts to the requested namespace",
+"title": "Scope namespace drop counts across stores",
 "author": "ygxio",
 "created": "2026-12-14",
 "entities": [
 "file:src/selfgraph/protocols.py",
+"file:src/selfgraph/stores/_cypher.py",
 "file:src/selfgraph/stores/hydradb.py",
-"file:typescript/src/protocols.ts",
+"file:src/selfgraph/stores/kuzu.py",
+"file:src/selfgraph/stores/pg_hydradb.py",
+"file:src/selfgraph/stores/sqlite.py",
 "file:typescript/src/stores/hydradb.ts",
+"file:typescript/src/stores/kuzu.ts",
+"file:typescript/src/stores/sqlite.ts",
 "function:src/selfgraph/_snapshot.py:drop_rows",
-"function:typescript/src/snapshot.ts:droprows"
+"function:typescript/src/snapshot.ts:droprows",
+"method:typescript/src/protocols.ts:graphprimitives.matchnodes"
 ]
 },
 "PR #1539": {
@@ -758,26 +3178,17 @@
 "function:src/selfgraph/citations.py:_terms",
 "function:src/selfgraph/citations.py:check_citations",
 "function:src/selfgraph/retrieval.py:_covers",
-"function:src/selfgraph/retrieval.py:_date_words",
+"function:src/selfgraph/retrieval.py:_graph_terms",
 "function:src/selfgraph/retrieval.py:_names_match",
 "function:src/selfgraph/retrieval.py:answerability",
 "function:typescript/src/citations.ts:checkcitations",
+"function:typescript/src/citations.ts:checkcitations.hits",
 "function:typescript/src/citations.ts:terms",
 "function:typescript/src/retrieval.ts:answerability",
-"function:typescript/src/retrieval.ts:datewords"
-]
-},
-"PR #1526": {
-"title": "Stop a shared generic alias merging differently named entities",
-"author": "sahilahmed21",
-"created": "2026-12-14",
-"entities": [
-"file:typescript/src/ids.ts",
-"function:src/selfgraph/resolution.py:defaultresolver._scorer.score",
-"method:src/selfgraph/resolution.py:defaultresolver._scorer",
-"method:src/selfgraph/resolution.py:defaultresolver._similarity",
-"method:typescript/src/resolution.ts:defaultresolver.scorer",
-"method:typescript/src/resolution.ts:defaultresolver.similarity"
+"function:typescript/src/retrieval.ts:answerability.names",
+"function:typescript/src/retrieval.ts:covers",
+"function:typescript/src/retrieval.ts:graphterms",
+"function:typescript/src/retrieval.ts:namesmatch"
 ]
 },
 "PR #1525": {
@@ -802,15 +3213,6 @@
 "function:typescript/src/retrieval.ts:listneighbors"
 ]
 },
-"PR #1505": {
-"title": "Count the sources known at known_at in relations.get",
-"author": "PrathamS1",
-"created": "2026-12-14",
-"entities": [
-"function:src/selfgraph/_ops.py:get_relation_current",
-"function:typescript/src/ops.ts:getrelationcurrent"
-]
-},
 "PR #1499": {
 "title": "Run both backend suites on HydraDB in CI and fix the tests that fail there",
 "author": "saurav-shakya",
@@ -824,7 +3226,6 @@
 "author": "adityamishra-hydradb",
 "created": "2026-12-14",
 "entities": [
-"function:typescript/src/install.ts:npmcli",
 "function:typescript/src/install.ts:runnpm"
 ]
 },
@@ -859,6 +3260,8 @@
 "file:typescript/src/errors.ts",
 "function:src/selfgraph/_ops.py:update_entities",
 "function:src/selfgraph/_ops.py:update_entity",
+"function:src/selfgraph/code/_commits.py:read_commits",
+"function:typescript/src/code/commits.ts:readcommits",
 "function:typescript/src/ops.ts:updateentities",
 "function:typescript/src/ops.ts:updateentity",
 "method:src/selfgraph/resources/entities.py:entities.update",
@@ -899,6 +3302,7 @@
 "file:src/selfgraph/errors.py",
 "file:typescript/src/errors.ts",
 "function:src/selfgraph/_install.py:_pip_command",
+"function:src/selfgraph/_install.py:hook_block",
 "function:src/selfgraph/_install.py:plan_install",
 "function:src/selfgraph/_install.py:server_command",
 "function:src/selfgraph/cli.py:_add_globals",
@@ -910,10 +3314,8 @@
 "function:src/selfgraph/stores/_local.py:ensure_node",
 "function:typescript/src/cli.ts:buildparser",
 "function:typescript/src/cli.ts:givensettings.value",
-"function:typescript/src/install.ts:entrystore",
 "function:typescript/src/install.ts:hookblock",
 "function:typescript/src/install.ts:planinstall",
-"function:typescript/src/install.ts:planinstall.write",
 "function:typescript/src/install.ts:settledentry",
 "function:typescript/src/runtime.ts:checksettings",
 "function:typescript/src/runtime.ts:legacyfile",
@@ -942,12 +3344,11 @@
 "author": "Sarcastic-Soul",
 "created": "2026-12-13",
 "entities": [
-"file:typescript/src/models.ts",
-"function:src/selfgraph/_ops.py:_canonical_refs",
-"function:src/selfgraph/_ops.py:_validate_entity_identity",
+"function:src/selfgraph/_ops.py:validate_facts",
 "function:src/selfgraph/models.py:as_input",
-"function:typescript/src/ops.ts:canonicalrefs",
-"function:typescript/src/ops.ts:requiretracerefs"
+"function:typescript/src/models.ts:parseorthrow",
+"function:typescript/src/ops.ts:validatefacts",
+"function:typescript/src/ops.ts:validatefacts.idsof"
 ]
 },
 "PR #1430": {
@@ -1004,22 +3405,6 @@
 "function:src/selfgraph/retrieval.py:_collect_passages",
 "function:typescript/src/retrieval.ts:collectpassages",
 "function:typescript/src/retrieval.ts:collectpassages.byrank"
-]
-},
-"PR #1402": {
-"title": "Serialize local HydraDB node starts with a per-project lock (1/2)",
-"author": "aijadugar",
-"created": "2026-12-13",
-"entities": [
-"function:src/selfgraph/runtime.py:migrate_graph",
-"function:src/selfgraph/stores/_local.py:_launch",
-"function:src/selfgraph/stores/_local.py:ensure_node",
-"function:src/selfgraph/stores/_local.py:node_port",
-"function:src/selfgraph/stores/_local.py:start_command",
-"function:typescript/src/cli.ts:migrategraph",
-"function:typescript/src/stores/hydradb.ts:emptyedgefilter",
-"method:src/selfgraph/stores/_local.py:localhydradbstore.__init__",
-"method:src/selfgraph/stores/_local.py:localhydradbstore.initialize"
 ]
 },
 "PR #1380": {

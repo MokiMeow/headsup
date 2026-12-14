@@ -332,9 +332,9 @@
  },
  "live": {
   "repo": "hydra-db/selfgraph",
-  "open_prs": 32,
-  "pairs": 31,
-  "hidden": 6
+  "open_prs": 47,
+  "pairs": 166,
+  "hidden": 22
  },
  "l4": {
   "n": 86,
@@ -388,5 +388,5 @@
    "source": "arXiv 2509.25257"
   }
  ],
- "unit_tests": 44
+ "unit_tests": 45
 }

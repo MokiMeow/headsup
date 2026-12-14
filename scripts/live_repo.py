@@ -137,9 +137,10 @@ async def main(repo: str, store: str, limit: int) -> None:
             files_a, files_b = set(a.targets), set(b.targets)
             shared = ea & eb
             same_entity = sorted(e for e in shared if not e.startswith("file:"))  # a real function or method
-            same_file_only = not same_entity and bool(shared)
+            # Same file: the two PRs edit the same source file, even if they edit different declarations in it.
+            same_file_only = not same_entity and bool(files_a & files_b)
             linked = []
-            if not same_entity and not same_file_only:
+            if not same_entity:
                 for x in sorted(ea):
                     if x.startswith("file:"):
                         continue
@@ -150,7 +151,7 @@ async def main(repo: str, store: str, limit: int) -> None:
             if same_entity or same_file_only or linked:
                 collisions.append({
                     "a": a.key, "b": b.key, "a_author": a.team, "b_author": b.team,
-                    "kind": "same function" if same_entity else ("same file" if same_file_only else "call edge"),
+                    "kind": "same function" if same_entity else ("call edge" if linked else "same file"),
                     "shared_files": sorted(files_a & files_b),
                     "same": [cg.short(e) for e in same_entity][:6],
                     "links": [f"{cg.short(x)} <-> {cg.short(y)}" for x, y in linked][:6],
@@ -169,7 +170,7 @@ async def main(repo: str, store: str, limit: int) -> None:
                  f"{len(collisions)} PR pairs overlap: "
                  f"{sum(c['kind'] == 'same function' for c in collisions)} edit the same function or method, "
                  f"{sum(c['kind'] == 'same file' for c in collisions)} only the same file, and "
-                 f"{sum(c['kind'] == 'call edge' for c in collisions)} edit declarations joined by a direct call edge. "
+                 f"{sum(c['kind'] == 'call edge' for c in collisions)} edit declarations joined by a direct call, construct or inherit edge. "
                  f"**{len(hidden)} call-edge pairs share no code file** ({len(hidden_edges)} distinct edges), "
                  f"so a file-overlap check would not flag them.", "",
                  "Scope: source files only (tests, docs and examples are not indexed); PR diffs are mapped onto the "

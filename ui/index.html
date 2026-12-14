@@ -648,7 +648,7 @@ function drawRadar(svg, W, H, R, labels) {
 function renderRadar() {
   const L = LD; if (!L) { $("#rd-lede").textContent = "No live report found."; return; }
   $("#n-rd").textContent = L.collisions.length; $("#rc-all").textContent = L.collisions.length; $("#rc-h").textContent = L.hidden_collisions;
-  $("#rd-lede").innerHTML = `Read-only run on <b>${esc(L.repo)}</b> at <code>${esc(L.head.slice(0, 8))}</code>: ${L.open_prs} open PRs, ${L.prs_with_code} edit indexed code. <b>${L.collisions.length}</b> pairs overlap; <b>${L.hidden_collisions}</b> share no source file and are joined only by a call edge, so a file-overlap check misses them. An overlap means "read the other PR first", not a proven conflict. Indexed in ${L.seconds}s.`;
+  $("#rd-lede").innerHTML = `Read-only run on <b>${esc(L.repo)}</b> at <code>${esc(L.head.slice(0, 8))}</code>: ${L.open_prs} open PRs, ${L.prs_with_code} edit indexed code. <b>${L.collisions.length}</b> pairs overlap; <b>${L.hidden_collisions}</b> share no source file and are joined only by a call edge, so a file-overlap check misses them. An overlap means "read the other PR first", not a proven conflict. The whole scan (fetch, index, ingest, compare) took ${L.seconds}s.`;
   drawRadar($("#net"), 560, 560, 220, true);
   $$("#net .e").forEach((e) => e.onclick = () => selPair(+e.dataset.i));
   $$("#net .pr").forEach((n) => n.onclick = () => { const i = L.collisions.findIndex((c) => c.a === n.dataset.p || c.b === n.dataset.p); if (i >= 0) selPair(i); });

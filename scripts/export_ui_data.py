@@ -17,8 +17,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "eval"))
-from cceval_ctx import DATA, load_tasks  # noqa: E402
-from run_cceval import first_line, score  # noqa: E402
 
 OUT = ROOT / "ui" / "data"
 
@@ -93,6 +91,9 @@ def facts(res: dict, live: dict) -> dict:
 
 
 def main() -> None:
+    from cceval_ctx import DATA, load_tasks  # needs tiktoken and SelfGraph; facts() and tests do not
+    from run_cceval import first_line, score
+
     OUT.mkdir(parents=True, exist_ok=True)
     tasks = load_tasks()
     ids = json.loads((DATA / "test400.json").read_text(encoding="utf-8"))

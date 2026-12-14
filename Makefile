@@ -12,7 +12,7 @@ SHARDS ?= 2
 export STORE SHARDS
 export PYTHONUTF8 := 1
 
-.PHONY: setup data index eval layer5 layer6 eval-fresh eval-fresh-l6 verify live ui
+.PHONY: setup data index eval layer5 layer6 eval-fresh eval-fresh-l6 verify live ui parity parity-check test
 setup: data
 	"$(PYTHON)" -m venv .venv
 	"$(PY)" -m pip install -e "vendor/selfgraph[code,mcp]" rank_bm25 fastembed numpy tiktoken pyarrow asgiref sqlparse rapidfuzz
@@ -24,3 +24,13 @@ data verify:
 # Only eval-fresh (Layers 1 to 4) and eval-fresh-l6 request inference.
 index eval layer5 layer6 eval-fresh eval-fresh-l6 live ui:
 	"$(PY)" -B scripts/fetch_data.py $@
+
+# HydraDB vs SQLite on the frozen 50-task Layer 6 subset. parity builds missing contexts (HydraDB node required);
+# parity-check only compares. Both exit non-zero on any mismatch.
+parity:
+	"$(PY)" -B scripts/parity.py
+parity-check:
+	"$(PY)" -B scripts/parity.py --check
+
+test:
+	"$(PY)" -B -m pytest -q -p no:cacheprovider tests

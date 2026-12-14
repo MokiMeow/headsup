@@ -24,10 +24,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from headsup.brief import Change, brief  # noqa: E402
-from headsup.codegraph import CodeGraph  # noqa: E402
-from headsup.store import open_graph  # noqa: E402
-from live_repo import touched  # noqa: E402
 
 IGNORE = ["tests/", "test/", "docs/", "examples/", "benchmarks/", "node_modules/", "dist/", "build/", ".venv/", "vendor/"]
 
@@ -68,6 +64,11 @@ def history(repo: Path, since: str) -> list[dict]:
 
 
 async def main(a: argparse.Namespace) -> None:
+    from headsup.brief import Change, brief  # heavy imports here so history() runs without SelfGraph installed
+    from headsup.codegraph import CodeGraph
+    from headsup.store import open_graph
+    from live_repo import touched
+
     repo = resolve(a.repo)
     name = repo.name.removeprefix("own-")
     head = git(repo, "rev-parse", "HEAD").strip()
