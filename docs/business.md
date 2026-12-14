@@ -12,6 +12,19 @@ HeadsUp uses SelfGraph to connect the task to a function, then follows calls to 
 The agent briefing lists related pull requests and their authors when available. Teams can share a graph on
 HydraDB. A hosted coding agent sees any briefing text passed to it.
 
+**Why now.** Agents started over 40% of GitHub PRs in September 2026, up from 17% in March, and in 40% of
+repositories with agent PRs two agent PRs are open at the same time. Heavy AI adoption doubles merged PRs while
+review time rises 91%. Every one of those parallel changes is a chance for one owner's edit to break another's.
+Sources and the price band buyers already pay for adjacent tools ($20 to $60 per developer per month):
+[`market-evidence.md`](market-evidence.md).
+
+**The same graph makes the buyer's agents better, measurably.** On the official CrossCodeEval test set,
+feeding an agent the cross-file definitions HeadsUp's graph resolves raised exact-match code completion from
+39.5% (the benchmark's own vector RAG) to 49.0%, same model and token budget
+([Layer 6](../README.md)). So the seat a platform lead buys does two jobs: warn before a cross-team collision,
+and give every agent in the org better context. That second job is what Unblocked ($29 to $35 per seat) and
+Sourcegraph (from $16K a year) already sell.
+
 ## What the evidence supports
 
 In the [SelfGraph snapshot](live/hydra-db-selfgraph.md), HeadsUp flagged 31 overlapping pairs
