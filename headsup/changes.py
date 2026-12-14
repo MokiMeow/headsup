@@ -37,6 +37,29 @@ def stale_pool(exclude: set[int] | None = None) -> list[Change]:
     return out
 
 
+async def graph_pool(g) -> list[Change]:
+    """Changes as stored in the graph by scripts/ingest_changes.py: Change entities, TOUCHES, OWNED_BY."""
+    from .codegraph import split_id
+
+    out = []
+    async for e in g.entities.iterate(type="Change"):
+        res = await g.neighbors(e.id, depth=1, direction="out", types=["TOUCHES", "OWNED_BY"], limit=1000)
+        targets: dict[str, set[str]] = {}
+        team = "unknown team"
+        for nb in res.neighbors:
+            ent = nb.entity
+            if ent.type == "Team":
+                team = ent.name
+            else:
+                path = split_id(ent.id)[1]
+                targets.setdefault(path, set()).add(ent.id)
+        props = e.properties or {}
+        out.append(Change(key=e.name, title=str(props.get("title", e.name)), patch="", team=team,
+                          state=str(props.get("state", "merged")), targets=targets, entity_id=e.id))
+    out.sort(key=lambda c: c.key)
+    return out
+
+
 def json_pool(path: str | Path) -> list[Change]:
     rows = json.loads(Path(path).read_text(encoding="utf-8"))
     return [Change(**r) for r in rows]

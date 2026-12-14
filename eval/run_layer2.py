@@ -117,6 +117,9 @@ def oracle_ok(tree: Path, module: str, oracle: str) -> tuple[bool, str]:
     stmt = oracle.replace("self.assertEqual(", "_eq(")
     code = (
         "import importlib\n"
+        "from django.conf import settings\n"
+        "settings.configure(USE_I18N=False)\n"  # helpers like get_text_list call gettext
+        "import django; django.setup()\n"
         f"m = importlib.import_module({module!r})\n"
         "def _eq(a, b):\n    assert a == b, (a, b)\n"
         f"{stmt}\n"
@@ -291,14 +294,20 @@ def regrade() -> None:
 def report() -> None:
     rows = [json.loads(l) for l in (OUT / "runs.jsonl").read_text(encoding="utf-8").splitlines()]
     briefs = json.loads((OUT / "briefings.json").read_text(encoding="utf-8"))
-    print(f"{'condition':10} {'runs':>4} {'solo pass':>9} {'interference':>12} {'merged pass':>11}")
+    print(f"{'condition':10} {'runs':>4} {'merged pass':>11} {'silent break':>12} {'conflict':>8} {'interference':>12}"
+          f" {'median s':>8}")
     summary = {}
     for c in CONDITIONS:
         rs = [r for r in rows if r["cond"] == c]
+        secs = sorted(r.get("seconds", 0) for r in rs)
         s = {"runs": len(rs), "solo_pass": sum(r["solo_pass"] for r in rs),
-             "interference": sum(r["interference"] for r in rs), "merged_pass": sum(r["merged_pass"] for r in rs)}
+             "interference": sum(r["interference"] for r in rs), "merged_pass": sum(r["merged_pass"] for r in rs),
+             "conflict": sum(r["merged_err"] == "textual conflict" for r in rs),
+             "silent_break": sum(not r["merged_pass"] and r["merged_err"] != "textual conflict" for r in rs),
+             "median_seconds": secs[len(secs) // 2] if secs else 0}
         summary[c] = s
-        print(f"{c:10} {s['runs']:4} {s['solo_pass']:9} {s['interference']:12} {s['merged_pass']:11}")
+        print(f"{c:10} {s['runs']:4} {s['merged_pass']:11} {s['silent_break']:12} {s['conflict']:8}"
+              f" {s['interference']:12} {s['median_seconds']:8}")
     summary["briefing_contains_change_A"] = {
         "vector": sum(v["vector_hit"] for v in briefs.values()),
         "headsup": sum(v["headsup_hit"] for v in briefs.values()),

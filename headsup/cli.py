@@ -11,7 +11,7 @@ import json
 import sys
 
 from .brief import brief
-from .changes import json_pool, stale_pool
+from .changes import graph_pool, json_pool, stale_pool
 from .codegraph import CodeGraph
 from .store import open_graph
 
@@ -21,7 +21,7 @@ async def _brief(args: argparse.Namespace) -> int:
     try:
         cg = CodeGraph(graph)
         await cg.load()
-        pool = json_pool(args.changes) if args.changes else stale_pool()
+        pool = json_pool(args.changes) if args.changes else (await graph_pool(graph) or stale_pool())
         b = await brief(cg, args.task, pool, max_items=args.max)
         if args.json:
             print(json.dumps({

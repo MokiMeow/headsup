@@ -23,6 +23,8 @@ class Change:
     state: str = "open"  # open | merged
     when: str = ""
     body: str = ""
+    targets: dict[str, set[str]] | None = None  # file -> touched entity ids, read from the graph's TOUCHES edges
+    entity_id: str = ""  # the Change entity in the graph, when the change came from it
 
 
 @dataclass
@@ -101,7 +103,7 @@ async def brief(cg: CodeGraph, task: str, changes: list[Change], max_items: int 
     named = {i for i, src in seeds.ids.items() if src != "search"}  # seeds the task text names outright
     scored: list[Item] = []
     for ch in changes:
-        touched = cg.touched_entities(touched_names(ch.patch))
+        touched = ch.targets if ch.targets is not None else cg.touched_entities(touched_names(ch.patch))
         sc = cg.score(touched, dist, seed_files)
         flat = {i for ids in touched.values() for i in ids}
         # Tier 0: the change edits a symbol the task names. Tier 1: it edits a symbol the walk reached.
@@ -114,7 +116,8 @@ async def brief(cg: CodeGraph, task: str, changes: list[Change], max_items: int 
     keep = [it for it in scored if it.score >= min_score][:max_items]
     suppressed = [(it.change.key, f"{it.score:.2f}") for it in scored if it.score > 0 and it not in keep]
     for it in keep:
-        targets = {i for ids in cg.touched_entities(touched_names(it.change.patch)).values() for i in ids
+        src = it.change.targets if it.change.targets is not None else cg.touched_entities(touched_names(it.change.patch))
+        targets = {i for ids in src.values() for i in ids
                    if not i.startswith("file:")}
         it.why = await _why(cg, seed_ids, targets, named)
     return Briefing(task, seed_ids, seeds.unresolved, keep, suppressed, time.perf_counter() - t0)

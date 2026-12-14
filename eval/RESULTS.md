@@ -57,3 +57,26 @@ Identifier-resolved seeds rose from 136 to 386 and unresolved identifiers fell f
 walk still adds nothing on file-overlap labels; in run 2 it costs a little recall, with a CI just below zero.
 
 Store parity on HydraDB: see below once run.
+
+# Layer 2 pilot results
+Protocol: `eval/PREREG_LAYER2.md` (with its change log). 12 STALE-bench tasks x 3 conditions, one Codex
+run each (gpt-6.1-sol, low effort). Raw diffs and grades: `eval/layer2/runs.jsonl`.
+
+| Condition | Runs | Passed after merge | Silent break | Merge conflict | Median agent time |
+|---|---|---|---|---|---|
+| No briefing | 12 | 0 | 12 | 0 | 63 s |
+| Vector briefing (hybrid BM25 + dense) | 12 | 10 | 1 | 1 | 254 s |
+| HeadsUp briefing (code graph) | 12 | 9 | 1 | 2 | 200 s |
+
+- Without a briefing every run broke after the merge, all with `NameError` on the renamed helper. This
+  reproduces STALE-bench's 97% blind interference with a different agent.
+- With either briefing, 9 or 10 of 12 passed. Each briefed silent break (vector: strip_tags, HeadsUp:
+  phone2numeric) is the one case where that briefing missed the right change.
+- The 3 merge conflicts are agents that wrote code working with both names, placed next to the renamed
+  line. Git stops the merge, so nothing breaks silently. We still count them as failures.
+- HeadsUp and vector are tied on this tier. STALE's task text names the helper, so plain text search
+  finds the rename too. This pilot shows the value of a pre-flight briefing; it does not show the graph
+  beating vector retrieval.
+- Briefed agents spent 3 to 4 times longer, mostly reading the other change before writing.
+- 2 earlier runs under the first prompt ("use only the code in this checkout") both broke; kept in
+  `eval/layer2/runs_v0.jsonl`.

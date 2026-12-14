@@ -18,7 +18,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 from .brief import Briefing, brief
-from .changes import stale_pool
+from .changes import graph_pool, stale_pool
 from .codegraph import CodeGraph
 from .store import ROOT, open_graph
 
@@ -67,8 +67,8 @@ class Engine:
         self.lock = threading.Lock()
         self.graph = open_graph(store)
         self.cg = CodeGraph(self.graph)
-        self.pool = stale_pool()
         self.run(self.cg.load())
+        self.pool = self.run(graph_pool(self.graph)) or stale_pool()
         counts = self.run(self.graph.readiness()).counts
         self.status = {"store": store, "counts": counts if isinstance(counts, dict) else str(counts),
                        "changes": len(self.pool), "declarations": len(self.cg.names), "examples": EXAMPLES}

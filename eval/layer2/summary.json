@@ -1,0 +1,33 @@
+{
+  "blind": {
+    "runs": 12,
+    "solo_pass": 12,
+    "interference": 12,
+    "merged_pass": 0,
+    "conflict": 0,
+    "silent_break": 12,
+    "median_seconds": 63
+  },
+  "vector": {
+    "runs": 12,
+    "solo_pass": 10,
+    "interference": 2,
+    "merged_pass": 10,
+    "conflict": 1,
+    "silent_break": 1,
+    "median_seconds": 254
+  },
+  "headsup": {
+    "runs": 12,
+    "solo_pass": 10,
+    "interference": 3,
+    "merged_pass": 9,
+    "conflict": 2,
+    "silent_break": 1,
+    "median_seconds": 200
+  },
+  "briefing_contains_change_A": {
+    "vector": 11,
+    "headsup": 11
+  }
+}

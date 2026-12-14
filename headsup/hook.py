@@ -14,7 +14,7 @@ import sys
 
 async def _main(prompt: str) -> str:
     from .brief import brief
-    from .changes import json_pool, stale_pool
+    from .changes import graph_pool, json_pool, stale_pool
     from .codegraph import CodeGraph
     from .store import open_graph
 
@@ -23,7 +23,8 @@ async def _main(prompt: str) -> str:
         cg = CodeGraph(graph)
         await cg.load()
         path = os.environ.get("HEADSUP_CHANGES")
-        b = await brief(cg, prompt, json_pool(path) if path else stale_pool(), max_items=3)
+        pool = json_pool(path) if path else (await graph_pool(graph) or stale_pool())
+        b = await brief(cg, prompt, pool, max_items=3)
         if not b.items:
             return ""
         return "<headsup-preflight>\n" + b.render(3) + "\n</headsup-preflight>"

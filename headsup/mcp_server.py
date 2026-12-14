@@ -10,7 +10,7 @@ import os
 from mcp.server.fastmcp import FastMCP
 
 from .brief import brief
-from .changes import json_pool, stale_pool
+from .changes import graph_pool, json_pool, stale_pool
 from .codegraph import CodeGraph
 from .store import open_graph
 
@@ -25,7 +25,7 @@ async def _ready() -> tuple[CodeGraph, list]:
         await cg.load()
         path = os.environ.get("HEADSUP_CHANGES")
         _state["cg"] = cg
-        _state["pool"] = json_pool(path) if path else stale_pool()
+        _state["pool"] = json_pool(path) if path else (await graph_pool(graph) or stale_pool())
     return _state["cg"], _state["pool"]
 
 

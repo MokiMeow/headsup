@@ -57,7 +57,21 @@ they edit the same Django source file.
 Full tables, ablations and a logged bug fix: `eval/RESULTS.md`.
 
 ### Layer 2: does a briefing stop a coding agent from breaking the merge?
-LAYER2_TABLE
+12 STALE-bench Django tasks. Another team has an open PR that renames the helper the task must reuse.
+The same coding agent (Codex, gpt-6.1-sol) does the task under three conditions, then we merge both
+changes and run the task's test.
+
+| Condition | Passed after merge | Silent break | Merge conflict |
+|---|---|---|---|
+| No briefing | 0 of 12 | 12 | 0 |
+| Vector briefing | 10 of 12 | 1 | 1 |
+| **HeadsUp briefing** | **9 of 12** | 1 | 2 |
+
+- Blind agents broke every merge. Any briefing fixed most of them.
+- HeadsUp ties vector here: these task texts name the helper, so text search finds the rename too.
+  The pilot proves the briefing matters; Layer 1 is where the graph beats vector search (precision).
+- Each silent break with a briefing is the one task where that briefing missed the right change.
+- Pilot: n = 12 per condition, one run each, no significance claim. Details: `eval/RESULTS.md`.
 
 ## Run it
 ```
