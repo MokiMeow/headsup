@@ -39,7 +39,7 @@ def to_json(b: Briefing, store: str) -> dict:
         "seeds": len(b.seeds), "unresolved": b.unresolved,
         "items": [{
             "key": it.change.key, "title": it.change.title, "team": it.change.team, "state": it.change.state,
-            "score": round(it.score, 2), "tier": it.tier, "tier_text": tier_text[it.tier],
+            "score": round(it.score, 2), "tier": it.tier, "tier_text": it.label or tier_text[it.tier],
             "files": it.files[:6], "symbols": it.symbols[:8], "why": it.why,
         } for it in b.items],
         "suppressed": len(b.suppressed),

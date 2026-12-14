@@ -141,7 +141,11 @@ async function boot() {
       $("#mode-note").textContent = "Start it with: python -m headsup.web";
     }
   }
-  loadBench();
+  await loadBench();
+  // deep links for demos: #task=<text> runs a briefing, #bench opens the benchmarks tab
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h.startsWith("task=")) { $("#task").value = h.slice(5); run(); }
+  else if (h === "bench") document.querySelector('[data-view="bench"]')?.click();
 }
 
 function setExamples(list) {
@@ -182,8 +186,8 @@ function render(d) {
   d.items.forEach((it, i) => {
     const path = it.why && it.why.length
       ? (it.why.length === 1 ? `<span>${esc(it.why[0])}</span>`
-        : `<div class="path">${it.why.map((w) => `<span class="node">${esc(w)}</span>`).join('<span class="arrow">calls</span>')}</div>`)
-      : `<span class="dim">same file as your task's code</span>`;
+        : `<div class="path">${it.why.map((w) => `<span class="node">${esc(w)}</span>`).join('<span class="arrow">→</span>')}</div>`)
+      : `<span class="dim">no explanation available</span>`;
     h += `<article class="card t${it.tier}">
       <div class="row"><span class="idx">${i + 1}</span><span class="state ${it.state === "open" ? "open" : ""}">${esc(it.state)}</span>
         <span class="team">${esc(it.team)}</span><span class="spacer"></span><span class="tier">${esc(it.tier_text)}</span></div>

@@ -35,6 +35,7 @@ class Item:
     symbols: list[str]
     why: list[str] = field(default_factory=list)
     tier: int = 2  # 0 edits a symbol the task names, 1 edits a symbol within 2 hops, 2 weaker
+    label: str = ""  # one honest phrase for how this change reaches the task (shown in the UI)
 
 
 @dataclass
@@ -68,14 +69,17 @@ class Briefing:
         return "\n".join(lines)
 
 
-async def _why(cg: CodeGraph, seed_ids: list[str], targets: set[str], named: set[str]) -> list[str]:
-    """Shortest seed->target path over call/construct/inherit edges, as readable names."""
-    for s in seed_ids:
-        if s in targets and s in named:
-            return [f"your task names {cg.short(s)}, and this change edits it"]
-    for s in seed_ids:
-        if s in targets:
-            return [f"{cg.short(s)} matches your task, and this change edits it"]
+async def _why(cg: CodeGraph, seed_ids: list[str], flat: set[str], named: set[str],
+               seed_files: set[str], files: list[str]) -> tuple[str, list[str]]:
+    """(label, explanation) that states only what the graph actually shows for this change."""
+    syms = [s for s in seed_ids if s in flat and s in named and not s.startswith("file:")]
+    if syms:
+        return "edits a symbol your task names", [f"your task names {cg.short(syms[0])}, and this change edits it"]
+    named_files = [s for s in seed_ids if s in flat and s in named and s.startswith("file:")]
+    if named_files:
+        return "edits a file your task names", [
+            f"your task names {split_id(named_files[0])[1]}, and this change edits that file"]
+    targets = {i for i in flat if not i.startswith("file:")}
     best: list[str] = []
     for s in seed_ids[:6]:
         if s.startswith("file:"):
@@ -89,7 +93,15 @@ async def _why(cg: CodeGraph, seed_ids: list[str], targets: set[str], named: set
                 names = [cg.short(s)] + [cg.short(st.entity.id) for st in p.steps]
                 if not best or len(names) < len(best):
                     best = names
-    return best
+    if len(best) > 1:
+        return f"reached in {len(best) - 1} call step{'s' if len(best) > 2 else ''}", best
+    hit = [s for s in seed_ids if s in targets]
+    if hit:
+        return "edits code that matches your task", [f"{cg.short(hit[0])} matches your task text, and this change edits it"]
+    shared = sorted(set(files) & seed_files)
+    if shared:
+        return "same file as your task's code", [f"edits {shared[0]}, which holds code your task maps to"]
+    return "weak link", ["near your task's code in the graph, but no call path of 3 steps or fewer was found"]
 
 
 async def brief(cg: CodeGraph, task: str, changes: list[Change], max_items: int = 5,
@@ -117,7 +129,6 @@ async def brief(cg: CodeGraph, task: str, changes: list[Change], max_items: int 
     suppressed = [(it.change.key, f"{it.score:.2f}") for it in scored if it.score > 0 and it not in keep]
     for it in keep:
         src = it.change.targets if it.change.targets is not None else cg.touched_entities(touched_names(it.change.patch))
-        targets = {i for ids in src.values() for i in ids
-                   if not i.startswith("file:")}
-        it.why = await _why(cg, seed_ids, targets, named)
+        flat = {i for ids in src.values() for i in ids}
+        it.label, it.why = await _why(cg, seed_ids, flat, named, seed_files, it.files)
     return Briefing(task, seed_ids, seeds.unresolved, keep, suppressed, time.perf_counter() - t0)
