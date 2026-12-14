@@ -157,6 +157,7 @@ def main() -> None:
             "graph_ctx": head_lines(graph_part, 28), "receiver": ctx["info"].get("receiver", ""),
             "target": ctx["info"].get("target", ""), "budget": ctx["budget"], "graph_tokens": ctx.get("graph_tokens", 0),
             "featured": tid == "project_cc_python/2236",
+            "same_context": ctx.get("graph_tokens", 0) <= 14,
         })
     out = {"summary": {k: res["arms"][k] for k in res["arms"]}, "test": res["tests"]["headsup vs vector"],
            "sensitivity": res.get("sensitivity", {}), "n_tasks": len(ids), "cases": cases}

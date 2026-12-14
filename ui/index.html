@@ -600,13 +600,13 @@ function renderContext() {
   if (!CC) { $("#cx-lede").textContent = "No CrossCodeEval data (run python scripts/export_ui_data.py)."; return; }
   const w = CC.cases.filter((c) => c.outcome === "win").length, l = CC.cases.length - w;
   $("#n-cx").textContent = CC.cases.length; $("#ct-w").textContent = w; $("#ct-l").textContent = l;
-  $("#cx-lede").innerHTML = `Every CrossCodeEval test task where the two contexts led to different answers: <b>${w}</b> where only HeadsUp was right, <b>${l}</b> where only the official vector RAG was right, out of ${CC.n_tasks}. The list is complete; the example featured on the overview was chosen by us.`;
+  $("#cx-lede").innerHTML = `Every CrossCodeEval test task where the two contexts led to different answers: <b>${w}</b> where only HeadsUp was right, <b>${l}</b> where only the official vector RAG was right, out of ${CC.n_tasks}. The list is complete; the example featured on the overview was chosen by us. In ${CC.cases.filter((c) => c.same_context).length} of them (${CC.cases.filter((c) => c.same_context && c.outcome === "win").length} wins, ${CC.cases.filter((c) => c.same_context && c.outcome === "loss").length} losses) the graph found nothing, so both prompts were the same and the difference is the model's own variation; they are marked <i>same context</i>.`;
   $$("#cx-tabs button").forEach((b) => b.onclick = () => { FILTER = b.dataset.f; $$("#cx-tabs button").forEach((x) => x.classList.toggle("on", x === b)); listCases(); });
   listCases();
 }
 function listCases() {
   const list = CC.cases.filter((c) => c.outcome === FILTER);
-  $("#case-list").innerHTML = list.map((c) => `<button class="li" data-id="${esc(c.task_id)}"><div class="a1">${esc(c.file)}</div><div class="a2">${esc(c.repo)}</div></button>`).join("");
+  $("#case-list").innerHTML = list.map((c) => `<button class="li" data-id="${esc(c.task_id)}"><div class="a1">${esc(c.file)}</div><div class="a2">${esc(c.repo)}${c.same_context ? " &middot; same context" : ""}</div></button>`).join("");
   $$("#case-list .li").forEach((b) => b.onclick = () => pickCase(b.dataset.id, true));
   if (list.length) pickCase(list.some((c) => c.task_id === "project_cc_python/2236") ? "project_cc_python/2236" : list[0].task_id, false);
 }
@@ -626,7 +626,7 @@ function pickCase(id, user = false) {
     <div class="gt">Ground truth: <b>${esc(c.groundtruth)}</b>${c.receiver && c.target ? `   graph resolved <code>${esc(c.receiver)}</code> to <code>${esc(c.target.replace(/^(file|class|function|method):/, ""))}</code>` : ""}</div>
     <div class="duo">
       <div class="code"><div class="hd">Official vector RAG<span class="spacer"></span><span class="mono">${c.budget} tok</span></div><pre>${c.vector_ctx.map((l) => hl(l, words)).join("\n")}</pre>${verdict("vector")}</div>
-      <div class="code" style="border-color:var(--accent-line)"><div class="hd"><b style="color:#ff9a85">HeadsUp context</b><span class="spacer"></span><span class="mono">${c.graph_tokens ? "graph first, then vector" : "vector only"}</span></div><pre>${c.graph_ctx.map((l) => hl(l, words)).join("\n")}</pre>${verdict("headsup")}</div>
+      <div class="code" style="border-color:var(--accent-line)"><div class="hd"><b style="color:#ff9a85">HeadsUp context</b><span class="spacer"></span><span class="mono">${c.same_context ? "same context as vector: the graph found nothing" : "graph first, then vector"}</span></div><pre>${c.graph_ctx.map((l) => hl(l, words)).join("\n")}</pre>${verdict("headsup")}</div>
     </div>
     <p class="desc" style="margin-top:12px">Highlighted: names from the correct answer that appear in each context. Same model and prompt; only the cross-file context differs.</p>`;
   if (user) history.replaceState(null, "", "#context=" + encodeURIComponent(id));

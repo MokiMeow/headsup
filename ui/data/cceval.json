@@ -193,7 +193,8 @@
 "target": "class:devchat/prompt.py:prompt",
 "budget": 586,
 "graph_tokens": 572,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/2236",
@@ -291,7 +292,8 @@
 "target": "file:internal/coord.py",
 "budget": 818,
 "graph_tokens": 802,
-"featured": true
+"featured": true,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/3331",
@@ -389,7 +391,8 @@
 "target": "file:src/pyvibe/__init__.py",
 "budget": 691,
 "graph_tokens": 669,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/9361",
@@ -487,7 +490,8 @@
 "target": "class:log_entry.py:logentry",
 "budget": 725,
 "graph_tokens": 710,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/6292",
@@ -585,7 +589,8 @@
 "target": "",
 "budget": 442,
 "graph_tokens": 14,
-"featured": false
+"featured": false,
+"same_context": true
 },
 {
 "task_id": "project_cc_python/449",
@@ -683,7 +688,8 @@
 "target": "file:matfree/decomp.py",
 "budget": 602,
 "graph_tokens": 599,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/2793",
@@ -781,7 +787,8 @@
 "target": "class:sbi_web_api_py/job.py:job",
 "budget": 640,
 "graph_tokens": 633,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/2721",
@@ -879,7 +886,8 @@
 "target": "class:scanna/model/base/_base_model.py:baseneuralattentionmodel",
 "budget": 684,
 "graph_tokens": 188,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/9644",
@@ -977,7 +985,8 @@
 "target": "file:modules/relatedalerts.py",
 "budget": 957,
 "graph_tokens": 955,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/616",
@@ -1075,7 +1084,8 @@
 "target": "class:embedin/model/collection_model.py:collectionmodel",
 "budget": 545,
 "graph_tokens": 193,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/24",
@@ -1173,7 +1183,8 @@
 "target": "class:src/appsignal/config.py:config",
 "budget": 635,
 "graph_tokens": 613,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/8936",
@@ -1271,7 +1282,8 @@
 "target": "class:src/argus_rico/efte/stream.py:eftealertstreamer",
 "budget": 615,
 "graph_tokens": 611,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/1324",
@@ -1369,7 +1381,8 @@
 "target": "class:src/services/cloud_image.py:cloudimage",
 "budget": 627,
 "graph_tokens": 624,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/2568",
@@ -1467,7 +1480,8 @@
 "target": "class:src/somesy/core/models.py:somesyconfig",
 "budget": 593,
 "graph_tokens": 584,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/6932",
@@ -1565,7 +1579,8 @@
 "target": "file:scmm/pedal/utility.py",
 "budget": 741,
 "graph_tokens": 267,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/418",
@@ -1663,7 +1678,8 @@
 "target": "file:zxlive/animations.py",
 "budget": 693,
 "graph_tokens": 679,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/1433",
@@ -1761,7 +1777,8 @@
 "target": "class:acad_gpt/memory/manager.py:memorymanager",
 "budget": 748,
 "graph_tokens": 742,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/9546",
@@ -1859,7 +1876,8 @@
 "target": "",
 "budget": 515,
 "graph_tokens": 14,
-"featured": false
+"featured": false,
+"same_context": true
 },
 {
 "task_id": "project_cc_python/3909",
@@ -1957,7 +1975,8 @@
 "target": "file:utils/dnnlib/__init__.py",
 "budget": 710,
 "graph_tokens": 709,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/9522",
@@ -2055,7 +2074,8 @@
 "target": "",
 "budget": 435,
 "graph_tokens": 14,
-"featured": false
+"featured": false,
+"same_context": true
 },
 {
 "task_id": "project_cc_python/567",
@@ -2153,7 +2173,8 @@
 "target": "file:llamppl/__init__.py",
 "budget": 634,
 "graph_tokens": 131,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/1759",
@@ -2251,7 +2272,8 @@
 "target": "class:chatglm_q/int8/qlinear.py:qembedding",
 "budget": 685,
 "graph_tokens": 253,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/5982",
@@ -2349,7 +2371,8 @@
 "target": "file:libslub/slub/sb.py",
 "budget": 725,
 "graph_tokens": 704,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/4684",
@@ -2447,7 +2470,8 @@
 "target": "class:code_genie/pipeline.py:geniepipeline",
 "budget": 671,
 "graph_tokens": 494,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/5501",
@@ -2545,7 +2569,8 @@
 "target": "class:devchat/openai/openai_message.py:openaimessage",
 "budget": 639,
 "graph_tokens": 638,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/1214",
@@ -2643,7 +2668,8 @@
 "target": "file:data_generating/tokenizer.py",
 "budget": 602,
 "graph_tokens": 282,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/5026",
@@ -2741,7 +2767,8 @@
 "target": "class:tt_event.py:event",
 "budget": 443,
 "graph_tokens": 438,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/4408",
@@ -2839,7 +2866,8 @@
 "target": "",
 "budget": 580,
 "graph_tokens": 572,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/7291",
@@ -2937,7 +2965,8 @@
 "target": "class:utils/yaml_file_manager.py:yamlfilemanager",
 "budget": 580,
 "graph_tokens": 132,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/2005",
@@ -3035,7 +3064,8 @@
 "target": "class:doccano_mini/storages/stepper.py:steppersessionstorage",
 "budget": 435,
 "graph_tokens": 433,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/295",
@@ -3133,7 +3163,8 @@
 "target": "",
 "budget": 544,
 "graph_tokens": 14,
-"featured": false
+"featured": false,
+"same_context": true
 },
 {
 "task_id": "project_cc_python/3843",
@@ -3231,7 +3262,8 @@
 "target": "class:adapt/server.py:adaptserver",
 "budget": 586,
 "graph_tokens": 586,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/6091",
@@ -3329,7 +3361,8 @@
 "target": "file:cute_assistant/core/nosql_module.py",
 "budget": 698,
 "graph_tokens": 682,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/8721",
@@ -3427,7 +3460,8 @@
 "target": "file:autobean_format/internal/chrono.py",
 "budget": 759,
 "graph_tokens": 89,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/5612",
@@ -3525,7 +3559,8 @@
 "target": "",
 "budget": 561,
 "graph_tokens": 14,
-"featured": false
+"featured": false,
+"same_context": true
 },
 {
 "task_id": "project_cc_python/5875",
@@ -3623,7 +3658,8 @@
 "target": "class:chronokit/exponential_smoothing/model.py:ets_model",
 "budget": 837,
 "graph_tokens": 393,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/4866",
@@ -3721,7 +3757,8 @@
 "target": "class:src/powermanim/components/vgrouphighlight.py:vgrouphighlight",
 "budget": 559,
 "graph_tokens": 245,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/9349",
@@ -3819,7 +3856,8 @@
 "target": "file:regexes.py",
 "budget": 685,
 "graph_tokens": 683,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/4729",
@@ -3917,7 +3955,8 @@
 "target": "class:nn/models/epd.py:encodeprocessdecode_impl",
 "budget": 812,
 "graph_tokens": 807,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/4040",
@@ -4015,7 +4054,8 @@
 "target": "class:asciinema_scene/scenelib/scene_content.py:scenecontent",
 "budget": 538,
 "graph_tokens": 537,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/5545",
@@ -4113,7 +4153,8 @@
 "target": "file:utils/utils_io.py",
 "budget": 708,
 "graph_tokens": 697,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/7928",
@@ -4211,7 +4252,8 @@
 "target": "file:src/xman/confirm.py",
 "budget": 712,
 "graph_tokens": 708,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/8030",
@@ -4309,7 +4351,8 @@
 "target": "class:logger.py:logger",
 "budget": 483,
 "graph_tokens": 375,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/1955",
@@ -4407,7 +4450,8 @@
 "target": "",
 "budget": 520,
 "graph_tokens": 14,
-"featured": false
+"featured": false,
+"same_context": true
 },
 {
 "task_id": "project_cc_python/3466",
@@ -4505,7 +4549,8 @@
 "target": "class:layers/vq_module.py:residualvq",
 "budget": 506,
 "graph_tokens": 125,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/3537",
@@ -4603,7 +4648,8 @@
 "target": "class:utils/utils.py:bar",
 "budget": 855,
 "graph_tokens": 794,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/5750",
@@ -4701,7 +4747,8 @@
 "target": "file:opengsl/__init__.py",
 "budget": 704,
 "graph_tokens": 76,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/443",
@@ -4799,7 +4846,8 @@
 "target": "file:matfree/backend/linalg.py",
 "budget": 706,
 "graph_tokens": 682,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/5597",
@@ -4897,7 +4945,8 @@
 "target": "class:channel/channel.py:channel",
 "budget": 629,
 "graph_tokens": 192,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/2881",
@@ -4995,7 +5044,8 @@
 "target": "file:src/repository/users.py",
 "budget": 660,
 "graph_tokens": 644,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/400",
@@ -5093,7 +5143,8 @@
 "target": "file:zxlive/animations.py",
 "budget": 682,
 "graph_tokens": 668,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/510",
@@ -5191,7 +5242,8 @@
 "target": "file:falcontune/backend/torch/__init__.py",
 "budget": 753,
 "graph_tokens": 14,
-"featured": false
+"featured": false,
+"same_context": true
 },
 {
 "task_id": "project_cc_python/4246",
@@ -5289,7 +5341,8 @@
 "target": "class:kork/retrieval.py:simplecontextretriever",
 "budget": 636,
 "graph_tokens": 309,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/6864",
@@ -5387,7 +5440,8 @@
 "target": "class:app/acme/certificate/service.py:serialnumberconverter",
 "budget": 783,
 "graph_tokens": 767,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/5409",
@@ -5485,7 +5539,8 @@
 "target": "",
 "budget": 673,
 "graph_tokens": 549,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/1339",
@@ -5583,7 +5638,8 @@
 "target": "file:src/repository/users.py",
 "budget": 535,
 "graph_tokens": 528,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/6618",
@@ -5681,7 +5737,8 @@
 "target": "class:docile/dataset/cached_object.py:cachingconfig",
 "budget": 607,
 "graph_tokens": 605,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/4650",
@@ -5779,7 +5836,8 @@
 "target": "",
 "budget": 834,
 "graph_tokens": 293,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/7927",
@@ -5877,7 +5935,8 @@
 "target": "file:src/xman/maker.py",
 "budget": 644,
 "graph_tokens": 644,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/2577",
@@ -5975,7 +6034,8 @@
 "target": "class:src/somesy/core/writer.py:projectmetadatawriter",
 "budget": 665,
 "graph_tokens": 663,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/3589",
@@ -6073,7 +6133,8 @@
 "target": "class:hooks/postgres.py:postgrespandashook",
 "budget": 652,
 "graph_tokens": 158,
-"featured": false
+"featured": false,
+"same_context": false
 },
 {
 "task_id": "project_cc_python/6293",
@@ -6171,7 +6232,8 @@
 "target": "class:modules/utils.py:positionalencoding",
 "budget": 798,
 "graph_tokens": 547,
-"featured": false
+"featured": false,
+"same_context": false
 }
 ]
 }
