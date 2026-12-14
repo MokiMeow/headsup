@@ -2,6 +2,10 @@
 
 **Know what other teams changed before you change it.**
 
+HeadsUp does two jobs from one SelfGraph code graph in HydraDB. **It gives coding agents the right code from other
+files** (the proven part: +9.5 points over the official vector RAG on CrossCodeEval, below), and **it briefs you
+before a task** on other teams' recent and open changes that reach the code you will touch.
+
 Before you or your coding agent start a task, HeadsUp tells you which recent or still-open changes by other
 teams reach the code the task will touch, directly or through the call graph. Every item names the change,
 its owner, its date, and why it is there: a graph path when one exists, otherwise the shared file or
