@@ -3,389 +3,438 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%276%27 fill=%27%23ff4d2e%27/%3E%3C/svg%3E">
 <title>HeadsUp · know what changed before you change it</title>
 <style>
+  /* Tokens follow shadcn/ui's dark theme (zinc scale, 10px radius) with one vivid accent. */
   :root {
-    --bg: #0a0b0d; --panel: #121418; --panel2: #181b20; --line: #23272e; --line2: #2f343c; --text: #eceef1;
-    --muted: #949aa4; --dim: #5f656e; --accent: #ff5a36; --accent2: #ff7a5c; --accent-soft: rgba(255, 90, 54, .10);
-    --ok: #3ecf8e; --ok-soft: rgba(62, 207, 142, .10); --bad: #f0616d; --bad-soft: rgba(240, 97, 109, .10);
-    --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
-    --sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --bg: #09090b; --card: #111113; --card2: #18181b; --pop: #1f1f23; --border: rgba(255, 255, 255, .08); --border2: rgba(255, 255, 255, .14);
+    --fg: #fafafa; --muted: #a1a1aa; --dim: #71717a; --primary: #fafafa; --primary-fg: #09090b;
+    --accent: #ff4d2e; --accent-soft: rgba(255, 77, 46, .12); --accent-line: rgba(255, 77, 46, .45);
+    --ok: #34d399; --ok-soft: rgba(52, 211, 153, .12); --bad: #fb7185; --bad-soft: rgba(251, 113, 133, .12);
+    --r: 14px; --r-sm: 9px;
+    --mono: "Geist Mono", ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    --sans: "Geist", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.55 var(--sans); }
-  button, textarea { font: inherit; color: inherit; }
-  a { color: var(--accent2); text-decoration: none; }
-  code, .mono { font-family: var(--mono); }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+  button, input, textarea { font: inherit; color: inherit; }
+  code, .mono { font-family: var(--mono); font-size: .92em; }
+  ::selection { background: var(--accent); color: #fff; }
 
-  /* top bar */
-  .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 14px; padding: 12px 28px;
-    border-bottom: 1px solid var(--line); background: rgba(10, 11, 13, .88); backdrop-filter: blur(10px); }
-  .brand { font-weight: 700; letter-spacing: -.01em; font-size: 16px; display: flex; align-items: center; gap: 9px; cursor: pointer; }
-  .brand svg { color: var(--accent); }
-  .pill { font: 12px var(--mono); color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
-  .pill b { color: var(--text); font-weight: 600; }
-  .pill.live::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ok);
-    margin-right: 7px; vertical-align: 1px; box-shadow: 0 0 0 3px rgba(62, 207, 142, .18); }
+  /* ---------- shell ---------- */
+  .shell { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+  .side { position: sticky; top: 0; height: 100vh; padding: 16px 12px; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; background: #0b0b0d; }
+  .logo { display: flex; align-items: center; gap: 10px; padding: 6px 10px 14px; font-weight: 650; font-size: 15px; letter-spacing: -.01em; cursor: pointer; }
+  .logo .mark { width: 26px; height: 26px; border-radius: 7px; background: var(--accent); display: grid; place-items: center; color: #fff; }
+  .quick { display: flex; align-items: center; gap: 8px; margin: 0 2px 12px; padding: 8px 12px; border-radius: var(--r-sm); background: var(--primary); color: var(--primary-fg); border: 0; font-weight: 600; cursor: pointer; font-size: 13.5px; }
+  .quick:hover { background: #e4e4e7; }
+  .quick kbd { margin-left: auto; font: 11px var(--mono); padding: 1px 6px; border-radius: 5px; background: rgba(0, 0, 0, .08); }
+  .navlabel { font-size: 11.5px; color: var(--dim); padding: 14px 10px 6px; font-weight: 500; }
+  .nav { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 8px; color: var(--muted); cursor: pointer; border: 0; background: none; text-align: left; font-size: 13.5px; width: 100%; }
+  .nav:hover { color: var(--fg); background: var(--card2); }
+  .nav.on { color: var(--fg); background: var(--card2); box-shadow: inset 0 0 0 1px var(--border); }
+  .nav svg { flex: none; opacity: .9; }
+  .nav .count { margin-left: auto; font: 11px var(--mono); color: var(--dim); }
+  .side .foot { margin-top: auto; padding: 12px 10px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--card); font-size: 12px; color: var(--muted); }
+  .side .foot b { color: var(--fg); font-weight: 600; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--dim); margin-right: 7px; vertical-align: 1px; }
+  .dot.live { background: var(--ok); box-shadow: 0 0 0 3px rgba(52, 211, 153, .18); }
+  main { min-width: 0; }
+  .bar { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 28px; border-bottom: 1px solid var(--border); background: rgba(9, 9, 11, .82); backdrop-filter: blur(12px); }
+  .bar h1 { font-size: 15px; font-weight: 600; margin: 0; letter-spacing: -.005em; }
+  .bar .crumb { color: var(--dim); font-size: 13.5px; }
   .spacer { flex: 1; }
-  .tabs { display: flex; gap: 2px; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 3px; }
-  .tab { background: none; border: 0; border-radius: 6px; padding: 6px 13px; color: var(--muted); cursor: pointer; font-size: 13px; }
-  .tab:hover { color: var(--text); }
-  .tab[aria-selected="true"] { color: var(--text); background: var(--panel2); box-shadow: inset 0 0 0 1px var(--line2); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; background: var(--card); white-space: nowrap; }
+  .chip b { color: var(--fg); font-weight: 600; }
+  .page { display: none; padding: 28px; max-width: 1320px; }
+  .page.on { display: block; animation: in .3s ease both; }
+  @keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-  .view { display: none; }
-  .view.on { display: block; animation: fade .25s ease; }
-  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 34px 28px 60px; }
-  h1 { font-size: 44px; line-height: 1.08; letter-spacing: -.03em; margin: 0 0 16px; font-weight: 750; }
-  h1 em { font-style: normal; color: var(--accent); }
-  h2 { font-size: 22px; letter-spacing: -.015em; margin: 0 0 6px; }
-  h3 { margin: 0 0 6px; font-size: 15px; letter-spacing: -.005em; }
-  .lede { color: var(--muted); max-width: 760px; margin: 0 0 18px; font-size: 15px; }
-  .small { font-size: 12.5px; color: var(--muted); }
-  .eyebrow { font: 600 11.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; }
-  .section { margin-top: 54px; }
-  .grid { display: grid; gap: 14px; }
-  .g2 { grid-template-columns: repeat(2, 1fr); } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
-  .card.hl { border-color: rgba(255, 90, 54, .35); background: linear-gradient(180deg, rgba(255, 90, 54, .06), transparent 60%), var(--panel); }
-  .btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 9px; padding: 10px 16px; font-weight: 600;
-    cursor: pointer; border: 1px solid var(--line2); background: var(--panel2); color: var(--text); font-size: 14px; }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: #140603; }
-  .btn:hover { filter: brightness(1.08); }
-  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  /* ---------- primitives ---------- */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--r); padding: 20px; position: relative; overflow: hidden; }
+  .card.light { background: #f4f4f5; color: #09090b; border-color: transparent; }
+  .card.light .desc, .card.light .muted { color: #52525b; }
+  .card-h { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+  .card-t { font-weight: 600; font-size: 14.5px; letter-spacing: -.005em; }
+  .desc { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .muted { color: var(--muted); }
+  .badge { display: inline-flex; align-items: center; gap: 4px; font: 600 11.5px var(--sans); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border2); color: var(--fg); white-space: nowrap; }
+  .badge.accent { border-color: var(--accent-line); color: #ffb3a4; background: var(--accent-soft); }
+  .badge.ok { border-color: rgba(52, 211, 153, .4); color: var(--ok); background: var(--ok-soft); }
+  .badge.bad { border-color: rgba(251, 113, 133, .4); color: var(--bad); background: var(--bad-soft); }
+  .badge.solid { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 999px; font-weight: 600; font-size: 13.5px; cursor: pointer; border: 1px solid var(--border2); background: var(--card2); color: var(--fg); }
+  .btn:hover { background: var(--pop); }
+  .btn.primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+  .btn.primary:hover { background: #e4e4e7; }
+  .btn.dark { background: #09090b; color: #fafafa; border-color: #09090b; }
+  .seg { display: inline-flex; border: 1px solid var(--border2); border-radius: var(--r-sm); overflow: hidden; }
+  .seg button { border: 0; background: none; padding: 6px 12px; font-size: 12.5px; color: var(--muted); cursor: pointer; border-right: 1px solid var(--border2); }
+  .seg button:last-child { border-right: 0; }
+  .seg button.on { background: var(--pop); color: var(--fg); }
+  .grid { display: grid; gap: 16px; }
+  .k4 { grid-template-columns: repeat(4, 1fr); }
+  .eyebrow { font: 500 12px var(--mono); color: var(--accent); letter-spacing: .02em; }
 
-  /* overview */
-  .hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 36px; align-items: center; }
-  .stat .n { font: 700 34px/1 var(--sans); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-  .stat .n small { font-size: 16px; color: var(--muted); font-weight: 600; }
-  .stat .l { color: var(--muted); font-size: 13px; margin-top: 8px; }
-  .stat .s { font: 11.5px var(--mono); color: var(--dim); margin-top: 8px; }
-  .bars { display: grid; gap: 9px; margin-top: 6px; }
-  .bar { display: grid; grid-template-columns: 150px 1fr 54px; align-items: center; gap: 10px; font-size: 13px; }
-  .bar .track { height: 10px; background: var(--panel2); border-radius: 99px; overflow: hidden; }
-  .bar .fill { height: 100%; background: var(--line2); border-radius: 99px; transition: width 1s cubic-bezier(.2, .7, .2, 1); }
-  .bar.ours .fill { background: var(--accent); }
-  .bar .v { text-align: right; font: 600 13px var(--mono); }
-  .bar.ours { color: var(--text); font-weight: 600; }
-  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-  .step { padding: 18px; border-right: 1px solid var(--line); background: var(--panel); }
-  .step:last-child { border-right: 0; }
-  .step .k { font: 600 12px var(--mono); color: var(--accent); }
-  .step p { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
-  .step code { font-size: 12px; color: #d3d7dd; }
-  .icon { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); margin-bottom: 12px; }
-  .uc h3 { font-size: 14px; } .uc p { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
-  .uc .who { font: 11.5px var(--mono); color: var(--dim); margin-top: 10px; }
-  pre.snip { background: #0d0f12; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow: auto;
-    font: 12.5px/1.6 var(--mono); color: #cfd3d9; margin: 0; }
-  pre.snip .c { color: var(--dim); } pre.snip .a { color: var(--accent2); } pre.snip .g { color: var(--ok); }
+  /* ---------- overview ---------- */
+  .hero { text-align: center; padding: 40px 0 34px; }
+  .hero .pill { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; padding: 5px 12px 5px 6px; border-radius: 999px; border: 1px solid var(--border2); background: var(--card); margin-bottom: 22px; cursor: pointer; }
+  .hero .pill span:first-child { background: var(--accent); color: #fff; border-radius: 999px; padding: 1px 8px; font-weight: 600; font-size: 11.5px; }
+  .hero h2 { font-size: 58px; line-height: 1.02; letter-spacing: -.045em; font-weight: 700; margin: 0 auto 16px; max-width: 900px; }
+  .hero h2 em { font-style: normal; color: var(--accent); }
+  .hero p { color: var(--muted); font-size: 16.5px; max-width: 680px; margin: 0 auto 26px; line-height: 1.55; }
+  .ask { display: flex; align-items: center; gap: 10px; max-width: 660px; margin: 0 auto 18px; height: 54px; padding: 0 8px 0 18px; border-radius: 999px; border: 1px solid var(--border2); background: var(--card); box-shadow: 0 10px 40px rgba(0, 0, 0, .45); }
+  .ask:focus-within { border-color: var(--accent-line); box-shadow: 0 0 0 4px var(--accent-soft), 0 10px 40px rgba(0, 0, 0, .45); }
+  .ask input { flex: 1; background: none; border: 0; outline: none; font-size: 15px; }
+  .ask input::placeholder { color: var(--dim); }
+  .ask kbd { font: 11px var(--mono); color: var(--dim); border: 1px solid var(--border2); border-radius: 6px; padding: 2px 7px; }
+  .hero .row { display: flex; gap: 10px; justify-content: center; }
+  .kpi .lbl { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+  .kpi .lbl .badge { margin-left: auto; }
+  .kpi .val { font-size: 34px; font-weight: 650; letter-spacing: -.03em; margin: 10px 0 14px; font-variant-numeric: tabular-nums; }
+  .kpi .val small { font-size: 15px; color: var(--muted); font-weight: 500; letter-spacing: 0; }
+  .kpi .f1 { font-weight: 550; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+  .kpi .f2 { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+  .bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; margin-top: 16px; }
+  .c5 { grid-column: span 5; } .c7 { grid-column: span 7; } .c4 { grid-column: span 4; } .c6 { grid-column: span 6; } .c8 { grid-column: span 8; } .c12 { grid-column: span 12; }
 
-  /* pre-flight */
-  .pf { display: grid; grid-template-columns: 360px 1fr; gap: 26px; align-items: start; }
-  .pf aside { position: sticky; top: 76px; display: grid; gap: 12px; }
-  label.h { font: 600 11.5px var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
-  textarea { width: 100%; min-height: 140px; resize: vertical; background: var(--panel); border: 1px solid var(--line);
-    border-radius: 10px; padding: 12px; outline: none; line-height: 1.5; }
-  textarea:focus { border-color: var(--line2); box-shadow: 0 0 0 3px rgba(255, 90, 54, .12); }
-  .run { width: 100%; justify-content: center; }
-  .run:disabled { opacity: .55; cursor: progress; }
-  .examples { display: grid; gap: 6px; }
-  .ex { text-align: left; background: none; border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; color: var(--muted); cursor: pointer; font-size: 13px; }
-  .ex:hover { color: var(--text); border-color: var(--line2); background: var(--panel); }
-  .note { font-size: 12px; color: var(--dim); }
-  .summary { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-  .meta { font: 12px var(--mono); color: var(--muted); }
-  .empty { border: 1px dashed var(--line2); border-radius: 12px; padding: 28px; color: var(--muted); }
-  .item { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 12px; }
-  .item.t0 { box-shadow: inset 3px 0 0 var(--accent); }
-  .idx { font: 600 12px var(--mono); color: var(--dim); }
-  .state { font: 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; padding: 2px 7px; border-radius: 5px; background: var(--panel2); color: var(--muted); border: 1px solid var(--line); }
-  .state.open { color: var(--accent); border-color: rgba(255, 90, 54, .35); background: var(--accent-soft); }
-  .team { color: var(--muted); font-size: 13px; }
-  .tier { font-size: 12px; color: var(--muted); }
-  .item.t0 .tier { color: var(--accent); }
-  .title { font-weight: 600; margin: 8px 0 12px; }
-  .key { font: 12px var(--mono); color: var(--dim); }
-  .kv { display: grid; grid-template-columns: 70px 1fr; gap: 6px 12px; font-size: 13px; }
-  .kv dt { color: var(--dim); } .kv dd { margin: 0; font: 12.5px var(--mono); color: #c9cdd3; overflow-wrap: anywhere; }
-  .chain { display: flex; align-items: center; flex-wrap: wrap; gap: 0; }
-  .chain .node { font: 12px var(--mono); background: var(--panel2); border: 1px solid var(--line2); border-radius: 6px; padding: 3px 8px; }
-  .chain .node.end { border-color: rgba(255, 90, 54, .55); color: #ffd9cf; background: var(--accent-soft); }
-  .chain .edge { width: 26px; height: 1px; background: linear-gradient(90deg, var(--line2), var(--accent)); position: relative; margin: 0 2px; }
-  .chain .edge::after { content: ""; position: absolute; right: -1px; top: -3px; border: 3.5px solid transparent; border-left: 5px solid var(--accent); }
-  .action { margin-top: 12px; font-size: 13px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
-  .foot { margin-top: 16px; font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
-  .foot code { font-size: 12px; color: #c9cdd3; }
-  .err { border: 1px solid rgba(240, 97, 109, .45); background: var(--bad-soft); border-radius: 10px; padding: 12px; font: 12.5px var(--mono); }
-  .spin { width: 14px; height: 14px; border: 2px solid rgba(20, 6, 3, .35); border-top-color: #140603; border-radius: 50%; animation: s .7s linear infinite; }
-  @keyframes s { to { transform: rotate(360deg); } }
+  /* activity timeline (briefing) */
+  .act { position: relative; }
+  .act .ev { position: relative; display: grid; grid-template-columns: 26px 1fr auto; gap: 4px 10px; padding: 10px 0; }
+  .act .ev::before { content: ""; position: absolute; left: 12px; top: 30px; bottom: -10px; width: 2px; background: var(--border2); }
+  .act .ev:last-child::before { display: none; }
+  .act .node { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--card2); border: 1px solid var(--border2); z-index: 1; }
+  .act .ev.t0 .node { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .act .ev.t1 .node { background: #fafafa; color: #09090b; border-color: #fafafa; }
+  .act .tt { font-weight: 600; font-size: 13.5px; line-height: 1.35; }
+  .act .meta { grid-column: 2 / 4; color: var(--muted); font-size: 12.5px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .act .time { font: 12px var(--mono); color: var(--dim); white-space: nowrap; padding-top: 3px; }
+  .card.light .act .ev::before { background: #d4d4d8; }
+  .card.light .act .node { background: #fff; border-color: #d4d4d8; }
+  .card.light .act .ev.t1 .node { background: #09090b; color: #fff; border-color: #09090b; }
+  .card.light .act .meta, .card.light .act .time { color: #52525b; }
+  .path { display: flex; align-items: center; flex-wrap: wrap; gap: 0; margin-top: 4px; }
+  .path .n { font: 11.5px var(--mono); padding: 2px 7px; border-radius: 6px; background: var(--card2); border: 1px solid var(--border2); }
+  .path .n.end { background: var(--accent-soft); border-color: var(--accent-line); color: #ffc2b5; }
+  .path .e { width: 18px; height: 1px; background: var(--accent); margin: 0 1px; position: relative; }
+  .path .e::after { content: ""; position: absolute; right: -1px; top: -3px; border: 3px solid transparent; border-left: 4px solid var(--accent); }
+  .card.light .path .n { background: #fff; border-color: #d4d4d8; color: #18181b; }
+  .card.light .path .n.end { background: #ffe6e0; border-color: #ffb4a3; color: #b3260c; }
 
-  /* agent context */
-  .cx { display: grid; grid-template-columns: 290px 1fr; gap: 22px; align-items: start; }
-  .cases { position: sticky; top: 76px; max-height: calc(100vh - 100px); overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
-  .seg { display: flex; gap: 4px; padding: 8px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--panel); }
-  .seg button { flex: 1; border: 1px solid var(--line); background: none; border-radius: 7px; padding: 5px 8px; font-size: 12.5px; color: var(--muted); cursor: pointer; }
-  .seg button.on { color: var(--text); border-color: var(--line2); background: var(--panel2); }
-  .case { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); background: none; padding: 9px 12px; cursor: pointer; }
-  .case:hover, .case.on { background: var(--panel2); }
-  .case .f { font: 12px var(--mono); color: #cfd3d9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .case .r { font: 11px var(--mono); color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .code { background: #0d0f12; border: 1px solid var(--line); border-radius: 10px; font: 12.5px/1.6 var(--mono); overflow: auto; }
-  .code .hd { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; font-family: var(--sans); }
-  .code pre { margin: 0; padding: 10px 12px; white-space: pre; color: #cfd3d9; }
-  .code pre .cur { background: var(--accent); color: #140603; padding: 0 1px; border-radius: 2px; animation: blink 1.1s steps(1) infinite; }
-  @keyframes blink { 50% { opacity: .35; } }
-  .code pre mark { background: rgba(62, 207, 142, .18); color: #bff3da; border-radius: 3px; padding: 0 2px; }
-  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
-  .verdict { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-top: 1px solid var(--line); font: 12.5px var(--mono); }
-  .verdict.ok { background: var(--ok-soft); } .verdict.bad { background: var(--bad-soft); }
-  .verdict .tag { font: 700 11px var(--sans); letter-spacing: .06em; text-transform: uppercase; padding: 2px 7px; border-radius: 5px; white-space: nowrap; }
-  .verdict.ok .tag { color: var(--ok); border: 1px solid rgba(62, 207, 142, .4); } .verdict.bad .tag { color: var(--bad); border: 1px solid rgba(240, 97, 109, .4); }
-  .verdict span.p { overflow-wrap: anywhere; }
-  .gt { margin-top: 12px; font: 12.5px var(--mono); color: var(--muted); }
-  .gt b { color: var(--text); font-weight: 600; }
+  /* benchmark bars */
+  .hbars { display: grid; gap: 12px; }
+  .hb { display: grid; grid-template-columns: 170px 1fr 58px; gap: 12px; align-items: center; font-size: 13px; }
+  .hb .tr { height: 26px; border-radius: 7px; background: var(--card2); overflow: hidden; }
+  .hb .fl { height: 100%; border-radius: 7px; background: linear-gradient(90deg, #3f3f46, #52525b); width: 0; transition: width 1.1s cubic-bezier(.2, .8, .2, 1); }
+  .hb.ours .fl { background: linear-gradient(90deg, #ff6a4d, var(--accent)); box-shadow: 0 0 24px rgba(255, 77, 46, .35); }
+  .hb .v { text-align: right; font: 600 13px var(--mono); }
+  .hb.ours { font-weight: 600; }
+  .foots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+  .foots > div { border: 1px solid var(--border); border-radius: var(--r-sm); padding: 10px 12px; background: var(--card2); }
+  .foots .k { color: var(--dim); font-size: 11.5px; }
+  .foots .n { font-size: 19px; font-weight: 650; letter-spacing: -.02em; margin-top: 2px; }
+  .foots .n small { font-size: 11.5px; color: var(--ok); font-weight: 600; margin-left: 4px; }
+
+  /* code */
+  .code { background: #0c0c0e; border: 1px solid var(--border); border-radius: var(--r-sm); overflow: auto; font: 12.5px/1.6 var(--mono); }
+  .code .hd { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--muted); font: 12px var(--sans); position: sticky; left: 0; }
+  .code pre { margin: 0; padding: 10px 14px; color: #d4d4d8; white-space: pre; }
+  .code pre .cur { display: inline-block; width: 8px; height: 15px; vertical-align: -2px; background: var(--accent); animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: .3; } }
+  .code pre mark { background: rgba(52, 211, 153, .16); color: #a7f3d0; border-radius: 3px; padding: 0 2px; }
+  .code .c { color: var(--dim); } .code .a { color: #ffb3a4; } .code .g { color: #a7f3d0; }
+  .verdict { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-top: 1px solid var(--border); font: 12.5px var(--mono); position: sticky; left: 0; }
+  .verdict .p { overflow-wrap: anywhere; color: #e4e4e7; }
+  .verdict.ok { background: rgba(52, 211, 153, .07); } .verdict.bad { background: rgba(251, 113, 133, .07); }
+
+  /* use-case chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .uc { border: 1px solid #d4d4d8; background: #fff; color: #18181b; border-radius: 999px; padding: 8px 14px; font-size: 13.5px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all .15s; }
+  .uc:hover { border-color: #a1a1aa; }
+  .uc.on { background: #09090b; color: #fff; border-color: #09090b; }
+  .uc svg { color: var(--accent); }
+  .ucbody { margin-top: 16px; padding: 14px 16px; border-radius: var(--r-sm); background: #fff; border: 1px solid #e4e4e7; min-height: 92px; }
+  .ucbody h4 { margin: 0 0 4px; font-size: 14px; }
+  .ucbody p { margin: 0; color: #52525b; font-size: 13px; }
+  .ucbody .who { margin-top: 8px; font: 11.5px var(--mono); color: #71717a; }
+
+  /* steps (state pill) */
+  .states { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--card2); border: 1px solid var(--border); margin-bottom: 14px; }
+  .states span { padding: 5px 12px; border-radius: 999px; font-size: 12.5px; color: var(--muted); transition: all .25s; }
+  .states span.on { background: var(--fg); color: var(--bg); font-weight: 600; }
+  .stepdesc { font-size: 13px; color: var(--muted); min-height: 60px; }
+  .stepdesc code { color: #e4e4e7; }
 
   /* radar */
-  .rd { display: grid; grid-template-columns: 1.05fr .95fr; gap: 22px; align-items: start; }
-  svg.net { width: 100%; height: auto; background: radial-gradient(circle at 50% 50%, rgba(255, 90, 54, .05), transparent 65%), var(--panel); border: 1px solid var(--line); border-radius: 12px; }
-  svg.net .pr { fill: var(--panel2); stroke: var(--line2); stroke-width: 1.5; cursor: pointer; transition: all .15s; }
-  svg.net .pr.hot { fill: var(--accent-soft); stroke: var(--accent); }
+  svg.net { width: 100%; height: auto; display: block; }
+  svg.net .pr { fill: var(--card2); stroke: #52525b; stroke-width: 1.5; cursor: pointer; transition: all .15s; }
+  svg.net .pr.hot { fill: var(--accent); stroke: var(--accent); }
   svg.net text { fill: var(--muted); font: 10.5px var(--mono); pointer-events: none; }
-  svg.net .e { fill: none; stroke-width: 1.6; opacity: .75; cursor: pointer; transition: opacity .15s, stroke-width .15s; }
-  svg.net .e.fn { stroke: #b9bec6; } svg.net .e.file { stroke: #4a5058; } svg.net .e.call { stroke: var(--accent); }
+  svg.net .e { fill: none; stroke-width: 1.5; opacity: .7; cursor: pointer; transition: opacity .15s, stroke-width .15s; }
+  svg.net .e.fn { stroke: #d4d4d8; } svg.net .e.file { stroke: #3f3f46; } svg.net .e.call { stroke: var(--accent); }
   svg.net .e.hidden { stroke-dasharray: 5 4; stroke-width: 2.4; }
-  svg.net .e.dimmed { opacity: .08; } svg.net .e.sel { opacity: 1; stroke-width: 3.4; }
-  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 10px; }
-  .legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 6px; }
-  .pairs { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-  .pair { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); cursor: pointer; background: var(--panel); }
-  .pair:hover, .pair.on { background: var(--panel2); }
-  .pair .who { font: 12.5px var(--mono); }
-  .pair .why { grid-column: 1 / -1; font: 12px var(--mono); color: var(--muted); overflow-wrap: anywhere; }
-  .kind { font: 600 10.5px var(--mono); text-transform: uppercase; letter-spacing: .06em; padding: 2px 7px; border-radius: 5px; border: 1px solid var(--line2); color: var(--muted); }
-  .kind.call { color: var(--accent); border-color: rgba(255, 90, 54, .4); } .kind.hidden { background: var(--accent); color: #140603; border-color: var(--accent); }
+  svg.net .e.dimmed { opacity: .06; } svg.net .e.sel { opacity: 1; stroke-width: 3.5; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 12px; }
+  .legend i { display: inline-block; width: 18px; border-top: 2px solid; vertical-align: middle; margin-right: 6px; }
 
-  /* benchmarks */
-  table { border-collapse: collapse; width: 100%; font-size: 13px; margin: 8px 0 8px; }
-  th, td { text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  /* lists */
+  .list { border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; background: var(--card); }
+  .list .lh { display: flex; align-items: center; gap: 8px; padding: 10px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--card); z-index: 1; }
+  .li { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--border); background: none; padding: 10px 14px; cursor: pointer; }
+  .li:hover, .li.on { background: var(--card2); }
+  .li.on { box-shadow: inset 2px 0 0 var(--accent); }
+  .li .a1 { font: 12.5px var(--mono); color: #e4e4e7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .li .a2 { font-size: 12px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 1px; }
+  .li .why { font: 11.5px var(--mono); color: var(--muted); margin-top: 4px; overflow-wrap: anywhere; }
+  .tabs2 { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--r-sm); background: var(--card2); }
+  .tabs2 button { border: 0; background: none; color: var(--muted); padding: 5px 10px; border-radius: 7px; font-size: 12.5px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+  .tabs2 button.on { background: var(--pop); color: var(--fg); box-shadow: inset 0 0 0 1px var(--border2); }
+  .tabs2 .ct { font: 11px var(--mono); background: var(--border2); border-radius: 999px; padding: 0 6px; color: var(--fg); }
+
+  /* pre-flight */
+  .pf { display: grid; grid-template-columns: 380px 1fr; gap: 20px; align-items: start; }
+  .pf .inp { position: sticky; top: 80px; display: grid; gap: 14px; }
+  textarea { width: 100%; min-height: 130px; resize: vertical; background: var(--bg); border: 1px solid var(--border2); border-radius: var(--r-sm); padding: 12px 14px; outline: none; line-height: 1.5; }
+  textarea:focus { border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .ex { display: block; width: 100%; text-align: left; border: 1px solid var(--border); background: var(--bg); border-radius: var(--r-sm); padding: 9px 12px; color: var(--muted); cursor: pointer; font-size: 13px; margin-top: 6px; }
+  .ex:hover { color: var(--fg); border-color: var(--border2); }
+  .run { width: 100%; justify-content: center; }
+  .run:disabled { opacity: .6; cursor: progress; }
+  .spin { width: 14px; height: 14px; border: 2px solid rgba(9, 9, 11, .25); border-top-color: #09090b; border-radius: 50%; animation: s .7s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  .empty { border: 1px dashed var(--border2); border-radius: var(--r); padding: 36px; color: var(--muted); text-align: center; }
+  .err { border: 1px solid rgba(251, 113, 133, .4); background: var(--bad-soft); border-radius: var(--r-sm); padding: 12px; font: 12.5px var(--mono); }
+  .kv { display: grid; grid-template-columns: 64px 1fr; gap: 4px 12px; font-size: 12.5px; margin-top: 8px; }
+  .kv dt { color: var(--dim); } .kv dd { margin: 0; font-family: var(--mono); font-size: 12px; color: #d4d4d8; overflow-wrap: anywhere; }
+
+  /* context */
+  .cx { display: grid; grid-template-columns: 300px 1fr; gap: 20px; align-items: start; }
+  .cx .list { position: sticky; top: 80px; max-height: calc(100vh - 104px); overflow: auto; }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+  .gt { margin-top: 12px; font: 12.5px var(--mono); color: var(--muted); }
+  .gt b { color: var(--fg); }
+
+  /* tables */
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: right; padding: 10px 12px; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
   th:first-child, td:first-child { text-align: left; }
   th { color: var(--muted); font-weight: 500; font-size: 12px; }
-  tr.ours td { color: var(--text); font-weight: 650; }
-  tr.ours td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
-  .bcard { margin-bottom: 16px; }
-  .badge { font: 600 11px var(--mono); padding: 2px 8px; border-radius: 5px; border: 1px solid var(--line2); color: var(--muted); }
-  .badge.win { color: var(--ok); border-color: rgba(62, 207, 142, .4); background: var(--ok-soft); }
-  .badge.tie { color: var(--muted); }
-  @media (max-width: 1000px) { .hero, .pf, .cx, .rd, .duo { grid-template-columns: 1fr; } .g3, .g4, .steps { grid-template-columns: 1fr 1fr; } h1 { font-size: 34px; } .pf aside, .cases { position: static; max-height: none; } }
-  @media (prefers-reduced-motion: reduce) { .spin, .code pre .cur, .view.on { animation: none; } .bar .fill { transition: none; } }
+  tr:last-child td { border-bottom: 0; }
+  tr.ours td { font-weight: 650; }
+  tr.ours td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
+  .bwrap { border: 1px solid var(--border); border-radius: var(--r-sm); overflow: hidden; margin: 6px 0 10px; }
+
+  @media (max-width: 1100px) { .shell { grid-template-columns: 1fr; } .side { position: static; height: auto; } .k4 { grid-template-columns: 1fr 1fr; } .bento > * { grid-column: span 12; } .pf, .cx, .duo { grid-template-columns: 1fr; } .hero h2 { font-size: 40px; } .pf .inp, .cx .list { position: static; max-height: none; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="brand" data-go="overview">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12 L19 5"/></svg>
-    HeadsUp
-  </div>
-  <div class="pill" id="store">connecting</div>
-  <div class="pill" id="graph"></div>
-  <div class="spacer"></div>
-  <nav class="tabs" role="tablist">
-    <button class="tab" role="tab" data-view="overview">Overview</button>
-    <button class="tab" role="tab" data-view="preflight">Pre-flight</button>
-    <button class="tab" role="tab" data-view="context">Agent context</button>
-    <button class="tab" role="tab" data-view="radar">Collision radar</button>
-    <button class="tab" role="tab" data-view="bench">Benchmarks</button>
-  </nav>
-</header>
+<div class="shell">
+  <aside class="side">
+    <div class="logo" data-go="overview"><span class="mark"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 12l5-5"/></svg></span>HeadsUp</div>
+    <button class="quick" data-go="preflight"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New pre-flight<kbd>/</kbd></button>
+    <button class="nav" data-go="overview"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview</button>
+    <button class="nav" data-go="preflight"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Pre-flight</button>
+    <button class="nav" data-go="context"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Agent context<span class="count" id="n-cx"></span></button>
+    <button class="nav" data-go="radar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/></svg>Collision radar<span class="count" id="n-rd"></span></button>
+    <button class="nav" data-go="bench"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Benchmarks</button>
+    <div class="navlabel">Integrations</div>
+    <div class="nav" style="cursor:default"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0zM12 17v5"/></svg>MCP server<span class="count">preflight()</span></div>
+    <div class="nav" style="cursor:default"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 17l6-6-6-6M12 19h8"/></svg>CLI and hook<span class="count">headsup brief</span></div>
+    <div class="foot" id="status"><span class="dot"></span>connecting</div>
+  </aside>
 
-<!-- OVERVIEW -->
-<section class="view" id="v-overview"><div class="wrap">
-  <div class="hero">
-    <div>
-      <div class="eyebrow">Change awareness for teams that ship with AI agents</div>
-      <h1>Know what changed<br>before you <em>change it</em>.</h1>
-      <p class="lede">Many teams, and now many agents, edit one codebase at once. HeadsUp keeps a live code graph in
-        HydraDB (built by SelfGraph) and answers two questions before work starts: <b>whose recent or open change
-        reaches the code this task will touch</b>, and <b>which definitions in other files does this code actually
-        depend on</b>. No LLM is called to build a briefing.</p>
-      <div class="row">
-        <button class="btn primary" data-go="preflight">Run a pre-flight</button>
-        <button class="btn" data-go="context">See graph context beat vector RAG</button>
+  <main>
+    <div class="bar"><span class="crumb">HeadsUp</span><span class="crumb">/</span><h1 id="title">Overview</h1><span class="spacer"></span><span class="chip" id="graphchip"></span><span class="chip">Built on <b>HydraDB</b> + <b>SelfGraph</b></span></div>
+
+    <!-- OVERVIEW -->
+    <section class="page" id="p-overview">
+      <div class="hero">
+        <div class="pill" data-go="context"><span>New</span>Graph context beats the benchmark's own vector RAG by 9.5 points<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        <h2>Know what changed<br>before you <em>change it</em>.</h2>
+        <p>Teams and AI agents edit one codebase at the same time. HeadsUp keeps a live code graph and tells you, before you start, whose recent or open change reaches your task, and gives your agent the definitions it actually needs.</p>
+        <form class="ask" id="askform"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="ask" placeholder="Describe what you are about to change" autocomplete="off"><kbd>/</kbd><button class="btn primary" type="submit">Run pre-flight</button></form>
+        <div class="row"><button class="btn" data-go="radar">See live collisions</button><button class="btn" data-go="bench">Read the benchmarks</button></div>
       </div>
-    </div>
-    <div class="card hl">
-      <div class="small" style="margin-bottom:10px">CrossCodeEval, official Python test set, 400 tasks. Same LLM, same token budget per task.</div>
-      <div class="bars" id="hero-bars"></div>
-      <div class="small" id="hero-test" style="margin-top:12px"></div>
-    </div>
-  </div>
 
-  <div class="section grid g4" id="stats"></div>
+      <div class="grid k4" id="kpis"></div>
 
-  <div class="section">
-    <div class="eyebrow">How it works</div>
-    <h2>One graph, two jobs</h2>
-    <p class="lede">Everything below runs on HydraDB through SelfGraph. Swap to SQLite on a laptop; the outputs are identical.</p>
-    <div class="steps">
-      <div class="step"><div class="k">1 · index</div><h3>Code becomes a graph</h3><p><code>code.index()</code> turns every file into declarations and <code>CALLS</code>, <code>CONSTRUCTS</code>, <code>EXTENDS</code>, <code>IMPORTS</code> edges, incrementally per commit.</p></div>
-      <div class="step"><div class="k">2 · record</div><h3>Changes become facts</h3><p>Each PR is a <code>Change</code> entity via <code>insert.text()</code>, with <code>TOUCHES</code> edges to the functions it edits, <code>OWNED_BY</code> its team, and its event time.</p></div>
-      <div class="step"><div class="k">3 · resolve</div><h3>Task maps to code</h3><p>The task text, or the code before an agent's cursor, is resolved to real declarations: imports, receiver types, class members, base classes.</p></div>
-      <div class="step"><div class="k">4 · brief</div><h3>Answer with a path</h3><p>Pre-flight walks calls to other teams' changes and shows the path. Agent context packs the resolved definitions into the token budget.</p></div>
-    </div>
-  </div>
+      <div class="bento">
+        <div class="card light c5">
+          <div class="card-h"><div><div class="card-t">Activity near your task</div><div class="desc" id="act-task">Pre-flight briefing, computed from the graph. No LLM.</div></div><span class="spacer"></span><span class="badge" style="border-color:#d4d4d8;color:#18181b" id="act-time"></span></div>
+          <div class="act" id="act"></div>
+          <button class="btn dark" style="width:100%;justify-content:center;margin-top:12px" data-go="preflight">Open full briefing</button>
+        </div>
+        <div class="card c7">
+          <div class="card-h"><div><div class="card-t">CrossCodeEval, official Python test set</div><div class="desc">400 tasks. Same LLM, context capped at the vector context's token count per task.</div></div><span class="spacer"></span><div class="seg" id="metric"><button class="on" data-m="em">Exact match</button><button data-m="es">Edit sim.</button><button data-m="id_em">Identifier</button></div></div>
+          <div class="hbars" id="hbars"></div>
+          <div class="foots" id="foots"></div>
+          <div style="margin-top:22px;border-top:1px solid var(--border);padding-top:16px">
+            <div class="card-t" style="font-size:13.5px">Against published graph methods on the same benchmark</div>
+            <div class="desc" style="margin-bottom:12px">Exact-match gain over each paper's own text-search baseline. Different models, so read as a range, not a ranking.</div>
+            <div class="hbars" id="pubbars"></div>
+          </div>
+        </div>
 
-  <div class="section">
-    <div class="eyebrow">Where it pays off</div>
-    <h2>Use cases</h2>
-    <p class="lede">The same graph serves any organization where several people or agents change shared code.</p>
-    <div class="grid g3" id="usecases"></div>
-  </div>
+        <div class="card c7">
+          <div class="card-h"><div><div class="card-t">Same cursor, two contexts</div><div class="desc" id="mini-desc">A real test task. Only the cross-file context differs.</div></div><span class="spacer"></span><button class="btn" style="height:30px;font-size:12.5px" data-go="context">All 62 cases</button></div>
+          <div class="code"><pre id="mini-code"></pre></div>
+          <div class="duo" id="mini-duo" style="margin-top:10px"></div>
+        </div>
+        <div class="card c5">
+          <div class="card-h"><div><div class="card-t">Collision radar</div><div class="desc" id="mini-rd">Open PRs on a real repo, linked through the code graph.</div></div></div>
+          <svg class="net" id="mini-net" viewBox="0 0 420 300"></svg>
+        </div>
 
-  <div class="section grid g2">
-    <div>
-      <div class="eyebrow">For agents</div>
-      <h2>Agents ask for it themselves</h2>
-      <p class="lede">An MCP server exposes <code>preflight(task, since)</code>; a Claude Code hook injects the briefing before the agent's first edit.</p>
-      <pre class="snip"><span class="c"># any MCP client</span>
-<span class="a">preflight</span>(task=<span class="g">"Add a text_preview helper reusing strip_tags"</span>, since=<span class="g">"2025-09-01"</span>)
+        <div class="card c4">
+          <div class="card-t" style="margin-bottom:12px">How a briefing is built</div>
+          <div class="states" id="states"><span>Index</span><span>Record</span><span>Resolve</span><span>Brief</span></div>
+          <div class="stepdesc" id="stepdesc"></div>
+          <div id="steplist" style="margin-top:14px;display:grid;gap:6px"></div>
+        </div>
+        <div class="card light c8">
+          <div class="card-h"><div><div class="card-t">Who it is for</div><div class="desc">Any organization where several people or agents change shared code.</div></div></div>
+          <div class="chips" id="ucs"></div>
+          <div class="ucbody" id="ucbody"></div>
+        </div>
 
-<span class="c"># command line</span>
-$ headsup brief <span class="g">"..."</span> --since 2025-09-01 --json</pre>
-    </div>
-    <div>
-      <div class="eyebrow">Proof, not promises</div>
-      <h2>Every number reruns</h2>
-      <p class="lede">Each protocol was committed to git before its scored run. <code>make eval</code> replays every layer from saved runs; <code>make verify</code> checks coverage and preregistration order.</p>
-      <pre class="snip">$ make eval      <span class="c"># replay all layers, no LLM</span>
-$ make verify    <span class="c"># 2,000 Layer 6 rows, prereg before results</span>
-$ make eval-fresh-l6   <span class="c"># rebuild contexts and rerun inference</span></pre>
-    </div>
-  </div>
-</div></section>
+        <div class="card c6">
+          <div class="card-t">Agents ask for it themselves</div>
+          <div class="desc" style="margin-bottom:12px">MCP tool, CLI and a Claude Code hook that briefs the agent before its first edit.</div>
+          <div class="code"><pre><span class="c"># any MCP client</span>
+<span class="a">preflight</span>(task=<span class="g">"Add text_preview reusing strip_tags"</span>,
+          since=<span class="g">"2025-09-01"</span>)
 
-<!-- PRE-FLIGHT -->
-<section class="view" id="v-preflight"><div class="wrap">
-  <div class="pf">
-    <aside>
-      <label class="h" for="task">Your task</label>
-      <textarea id="task" placeholder="Paste the ticket or describe what you are about to change"></textarea>
-      <button class="btn primary run" id="run">Run pre-flight</button>
-      <label class="h">Examples (Django, 205 real PRs as other teams' changes)</label>
-      <div class="examples" id="examples"></div>
-      <p class="note" id="mode-note"></p>
-    </aside>
-    <div id="brief">
-      <div class="empty">Describe a task. HeadsUp maps it onto the code graph, walks callers and callees, and lists the other
-        teams' recent or open changes that reach the same code, with the path that explains each one.</div>
-    </div>
-  </div>
-</div></section>
-
-<!-- AGENT CONTEXT -->
-<section class="view" id="v-context"><div class="wrap">
-  <div class="eyebrow">Graph context vs vector RAG, real test tasks</div>
-  <h2>Same model. Same token budget. Different context.</h2>
-  <p class="lede" id="cx-lede">Loading CrossCodeEval cases.</p>
-  <div class="cx">
-    <div class="cases">
-      <div class="seg"><button data-f="win" class="on" id="f-win">HeadsUp right</button><button data-f="loss" id="f-loss">Vector right</button></div>
-      <div id="case-list"></div>
-    </div>
-    <div id="case"></div>
-  </div>
-</div></section>
-
-<!-- RADAR -->
-<section class="view" id="v-radar"><div class="wrap">
-  <div class="eyebrow">Live, read-only run on a real repository</div>
-  <h2 id="rd-title">Open PRs that collide in hydra-db/selfgraph</h2>
-  <p class="lede" id="rd-lede"></p>
-  <div class="rd">
-    <div>
-      <svg class="net" id="net" viewBox="0 0 560 560" role="img" aria-label="Open pull requests and the code links between them"></svg>
-      <div class="legend"><span><i style="border-color:#b9bec6"></i>same function</span><span><i style="border-color:#4a5058"></i>same file</span><span><i style="border-color:var(--accent)"></i>call edge</span><span><i style="border-color:var(--accent);border-top-style:dashed"></i>call edge, no shared file</span></div>
-    </div>
-    <div>
-      <div class="seg" style="border:1px solid var(--line);border-radius:10px;margin-bottom:10px">
-        <button data-k="all" class="on">All</button><button data-k="hidden">No shared file</button><button data-k="call edge">Call edge</button><button data-k="same function">Same function</button>
+<span class="c"># terminal</span>
+$ headsup brief <span class="g">"..."</span> --since 2025-09-01 --json</pre></div>
+        </div>
+        <div class="card c6">
+          <div class="card-t">Every number reruns</div>
+          <div class="desc" style="margin-bottom:12px">Protocols committed to git before each scored run. 39 offline tests and CI.</div>
+          <div class="code"><pre>$ make eval          <span class="c"># replay every layer, no LLM</span>
+$ make verify        <span class="c"># 2,000 rows, prereg before results</span>
+$ make eval-fresh-l6 <span class="c"># rebuild contexts, rerun inference</span>
+$ pytest tests       <span class="c"># 39 passed</span></pre></div>
+        </div>
       </div>
-      <div class="pairs" id="pairs"></div>
-    </div>
-  </div>
-</div></section>
+    </section>
 
-<!-- BENCHMARKS -->
-<section class="view" id="v-bench"><div class="wrap">
-  <div class="eyebrow">Preregistered, rerunnable</div>
-  <h2>Benchmarks</h2>
-  <p class="lede">Where the graph wins, and where it does not. Paired bootstrap with 10,000 resamples; exact McNemar for exact match.</p>
-  <div id="bench"></div>
-</div></section>
+    <!-- PRE-FLIGHT -->
+    <section class="page" id="p-preflight">
+      <div class="pf">
+        <div class="inp">
+          <div class="card">
+            <div class="card-t">Your task</div>
+            <div class="desc" style="margin-bottom:12px">Paste the ticket, or describe the change.</div>
+            <textarea id="task" placeholder="e.g. Add a text_preview helper that reuses strip_tags"></textarea>
+            <button class="btn primary run" id="run" style="margin-top:12px">Run pre-flight</button>
+          </div>
+          <div class="card">
+            <div class="card-t">Examples</div>
+            <div class="desc">Django, with 205 real PRs standing in for other teams' changes.</div>
+            <div id="examples"></div>
+            <div class="desc" id="mode-note" style="margin-top:12px;font-size:12px"></div>
+          </div>
+        </div>
+        <div id="brief"><div class="empty">Describe a task. HeadsUp maps it onto the code graph, walks callers and callees, and lists other teams' recent or open changes that reach the same code, each with the path that explains it.</div></div>
+      </div>
+    </section>
+
+    <!-- CONTEXT -->
+    <section class="page" id="p-context">
+      <p class="muted" id="cx-lede" style="margin:0 0 18px;max-width:880px"></p>
+      <div class="cx">
+        <div class="list">
+          <div class="lh"><div class="tabs2" id="cx-tabs"><button class="on" data-f="win">HeadsUp right <span class="ct" id="ct-w"></span></button><button data-f="loss">Vector right <span class="ct" id="ct-l"></span></button></div></div>
+          <div id="case-list"></div>
+        </div>
+        <div id="case"></div>
+      </div>
+    </section>
+
+    <!-- RADAR -->
+    <section class="page" id="p-radar">
+      <p class="muted" id="rd-lede" style="margin:0 0 18px;max-width:880px"></p>
+      <div class="bento" style="margin-top:0">
+        <div class="card c7"><svg class="net" id="net" viewBox="0 0 560 560"></svg>
+          <div class="legend"><span><i style="border-color:#d4d4d8"></i>same function</span><span><i style="border-color:#3f3f46"></i>same file</span><span><i style="border-color:var(--accent)"></i>call edge</span><span><i style="border-color:var(--accent);border-top-style:dashed"></i>call edge, no shared file</span></div></div>
+        <div class="c5"><div class="list" style="max-height:680px;overflow:auto">
+          <div class="lh"><div class="tabs2" id="rd-tabs"><button class="on" data-k="all">All <span class="ct" id="rc-all"></span></button><button data-k="hidden">No shared file <span class="ct" id="rc-h"></span></button><button data-k="call edge">Call</button><button data-k="same function">Function</button></div></div>
+          <div id="pairs"></div></div></div>
+      </div>
+    </section>
+
+    <!-- BENCH -->
+    <section class="page" id="p-bench"><div id="bench" class="grid"></div></section>
+  </main>
+</div>
 
 <script>
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const pct = (x) => (x * 100).toFixed(1);
-let LIVE = false, REPLAY = null, RESULTS = null, CC = null, LIVEDATA = null;
+const TITLES = { overview: "Overview", preflight: "Pre-flight", context: "Agent context", radar: "Collision radar", bench: "Benchmarks" };
+let LIVE = false, REPLAY = null, RESULTS = null, CC = null, LD = null, EXAMPLES = [];
 
 const ICON = {
   branch: '<path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>',
-  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
-  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5c2.6.2 4.6 2 5.3 5"/>',
+  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/>',
   cpu: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
-  pulse: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
-  door: '<path d="M4 21h16"/><path d="M6 21V4h9v17"/><path d="M15 6l4 1v14"/><circle cx="12" cy="12" r=".8"/>',
-  plug: '<path d="M9 2v6M15 2v6"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v5"/>',
-  layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+  pulse: '<path d="M3 12h4l3-8 4 16 3-8h4"/>', door: '<path d="M6 21V4h9v17M4 21h16"/>',
+  plug: '<path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0zM12 17v5"/>', layers: '<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/>',
   git: '<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M6 8.5v7M8 7l8 4"/>',
 };
-const icon = (k) => `<div class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg></div>`;
-
+const ic = (k, s = 15) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
 const USECASES = [
-  ["branch", "Monorepo platform teams", "Two squads edit the same service layer in the same week. The second one sees the first one's open PR, owner and call path before writing code.", "platform / dev-productivity lead"],
-  ["cpu", "Fleets of parallel AI agents", "Ten agents work ten tickets at once. Each gets a briefing of what the others are changing nearby, and the cross-file definitions it needs.", "teams on Claude Code, Codex, Cursor"],
+  ["cpu", "Parallel AI agents", "Ten agents work ten tickets at once. Each gets a briefing of what the others are changing nearby, plus the cross-file definitions it needs.", "teams on Claude Code, Codex, Cursor"],
+  ["branch", "Monorepo platform teams", "Two squads edit the same service layer in one week. The second sees the first one's open PR, its owner and the call path before writing code.", "platform and dev-productivity leads"],
   ["shield", "Regulated change control", "Banks and health systems must show reviewers what a change can reach. The briefing is a citable path through the call graph, with owners.", "change advisory boards, audit"],
   ["users", "Open-source maintainers", "Dozens of open PRs from strangers. The radar shows which ones touch the same function or call each other before anyone merges.", "maintainers of busy repos"],
   ["plug", "API and SDK owners", "Before changing a shared helper, see every caller across teams and which of their changes are in flight.", "library and platform owners"],
-  ["door", "Onboarding and return from leave", "Back after three days, or new to the codebase: see what changed around your task since a given date, with who to ask.", "every engineer"],
-  ["pulse", "Incident response", "What changed near this failing code since yesterday, and who owns it, answered from the graph in seconds.", "on-call engineers"],
-  ["layers", "Migrations and upgrades", "Long-running migration branches collide with daily work. The graph flags which in-flight changes reach the migrated code.", "migration program leads"],
-  ["git", "Agencies with many client repos", "One graph per client repo; the same briefing for every engineer rotating between them.", "consultancies, outsourcing firms"],
+  ["door", "Onboarding and return", "Back after three days, or new to the codebase: see what changed around your task since a date, and who to ask.", "every engineer"],
+  ["pulse", "Incident response", "What changed near this failing code since yesterday, and who owns it, answered from the graph in milliseconds.", "on-call engineers"],
+  ["layers", "Migrations", "Long-running migration branches collide with daily work. The graph flags in-flight changes that reach migrated code.", "migration program leads"],
+  ["git", "Agencies", "One graph per client repo, the same briefing for every engineer rotating between them.", "consultancies"],
+];
+const STEPS = [
+  "<code>code.index()</code> turns every file into declarations plus <code>CALLS</code>, <code>CONSTRUCTS</code>, <code>EXTENDS</code> and <code>IMPORTS</code> edges, stored in HydraDB. Incremental per commit.",
+  "Each PR becomes a <code>Change</code> entity through <code>insert.text()</code>, with <code>TOUCHES</code> edges to the functions it edits, <code>OWNED_BY</code> its team, and its event time.",
+  "The task text, or the code before an agent's cursor, resolves to real declarations: imports, receiver types, class members, base classes.",
+  "Walk up to two calls from those declarations to other teams' changes and rank them. Every item carries the path that explains it. About 5 ms.",
 ];
 
 async function boot() {
   try {
-    const r = await fetch("/api/status"); if (!r.ok) throw 0;
-    const s = await r.json(); LIVE = true;
-    $("#store").className = "pill live"; $("#store").innerHTML = `live · <b>${esc(s.store === "hydradb" ? "HydraDB" : "SQLite")}</b>`;
-    $("#graph").innerHTML = `<b>${s.declarations.toLocaleString()}</b> declarations · <b>${s.changes}</b> changes`;
-    setExamples(s.examples);
-    $("#mode-note").textContent = "Live: every briefing is computed now from the graph. No LLM is called.";
+    const r = await fetch("/api/status"); if (!r.ok) throw 0; const s = await r.json(); LIVE = true;
+    $("#status").innerHTML = `<span class="dot live"></span>Live on <b>${s.store === "hydradb" ? "HydraDB" : "SQLite"}</b><div style="margin-top:4px">${s.declarations.toLocaleString()} declarations · ${s.changes} changes</div>`;
+    $("#graphchip").innerHTML = `<span class="dot live"></span><b>${s.declarations.toLocaleString()}</b> declarations`;
+    EXAMPLES = s.examples; $("#mode-note").textContent = "Live: computed now from the graph. No LLM is called.";
   } catch {
     try {
-      REPLAY = await (await fetch("replay.json")).json();
-      $("#store").textContent = "offline replay";
-      $("#graph").innerHTML = `<b>${REPLAY.status.declarations.toLocaleString()}</b> declarations · recorded on ${esc(REPLAY.status.store)}`;
-      setExamples(REPLAY.briefings.map((b) => b.task));
-      $("#mode-note").textContent = "Offline replay: only the recorded example briefings are available. Start the backend to brief any task.";
-    } catch { $("#store").textContent = "not connected"; $("#mode-note").textContent = "Start it with: python -m headsup.web"; }
+      REPLAY = await (await fetch("replay.json")).json(); EXAMPLES = REPLAY.briefings.map((b) => b.task);
+      $("#status").innerHTML = `<span class="dot"></span>Offline replay<div style="margin-top:4px">recorded on ${esc(REPLAY.status.store)}</div>`;
+      $("#graphchip").innerHTML = `<b>${REPLAY.status.declarations.toLocaleString()}</b> declarations`;
+      $("#mode-note").textContent = "Offline replay: only recorded examples. Start the backend to brief any task.";
+    } catch { $("#status").innerHTML = `<span class="dot"></span>Not connected<div style="margin-top:4px">python -m headsup.web</div>`; }
   }
   try { CC = await (await fetch("data/cceval.json")).json(); } catch {}
-  try { LIVEDATA = await (await fetch("data/live.json")).json(); } catch {}
+  try { LD = await (await fetch("data/live.json")).json(); } catch {}
   RESULTS = REPLAY && REPLAY.results;
   if (LIVE) { try { RESULTS = await (await fetch("/api/results")).json(); } catch {} }
-  renderOverview(); renderContext(); renderRadar(); renderBench();
+  setExamples(); renderOverview(); renderContext(); renderRadar(); renderBench();
   route();
+  if (EXAMPLES.length) getBrief(EXAMPLES[0]).then(renderActivity);
 }
 
-/* ---------- routing ---------- */
+/* routing */
 function show(v) {
-  $$(".view").forEach((x) => x.classList.toggle("on", x.id === "v-" + v));
-  $$(".tab").forEach((t) => t.setAttribute("aria-selected", t.dataset.view === v));
-  if (v === "overview") animateBars();
+  $$(".page").forEach((p) => p.classList.toggle("on", p.id === "p-" + v));
+  $$(".nav[data-go]").forEach((n) => n.classList.toggle("on", n.dataset.go === v));
+  $("#title").textContent = TITLES[v];
+  if (v === "overview") requestAnimationFrame(drawBars);
   window.scrollTo(0, 0);
 }
 function route() {
@@ -393,91 +442,120 @@ function route() {
   if (h.startsWith("task=")) { show("preflight"); $("#task").value = h.slice(5); run(); return; }
   const m = h.match(/^context(?:=(.+))?$/);
   if (m) { show("context"); if (m[1]) pickCase(m[1]); return; }
-  show(["overview", "preflight", "radar", "bench"].includes(h) ? h : "overview");
+  show(TITLES[h] ? h : "overview");
 }
-$$(".tab, [data-go]").forEach((b) => b.addEventListener("click", () => { const v = b.dataset.view || b.dataset.go; history.replaceState(null, "", "#" + v); show(v); }));
+document.addEventListener("click", (e) => { const g = e.target.closest("[data-go]"); if (!g) return; history.replaceState(null, "", "#" + g.dataset.go); show(g.dataset.go); });
 window.addEventListener("hashchange", route);
+document.addEventListener("keydown", (e) => { if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); ($("#p-overview").classList.contains("on") ? $("#ask") : $("#task")).focus(); } });
+$("#askform").addEventListener("submit", (e) => { e.preventDefault(); const t = $("#ask").value.trim(); if (!t) return; history.replaceState(null, "", "#preflight"); show("preflight"); $("#task").value = t; run(); });
 
-/* ---------- overview ---------- */
+/* overview */
+let METRIC = "em";
 function renderOverview() {
-  const a = CC && CC.summary;
-  if (a) {
-    const rows = [["none", "No cross-file context"], ["vector", "Official vector RAG"], ["graph_only", "Graph only"], ["headsup", "HeadsUp"]];
-    $("#hero-bars").innerHTML = rows.map(([k, l]) => `<div class="bar ${k === "headsup" ? "ours" : ""}"><span>${l}</span><div class="track"><div class="fill" data-w="${a[k].em * 100 / 0.6}" style="width:0"></div></div><span class="v">${pct(a[k].em)}%</span></div>`).join("");
-    const t = CC.test;
-    $("#hero-test").innerHTML = `Exact match. HeadsUp vs official vector RAG: <b style="color:var(--text)">+${pct(t.em_diff)} points</b> (95% CI ${pct(t.em_ci[0])} to ${pct(t.em_ci[1])}), ${t.wins} wins, ${t.losses} losses, McNemar p &lt; 0.0001.`;
-  }
-  const L = LIVEDATA;
-  const stats = [
-    [CC ? `+${pct(CC.test.em_diff)}<small> pts</small>` : "", "more exact code completions than the benchmark's own vector RAG", "CrossCodeEval, 400 tasks"],
-    ["5<small> ms</small>", "graph retrieval per question, after indexing; no LLM in the loop", "median, SQLite and HydraDB"],
-    [L ? `${L.hidden_collisions}<small> of ${L.collisions.length}</small>` : "", "colliding open PR pairs linked only by a call edge, invisible to file checks", L ? `live run on ${esc(L.repo)}` : ""],
-    ["0 → 9<small> of 12</small>", "merges that pass when the agent gets a briefing, from 0 blind", "STALE-based pilot, 36 agent runs"],
+  const L = LD, t = CC && CC.test;
+  const k = [
+    ["Exact-match gain vs vector RAG", t ? `+${pct(t.em_diff)}<small> pts</small>` : "", "accent", t ? `p &lt; 0.0001` : "", "Official CrossCodeEval test split", `${t ? t.wins : ""} wins, ${t ? t.losses : ""} losses on 400 tasks`],
+    ["Graph retrieval latency", "5<small> ms</small>", "", "no LLM", "Median per question after indexing", "Same token budget as vector RAG"],
+    ["Collisions only a graph sees", L ? `${L.hidden_collisions}<small> of ${L.collisions.length}</small>` : "", "", "live", L ? `Open PRs on ${esc(L.repo)}` : "", "Linked by a call edge, no shared file"],
+    ["Merges that pass with a briefing", "9<small> of 12</small>", "", "from 0", "Agent pilot on STALE tasks", "36 runs, ties vector briefing"],
   ];
-  $("#stats").innerHTML = stats.map(([n, l, s]) => `<div class="card stat"><div class="n">${n}</div><div class="l">${l}</div><div class="s">${s}</div></div>`).join("");
-  $("#usecases").innerHTML = USECASES.map(([i, h, p, w]) => `<div class="card uc">${icon(i)}<h3>${h}</h3><p>${p}</p><div class="who">${w}</div></div>`).join("");
+  $("#kpis").innerHTML = k.map(([l, v, cls, b, f1, f2]) => `<div class="card kpi"><div class="lbl">${l}<span class="badge ${cls}">${b}</span></div><div class="val">${v}</div><div class="f1">${f1}</div><div class="f2">${f2}</div></div>`).join("");
+  $$("#metric button").forEach((b) => b.onclick = () => { METRIC = b.dataset.m; $$("#metric button").forEach((x) => x.classList.toggle("on", x === b)); drawBars(); });
+  const PUB = [["CodexGraph, GPT-4o", 6.7], ["RANGER, CodeLlama-7B", 6.8], ["RANGER, DeepSeek-Coder-7B", 7.7], ["RANGER, StarCoder-7B", 8.5], ["HeadsUp, same LLM as baseline", t ? +(t.em_diff * 100).toFixed(1) : 9.5]];
+  $("#pubbars").innerHTML = PUB.map(([l, v], i) => `<div class="hb ${i === PUB.length - 1 ? "ours" : ""}" style="grid-template-columns:200px 1fr 58px"><span style="font-size:12.5px">${l}</span><div class="tr" style="height:14px"><div class="fl" data-w="${v / 10 * 100}"></div></div><span class="v">+${v}</span></div>`).join("");
+  if (t) $("#foots").innerHTML = `<div><div class="k">HeadsUp vs vector</div><div class="n">+${pct(t.em_diff)}<small>pts</small></div></div><div><div class="k">95% CI</div><div class="n">${pct(t.em_ci[0])} to ${pct(t.em_ci[1])}</div></div><div><div class="k">Wins / losses</div><div class="n">${t.wins} / ${t.losses}</div></div>`;
+  // mini graph-vs-RAG
+  const c = CC && (CC.cases.find((x) => x.task_id === "project_cc_python/2236") || CC.cases[0]);
+  if (c) {
+    $("#mini-desc").innerHTML = `<code>${esc(c.file)}</code> in ${esc(c.repo.split("-").slice(0, -1).join("-"))}`;
+    $("#mini-code").innerHTML = c.prompt_tail.slice(-6).map(esc).join("\n") + '<span class="cur"></span>';
+    const v = (arm, label) => `<div class="code"><div class="hd">${label}<span class="spacer"></span><span class="badge ${c.em[arm] ? "ok" : "bad"}">${c.em[arm] ? "correct" : "wrong"}</span></div><pre style="white-space:pre-wrap">${esc(c.pred[arm])}</pre></div>`;
+    $("#mini-duo").innerHTML = v("vector", "Vector RAG") + v("headsup", "HeadsUp");
+  }
+  if (L) { $("#mini-rd").textContent = `${L.collisions.length} overlapping open-PR pairs on ${L.repo}; dashed edges share no file.`; drawRadar($("#mini-net"), 420, 300, 118, false); }
+  // steps
+  const SL = ["Code to declarations and call edges", "PRs to Change facts with owners and time", "Task to real declarations", "Two-hop walk, ranked, with paths"];
+  $("#steplist").innerHTML = SL.map((t, i) => `<div class="sl" data-i="${i}" style="display:flex;gap:10px;align-items:center;font-size:12.5px;color:var(--muted);padding:7px 10px;border-radius:8px;border:1px solid var(--border)"><span class="mono" style="color:var(--dim)">0${i + 1}</span>${t}</div>`).join("");
+  let si = 0; const tick = () => { $$("#states span").forEach((s, i) => s.classList.toggle("on", i === si)); $$("#steplist .sl").forEach((d, i) => { d.style.color = i === si ? "var(--fg)" : "var(--muted)"; d.style.borderColor = i === si ? "var(--accent-line)" : "var(--border)"; d.style.background = i === si ? "var(--accent-soft)" : "none"; }); $("#stepdesc").innerHTML = STEPS[si]; si = (si + 1) % 4; };
+  tick(); setInterval(tick, 2600);
+  $$("#states span").forEach((s, i) => s.onclick = () => { si = i; tick(); });
+  // use cases
+  $("#ucs").innerHTML = USECASES.map(([i, h], n) => `<button class="uc ${n ? "" : "on"}" data-n="${n}">${ic(i)}${h}</button>`).join("");
+  const pickUc = (n) => { const [, h, p, w] = USECASES[n]; $("#ucbody").innerHTML = `<h4>${h}</h4><p>${p}</p><div class="who">${w}</div>`; $$("#ucs .uc").forEach((b) => b.classList.toggle("on", +b.dataset.n === n)); };
+  $$("#ucs .uc").forEach((b) => b.onclick = () => pickUc(+b.dataset.n)); pickUc(0);
 }
-function animateBars() { requestAnimationFrame(() => $$("#hero-bars .fill").forEach((f) => f.style.width = Math.min(100, +f.dataset.w) + "%")); }
+function drawBars() {
+  if (!CC) return; const a = CC.summary;
+  const rows = [["none", "No cross-file context"], ["vector", "Official vector RAG"], ["graph_only", "Graph only"], ["headsup", "HeadsUp"]];
+  const val = (k) => METRIC === "es" ? a[k].es / 100 : a[k][METRIC];
+  const mx = Math.max(...rows.map(([k]) => val(k)));
+  $("#hbars").innerHTML = rows.map(([k, l]) => `<div class="hb ${k === "headsup" ? "ours" : ""}"><span>${l}</span><div class="tr"><div class="fl" data-w="${val(k) / mx * 100}"></div></div><span class="v">${METRIC === "es" ? a[k].es.toFixed(1) : pct(val(k))}</span></div>`).join("");
+  requestAnimationFrame(() => requestAnimationFrame(() => $$("#hbars .fl, #pubbars .fl").forEach((f) => f.style.width = f.dataset.w + "%")));
+}
+function renderActivity(d) {
+  if (!d || d.error) { $("#act").innerHTML = `<div class="muted" style="font-size:13px">Start the backend to see a live briefing.</div>`; return; }
+  $("#act-task").textContent = "Task: " + d.task;
+  $("#act-time").textContent = `${d.seconds}s · no LLM`;
+  $("#act").innerHTML = d.items.slice(0, 3).map((it) => evHtml(it, true)).join("") || `<div class="muted">Nothing reaches this task.</div>`;
+}
 
-/* ---------- pre-flight ---------- */
-function setExamples(list) {
-  $("#examples").innerHTML = list.map((t, i) => `<button class="ex" data-i="${i}">${esc(t)}</button>`).join("");
-  $$("#examples .ex").forEach((b) => b.onclick = () => { $("#task").value = list[+b.dataset.i]; run(); });
+/* briefing */
+function chain(why) {
+  if (!why || !why.length) return "";
+  if (why.length === 1) return `<div class="path"><span class="n end">${esc(why[0])}</span></div>`;
+  return `<div class="path">${why.map((w, i) => `<span class="n ${i === why.length - 1 ? "end" : ""}">${esc(w)}</span>`).join('<span class="e"></span>')}</div>`;
+}
+const glyph = (t) => t === 0 ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 7v6M12 17h.01"/></svg>' : '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+function evHtml(it, compact) {
+  return `<div class="ev t${it.tier}"><div class="node">${glyph(it.tier)}</div><div class="tt">${esc(it.title)}</div><div class="time">${esc(it.key)}</div>
+    <div class="meta"><span class="badge ${it.state === "open" ? "solid" : ""}" ${compact ? 'style="border-color:#d4d4d8;color:inherit"' : ""}>${esc(it.state)}</span>${esc(it.team)} · ${esc(it.tier_text)}</div>
+    <div class="meta" style="display:block">${chain(it.why)}</div>
+    ${compact ? "" : `<dl class="kv" style="grid-column:2/4"><dt>Changes</dt><dd>${esc(it.symbols.slice(0, 6).join(", ") || "file-level")}</dd><dt>Files</dt><dd>${esc(it.files.slice(0, 4).join("  "))}</dd></dl>`}</div>`;
+}
+function setExamples() {
+  $("#examples").innerHTML = EXAMPLES.map((t, i) => `<button class="ex" data-i="${i}">${esc(t)}</button>`).join("");
+  $$("#examples .ex").forEach((b) => b.onclick = () => { $("#task").value = EXAMPLES[+b.dataset.i]; run(); });
+}
+async function getBrief(task) {
+  if (LIVE) return (await fetch("/api/brief", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task }) })).json();
+  if (REPLAY) return REPLAY.briefings.find((b) => b.task === task) || { error: "Offline replay only has the recorded examples. Start the backend to brief any task." };
+  return { error: "No backend is running." };
 }
 $("#run").onclick = () => run();
 async function run() {
   const task = $("#task").value.trim(); if (!task) return;
-  const btn = $("#run"); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Walking the graph';
-  try {
-    let d;
-    if (LIVE) d = await (await fetch("/api/brief", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task }) })).json();
-    else if (REPLAY) d = REPLAY.briefings.find((b) => b.task === task) || { error: "Offline replay only has the recorded examples. Start the backend to brief any task." };
-    else d = { error: "No backend is running." };
-    renderBrief(d);
-  } catch (e) { renderBrief({ error: String(e) }); }
+  const btn = $("#run"); btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Walking the graph';
+  try { const d = await getBrief(task); d.task = d.task || task; renderBrief(d); } catch (e) { renderBrief({ error: String(e) }); }
   finally { btn.disabled = false; btn.textContent = "Run pre-flight"; }
-}
-function chain(why) {
-  if (!why || !why.length) return '<span class="small">no explanation available</span>';
-  if (why.length === 1) return `<span>${esc(why[0])}</span>`;
-  return `<div class="chain">${why.map((w, i) => `<span class="node ${i === why.length - 1 ? "end" : ""}">${esc(w)}</span>`).join('<span class="edge"></span>')}</div>`;
 }
 function renderBrief(d) {
   const v = $("#brief");
   if (d.error) { v.innerHTML = `<div class="err">${esc(d.error)}</div>`; return; }
   const n = d.items.length;
-  let h = `<div class="summary"><h2>${n ? `${n} change${n > 1 ? "s" : ""} reach this task` : "Nothing reaches this task"}</h2><span class="meta">${d.seconds}s · ${d.seeds} code entities matched · ${esc(d.store)} · no LLM</span></div>`;
-  if (!n) h += `<div class="empty">No recent or open change by another team touches the code this task maps to, or code within 2 calls of it.</div>`;
-  d.items.forEach((it, i) => {
-    h += `<article class="item t${it.tier}">
-      <div class="row"><span class="idx">${String(i + 1).padStart(2, "0")}</span><span class="state ${it.state === "open" ? "open" : ""}">${esc(it.state)}</span>
-        <span class="team">${esc(it.team)}</span><span class="spacer"></span><span class="tier">${esc(it.tier_text)}</span></div>
-      <div class="title">${esc(it.title)} <span class="key">${esc(it.key)}</span></div>
-      <dl class="kv"><dt>Path</dt><dd>${chain(it.why)}</dd><dt>Changes</dt><dd>${esc(it.symbols.slice(0, 6).join(", ") || "file-level")}</dd><dt>Files</dt><dd>${esc(it.files.slice(0, 4).join("  "))}</dd></dl>
-      <div class="action"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Read this change before you edit, or ask its owner.</div>
-    </article>`;
-  });
-  h += `<div class="foot">`;
-  if (d.suppressed) h += `<div>${d.suppressed} weaker matches hidden to keep the briefing short.</div>`;
-  if (d.unresolved && d.unresolved.length) h += `<div>Not found in the code graph: <code>${esc(d.unresolved.slice(0, 8).join("  "))}</code></div>`;
+  let h = `<div class="card"><div class="card-h"><div><div class="card-t" style="font-size:18px">${n ? `${n} change${n > 1 ? "s" : ""} reach this task` : "Nothing reaches this task"}</div><div class="desc">${esc(d.task)}</div></div><span class="spacer"></span><span class="badge">${d.seconds}s</span><span class="badge">${d.seeds} entities matched</span><span class="badge">${esc(d.store)}</span></div>`;
+  h += n ? `<div class="act">${d.items.map((it) => evHtml(it, false)).join("")}</div>` : `<div class="empty">No recent or open change by another team touches this code, or code within two calls of it.</div>`;
+  const notes = [];
+  if (d.suppressed) notes.push(`${d.suppressed} weaker matches hidden to keep it short.`);
+  if (d.unresolved && d.unresolved.length) notes.push(`Not in the code graph: <code>${esc(d.unresolved.slice(0, 8).join("  "))}</code>`);
+  if (notes.length) h += `<div class="desc" style="margin-top:12px;border-top:1px solid var(--border);padding-top:12px">${notes.join("<br>")}</div>`;
   v.innerHTML = h + `</div>`;
 }
 
-/* ---------- agent context ---------- */
-let FILTER = "win", CUR = null;
+/* context */
+let FILTER = "win";
 function renderContext() {
-  if (!CC) { $("#cx-lede").textContent = "No CrossCodeEval data found (run python scripts/export_ui_data.py)."; return; }
+  if (!CC) { $("#cx-lede").textContent = "No CrossCodeEval data (run python scripts/export_ui_data.py)."; return; }
   const w = CC.cases.filter((c) => c.outcome === "win").length, l = CC.cases.length - w;
-  $("#cx-lede").innerHTML = `Every CrossCodeEval test task where the two contexts led to different answers: <b>${w}</b> where only HeadsUp was right and <b>${l}</b> where only the official vector RAG was right (out of ${CC.n_tasks}). Nothing is hand-picked. Pick one to see the exact context each method gave the model.`;
-  $("#f-win").textContent = `HeadsUp right (${w})`; $("#f-loss").textContent = `Vector right (${l})`;
-  $$("#v-context .seg button").forEach((b) => b.onclick = () => { FILTER = b.dataset.f; $$("#v-context .seg button").forEach((x) => x.classList.toggle("on", x === b)); listCases(); });
+  $("#n-cx").textContent = CC.cases.length; $("#ct-w").textContent = w; $("#ct-l").textContent = l;
+  $("#cx-lede").innerHTML = `Every CrossCodeEval test task where the two contexts led to different answers: <b style="color:var(--fg)">${w}</b> where only HeadsUp was right, <b style="color:var(--fg)">${l}</b> where only the official vector RAG was right, out of ${CC.n_tasks}. Nothing is hand-picked.`;
+  $$("#cx-tabs button").forEach((b) => b.onclick = () => { FILTER = b.dataset.f; $$("#cx-tabs button").forEach((x) => x.classList.toggle("on", x === b)); listCases(); });
   listCases();
 }
 function listCases() {
   const list = CC.cases.filter((c) => c.outcome === FILTER);
-  $("#case-list").innerHTML = list.map((c) => `<button class="case" data-id="${esc(c.task_id)}"><div class="f">${esc(c.file)}</div><div class="r">${esc(c.repo)}</div></button>`).join("");
-  $$("#case-list .case").forEach((b) => b.onclick = () => pickCase(b.dataset.id, true));
-  if (list.length) pickCase(list.find((c) => c.task_id === "project_cc_python/2236") ? "project_cc_python/2236" : list[0].task_id, false);
+  $("#case-list").innerHTML = list.map((c) => `<button class="li" data-id="${esc(c.task_id)}"><div class="a1">${esc(c.file)}</div><div class="a2">${esc(c.repo)}</div></button>`).join("");
+  $$("#case-list .li").forEach((b) => b.onclick = () => pickCase(b.dataset.id, true));
+  if (list.length) pickCase(list.some((c) => c.task_id === "project_cc_python/2236") ? "project_cc_python/2236" : list[0].task_id, false);
 }
 function hl(line, words) {
   let s = esc(line);
@@ -486,89 +564,77 @@ function hl(line, words) {
 }
 function pickCase(id, user = false) {
   const c = CC.cases.find((x) => x.task_id === id); if (!c) return;
-  if (c.outcome !== FILTER) { FILTER = c.outcome; $$("#v-context .seg button").forEach((x) => x.classList.toggle("on", x.dataset.f === FILTER)); listCases(); }
-  CUR = id; $$("#case-list .case").forEach((b) => b.classList.toggle("on", b.dataset.id === id));
-  const words = [...new Set((c.groundtruth.match(/[A-Za-z_]\w*/g) || []))].filter((w) => !["self", "None", "True", "False", "return", "and", "not", "for", "in"].includes(w));
-  const prompt = c.prompt_tail.map(esc).join("\n") + '<span class="cur">&nbsp;</span>';
-  const verdict = (arm) => {
-    const ok = c.em[arm] === 1;
-    return `<div class="verdict ${ok ? "ok" : "bad"}"><span class="tag">${ok ? "correct" : "wrong"}</span><span class="p">${esc(c.pred[arm] || "(empty)")}</span></div>`;
-  };
+  if (c.outcome !== FILTER) { FILTER = c.outcome; $$("#cx-tabs button").forEach((x) => x.classList.toggle("on", x.dataset.f === FILTER)); listCases(); }
+  $$("#case-list .li").forEach((b) => b.classList.toggle("on", b.dataset.id === id));
+  const words = [...new Set(c.groundtruth.match(/[A-Za-z_]\w*/g) || [])].filter((w) => !["self", "None", "True", "False", "return", "and", "not", "for"].includes(w));
+  const verdict = (arm) => `<div class="verdict ${c.em[arm] ? "ok" : "bad"}"><span class="badge ${c.em[arm] ? "ok" : "bad"}">${c.em[arm] ? "correct" : "wrong"}</span><span class="p">${esc(c.pred[arm] || "(empty)")}</span></div>`;
   $("#case").innerHTML = `
-    <div class="code"><div class="hd"><b style="color:var(--text)">${esc(c.file)}</b><span class="spacer"></span><span class="mono">${esc(c.task_id)}</span></div><pre>${prompt}</pre></div>
-    <div class="gt">Ground truth for the rest of the line: <b>${esc(c.groundtruth)}</b>${c.receiver ? ` · graph resolved <code>${esc(c.receiver)}</code> to <code>${esc(c.target.replace(/^(file|class|function|method):/, ""))}</code>` : ""}</div>
+    <div class="code"><div class="hd"><b style="color:var(--fg)">${esc(c.file)}</b><span class="spacer"></span><span class="mono">${esc(c.task_id)}</span></div><pre>${c.prompt_tail.map(esc).join("\n")}<span class="cur"></span></pre></div>
+    <div class="gt">Ground truth: <b>${esc(c.groundtruth)}</b>${c.receiver ? `   graph resolved <code>${esc(c.receiver)}</code> to <code>${esc(c.target.replace(/^(file|class|function|method):/, ""))}</code>` : ""}</div>
     <div class="duo">
-      <div class="code"><div class="hd">Official vector RAG context <span class="spacer"></span><span class="mono">${c.budget} tok budget</span></div><pre>${c.vector_ctx.map((l) => hl(l, words)).join("\n")}</pre>${verdict("vector")}</div>
-      <div class="code" style="border-color:rgba(255,90,54,.35)"><div class="hd"><b style="color:var(--accent)">HeadsUp graph context</b> (first half; vector fills the rest)<span class="spacer"></span></div><pre>${c.graph_ctx.map((l) => hl(l, words)).join("\n")}</pre>${verdict("headsup")}</div>
+      <div class="code"><div class="hd">Official vector RAG<span class="spacer"></span><span class="mono">${c.budget} tok</span></div><pre>${c.vector_ctx.map((l) => hl(l, words)).join("\n")}</pre>${verdict("vector")}</div>
+      <div class="code" style="border-color:var(--accent-line)"><div class="hd"><b style="color:#ffb3a4">HeadsUp graph context</b><span class="spacer"></span><span class="mono">first half</span></div><pre>${c.graph_ctx.map((l) => hl(l, words)).join("\n")}</pre>${verdict("headsup")}</div>
     </div>
-    <p class="small" style="margin-top:12px">Highlighted: names from the correct answer that appear in each context. Model: gpt-6.1-sol, identical prompt; only the cross-file context differs.</p>`;
+    <p class="desc" style="margin-top:12px">Highlighted: names from the correct answer that appear in each context. Same model and prompt; only the cross-file context differs.</p>`;
   if (user) history.replaceState(null, "", "#context=" + encodeURIComponent(id));
 }
 
-/* ---------- radar ---------- */
-let RK = "all", RSEL = null;
-function renderRadar() {
-  const L = LIVEDATA; if (!L) { $("#rd-lede").textContent = "No live report found."; return; }
-  $("#rd-title").textContent = `Open PRs that collide in ${L.repo}`;
-  $("#rd-lede").innerHTML = `${L.open_prs} open pull requests, ${L.prs_with_code} editing indexed code. HeadsUp found <b>${L.collisions.length}</b> overlapping pairs. <b>${L.hidden_collisions}</b> are joined only by a call edge and share no source file, so a file-overlap check would miss them. An overlap means "read the other PR first", not a proven conflict. Indexed in ${L.seconds}s, read-only, at commit <code>${esc(L.head.slice(0, 8))}</code>.`;
+/* radar */
+let RK = "all";
+const isHidden = (c) => c.kind === "call edge" && !c.shared_files.length;
+function drawRadar(svg, W, H, R, labels) {
+  const L = LD, cx = W / 2, cy = H / 2, pos = {};
   const prs = [...new Set(L.collisions.flatMap((c) => [c.a, c.b]))].sort((a, b) => +b.split("#")[1] - +a.split("#")[1]);
-  const R = 220, cx = 280, cy = 280, pos = {};
   prs.forEach((p, i) => { const t = (i / prs.length) * Math.PI * 2 - Math.PI / 2; pos[p] = [cx + R * Math.cos(t), cy + R * Math.sin(t), t]; });
-  const cls = (c) => (c.kind === "call edge" ? "call" : c.kind === "same function" ? "fn" : "file") + (c.kind === "call edge" && !c.shared_files.length ? " hidden" : "");
-  let s = "";
+  const cls = (c) => (c.kind === "call edge" ? "call" : c.kind === "same function" ? "fn" : "file") + (isHidden(c) ? " hidden" : "");
+  let s = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="rgba(255,255,255,.05)"/><circle cx="${cx}" cy="${cy}" r="${R * .55}" fill="none" stroke="rgba(255,255,255,.04)"/>`;
   L.collisions.forEach((c, i) => { const [x1, y1] = pos[c.a], [x2, y2] = pos[c.b]; s += `<path class="e ${cls(c)}" data-i="${i}" d="M${x1},${y1} Q${cx},${cy} ${x2},${y2}"/>`; });
-  prs.forEach((p) => { const [x, y, t] = pos[p]; const lx = cx + (R + 26) * Math.cos(t), ly = cy + (R + 26) * Math.sin(t);
-    s += `<circle class="pr" data-p="${esc(p)}" cx="${x}" cy="${y}" r="7"/><text x="${lx}" y="${ly + 3}" text-anchor="${Math.cos(t) > 0.2 ? "start" : Math.cos(t) < -0.2 ? "end" : "middle"}">${esc(p.replace("PR ", ""))}</text>`; });
-  $("#net").innerHTML = s;
+  prs.forEach((p) => { const [x, y, t] = pos[p]; s += `<circle class="pr" data-p="${esc(p)}" cx="${x}" cy="${y}" r="${labels ? 7 : 5}"/>`;
+    if (labels) { const lx = cx + (R + 24) * Math.cos(t), ly = cy + (R + 24) * Math.sin(t); s += `<text x="${lx}" y="${ly + 3}" text-anchor="${Math.cos(t) > .2 ? "start" : Math.cos(t) < -.2 ? "end" : "middle"}">${esc(p.replace("PR ", ""))}</text>`; } });
+  svg.innerHTML = s;
+}
+function renderRadar() {
+  const L = LD; if (!L) { $("#rd-lede").textContent = "No live report found."; return; }
+  $("#n-rd").textContent = L.collisions.length; $("#rc-all").textContent = L.collisions.length; $("#rc-h").textContent = L.hidden_collisions;
+  $("#rd-lede").innerHTML = `Read-only run on <b style="color:var(--fg)">${esc(L.repo)}</b> at <code>${esc(L.head.slice(0, 8))}</code>: ${L.open_prs} open PRs, ${L.prs_with_code} edit indexed code. <b style="color:var(--fg)">${L.collisions.length}</b> pairs overlap; <b style="color:var(--fg)">${L.hidden_collisions}</b> share no source file and are joined only by a call edge, so a file-overlap check misses them. An overlap means "read the other PR first", not a proven conflict. Indexed in ${L.seconds}s.`;
+  drawRadar($("#net"), 560, 560, 220, true);
   $$("#net .e").forEach((e) => e.onclick = () => selPair(+e.dataset.i));
   $$("#net .pr").forEach((n) => n.onclick = () => { const i = L.collisions.findIndex((c) => c.a === n.dataset.p || c.b === n.dataset.p); if (i >= 0) selPair(i); });
-  $$("#v-radar .seg button").forEach((b) => b.onclick = () => { RK = b.dataset.k; $$("#v-radar .seg button").forEach((x) => x.classList.toggle("on", x === b)); listPairs(); });
+  $$("#rd-tabs button").forEach((b) => b.onclick = () => { RK = b.dataset.k; $$("#rd-tabs button").forEach((x) => x.classList.toggle("on", x === b)); listPairs(); });
   listPairs();
 }
 function listPairs() {
-  const L = LIVEDATA;
-  const keep = (c) => RK === "all" || (RK === "hidden" ? c.kind === "call edge" && !c.shared_files.length : c.kind === RK);
-  $("#pairs").innerHTML = L.collisions.map((c, i) => keep(c) ? `<div class="pair" data-i="${i}"><div class="who">${esc(c.a)} <span class="small">${esc(c.a_author)}</span> &nbsp;and&nbsp; ${esc(c.b)} <span class="small">${esc(c.b_author)}</span></div>
-    <div>${c.kind === "call edge" && !c.shared_files.length ? '<span class="kind hidden">no shared file</span> ' : ""}<span class="kind ${c.kind === "call edge" ? "call" : ""}">${esc(c.kind)}</span></div>
-    <div class="why">${esc((c.links && c.links.length ? c.links : c.same.length ? c.same : c.shared_files).slice(0, 3).join("   "))}</div></div>` : "").join("");
-  $$("#pairs .pair").forEach((p) => p.onclick = () => selPair(+p.dataset.i));
-  const vis = new Set(L.collisions.map((c, i) => keep(c) ? i : -1));
+  const keep = (c) => RK === "all" || (RK === "hidden" ? isHidden(c) : c.kind === RK);
+  $("#pairs").innerHTML = LD.collisions.map((c, i) => keep(c) ? `<button class="li" data-i="${i}"><div class="a1" style="display:flex;gap:8px;align-items:center"><span>${esc(c.a)} and ${esc(c.b)}</span><span class="spacer"></span>${isHidden(c) ? '<span class="badge solid">no shared file</span>' : ""}<span class="badge ${c.kind === "call edge" ? "accent" : ""}">${esc(c.kind)}</span></div><div class="a2">${esc(c.a_author)} and ${esc(c.b_author)}</div><div class="why">${esc((c.links && c.links.length ? c.links : c.same.length ? c.same : c.shared_files).slice(0, 3).join("   "))}</div></button>` : "").join("");
+  $$("#pairs .li").forEach((p) => p.onclick = () => selPair(+p.dataset.i));
+  const vis = new Set(LD.collisions.map((c, i) => keep(c) ? i : -1));
   $$("#net .e").forEach((e) => e.classList.toggle("dimmed", !vis.has(+e.dataset.i)));
 }
 function selPair(i) {
-  const c = LIVEDATA.collisions[i];
+  const c = LD.collisions[i];
   $$("#net .e").forEach((e) => e.classList.toggle("sel", +e.dataset.i === i));
   $$("#net .pr").forEach((n) => n.classList.toggle("hot", n.dataset.p === c.a || n.dataset.p === c.b));
-  $$("#pairs .pair").forEach((p) => p.classList.toggle("on", +p.dataset.i === i));
-  document.querySelector(`#pairs .pair[data-i="${i}"]`)?.scrollIntoView({ block: "nearest" });
+  $$("#pairs .li").forEach((p) => p.classList.toggle("on", +p.dataset.i === i));
+  document.querySelector(`#pairs .li[data-i="${i}"]`)?.scrollIntoView({ block: "nearest" });
 }
 
-/* ---------- benchmarks ---------- */
+/* benchmarks */
 function renderBench() {
+  const card = (title, desc, badge, body) => `<div class="card"><div class="card-h"><div><div class="card-t">${title}</div><div class="desc">${desc}</div></div><span class="spacer"></span>${badge}</div>${body}</div>`;
   let h = "";
   if (CC) {
     const a = CC.summary, t = CC.test;
-    h += `<div class="card bcard"><div class="row"><h3>CrossCodeEval, official Python test set (400 tasks)</h3><span class="spacer"></span><span class="badge win">graph wins, p &lt; 0.0001</span></div>
-      <p class="small">Finish a line that depends on code in other files. Baseline is the benchmark's own released vector retrieval (OpenAI embeddings). HeadsUp context capped at the same token count per task. Design frozen on 100 separate dev tasks first.</p>
-      <table><tr><th>Context</th><th>Exact match</th><th>Edit similarity</th><th>Identifier match</th><th>Median input tokens</th><th>Median seconds</th></tr>
-      ${[["none", "None (in-file only)"], ["vector", "Official vector RAG"], ["graph_only", "Graph only"], ["headsup_noedges", "HeadsUp, edge step off (ablation)"], ["headsup", "HeadsUp (graph + vector)"]].filter(([k]) => a[k]).map(([k, l]) => `<tr class="${k === "headsup" ? "ours" : ""}"><td>${l}</td><td>${pct(a[k].em)}</td><td>${a[k].es.toFixed(1)}</td><td>${pct(a[k].id_em)}</td><td>${a[k].median_input_tokens.toLocaleString()}</td><td>${a[k].median_seconds}</td></tr>`).join("")}</table>
-      <p class="small">HeadsUp vs vector: +${pct(t.em_diff)} points (95% CI ${pct(t.em_ci[0])} to ${pct(t.em_ci[1])}), ${t.wins} wins / ${t.losses} losses. Same gain with official comment removal; +8.1 on the 272 tasks from repos never seen in design.</p></div>`;
+    h += card("CrossCodeEval, official Python test set", "Finish a line that depends on other files. Baseline: the benchmark's released vector retrieval. HeadsUp context capped at the same token count per task. Design frozen on 100 separate dev tasks first.", '<span class="badge ok">graph wins, p &lt; 0.0001</span>',
+      `<div class="bwrap"><table><tr><th>Context</th><th>Exact match</th><th>Edit similarity</th><th>Identifier match</th><th>Median input tokens</th><th>Median s</th></tr>${[["none", "None (in-file only)"], ["vector", "Official vector RAG"], ["graph_only", "Graph only"], ["headsup_noedges", "HeadsUp, edge step off (ablation)"], ["headsup", "HeadsUp (graph + vector)"]].filter(([k]) => a[k]).map(([k, l]) => `<tr class="${k === "headsup" ? "ours" : ""}"><td>${l}</td><td>${pct(a[k].em)}</td><td>${a[k].es.toFixed(1)}</td><td>${pct(a[k].id_em)}</td><td>${a[k].median_input_tokens.toLocaleString()}</td><td>${a[k].median_seconds}</td></tr>`).join("")}</table></div>
+      <div class="desc">HeadsUp vs vector: +${pct(t.em_diff)} points (95% CI ${pct(t.em_ci[0])} to ${pct(t.em_ci[1])}), ${t.wins} wins / ${t.losses} losses. Holds with official comment removal, and +8.1 on 272 tasks from repos never seen in design. Published structure-aware methods report +6 to +9 on this benchmark (RANGER, CodexGraph).</div>`);
   }
   const l1 = RESULTS && RESULTS.layer1_sqlite;
-  if (l1 && l1.arms) {
-    h += `<div class="card bcard"><div class="row"><h3>Which other PRs touch the same code? (STALE, 205 Django PRs, no LLM)</h3><span class="spacer"></span><span class="badge win">precision and nDCG win; recall n.s.</span></div>
-      <table><tr><th>Method</th><th>Recall@5</th><th>Precision@5</th><th>nDCG@10</th><th>MRR</th></tr>
-      ${[["bm25", "BM25"], ["dense", "Dense embeddings"], ["hybrid", "Hybrid vector search"], ["headsup", "HeadsUp (hybrid + code graph)"]].filter(([k]) => l1.arms[k]).map(([k, l]) => `<tr class="${k === "headsup" ? "ours" : ""}"><td>${l}</td><td>${pct(l1.arms[k]["recall@5"])}</td><td>${pct(l1.arms[k]["precision@5"])}</td><td>${pct(l1.arms[k]["ndcg@10"])}</td><td>${pct(l1.arms[k].mrr)}</td></tr>`).join("")}</table>
-      <p class="small">Precision@5 +8.7 and nDCG@10 +8.2 points are significant; the primary Recall@5 gain (+2.7) is not. Same numbers on HydraDB.</p></div>`;
-  }
-  if (RESULTS && RESULTS.layer2) {
-    const L = RESULTS.layer2;
-    h += `<div class="card bcard"><div class="row"><h3>Does a briefing stop an agent from breaking the merge? (12 tasks, 36 agent runs)</h3><span class="spacer"></span><span class="badge tie">pilot; tie with vector</span></div>
-      <table><tr><th>Condition</th><th>Task passes alone</th><th>Breaks after merge</th><th>Passes after merge</th></tr>
-      ${[["blind", "No briefing"], ["vector", "Vector briefing"], ["headsup", "HeadsUp briefing"]].filter(([k]) => L[k]).map(([k, l]) => `<tr class="${k === "headsup" ? "ours" : ""}"><td>${l}</td><td>${L[k].solo_pass}</td><td>${L[k].interference}</td><td>${L[k].merged_pass}</td></tr>`).join("")}</table></div>`;
-  }
-  h += `<div class="card bcard"><div class="row"><h3>Bug localization from issue text (SWE-bench Lite Django, SelfGraph issues)</h3><span class="spacer"></span><span class="badge tie">no graph gain</span></div>
-    <p class="small">Controls, reported as they came out: graph context does not beat strong vector search at finding the function to fix from an issue. Django is largely memorized (the issue alone finds the right file about 95% of the time). Details in the README.</p></div>`;
+  if (l1 && l1.arms) h += card("Which other PRs touch the same code?", "STALE benchmark, 205 real Django PRs, no LLM.", '<span class="badge ok">precision and nDCG win</span>',
+    `<div class="bwrap"><table><tr><th>Method</th><th>Recall@5</th><th>Precision@5</th><th>nDCG@10</th><th>MRR</th></tr>${[["bm25", "BM25"], ["dense", "Dense embeddings"], ["hybrid", "Hybrid vector search"], ["headsup", "HeadsUp (hybrid + code graph)"]].filter(([k]) => l1.arms[k]).map(([k, l]) => `<tr class="${k === "headsup" ? "ours" : ""}"><td>${l}</td><td>${pct(l1.arms[k]["recall@5"])}</td><td>${pct(l1.arms[k]["precision@5"])}</td><td>${pct(l1.arms[k]["ndcg@10"])}</td><td>${pct(l1.arms[k].mrr)}</td></tr>`).join("")}</table></div><div class="desc">Precision@5 +8.7 and nDCG@10 +8.2 points are significant; the primary Recall@5 gain (+2.7) is not. Identical on HydraDB.</div>`);
+  if (RESULTS && RESULTS.layer2) { const L = RESULTS.layer2;
+    h += card("Does a briefing stop an agent breaking the merge?", "12 tasks, 36 agent runs. Pilot.", '<span class="badge">tie with vector</span>',
+      `<div class="bwrap"><table><tr><th>Condition</th><th>Task passes alone</th><th>Breaks after merge</th><th>Passes after merge</th></tr>${[["blind", "No briefing"], ["vector", "Vector briefing"], ["headsup", "HeadsUp briefing"]].filter(([k]) => L[k]).map(([k, l]) => `<tr class="${k === "headsup" ? "ours" : ""}"><td>${l}</td><td>${L[k].solo_pass}</td><td>${L[k].interference}</td><td>${L[k].merged_pass}</td></tr>`).join("")}</table></div>`); }
+  h += card("Bug localization from issue text", "SWE-bench Lite Django and SelfGraph's own issues. Controls, reported as they came out.", '<span class="badge">no graph gain</span>', `<div class="desc">Graph context does not beat strong vector search at finding the function to fix from an issue. Django is largely memorized: the issue alone finds the right file about 95% of the time. Details in the README.</div>`);
   $("#bench").innerHTML = h;
 }
 
