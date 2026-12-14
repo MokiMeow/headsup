@@ -1,0 +1,143 @@
+diff --git a/django/contrib/admin/options.py b/django/contrib/admin/options.py
+index 090b12151a..3b86eaeae2 100644
+--- a/django/contrib/admin/options.py
++++ b/django/contrib/admin/options.py
+@@ -59,7 +59,7 @@ from django.utils.html import format_html
+ from django.utils.http import urlencode
+ from django.utils.safestring import mark_safe
+ from django.utils.text import (
+-    capfirst,
++    capitalize_first as capfirst,
+     format_lazy,
+     get_text_list,
+     smart_split,
+diff --git a/django/contrib/admin/sites.py b/django/contrib/admin/sites.py
+index 9c9aa21f57..2dac989f1e 100644
+--- a/django/contrib/admin/sites.py
++++ b/django/contrib/admin/sites.py
+@@ -16,7 +16,7 @@ from django.urls import NoReverseMatch, Resolver404, resolve, reverse, reverse_l
+ from django.utils.decorators import method_decorator
+ from django.utils.functional import LazyObject
+ from django.utils.module_loading import import_string
+-from django.utils.text import capfirst
++from django.utils.text import capitalize_first as capfirst
+ from django.utils.translation import gettext as _
+ from django.utils.translation import gettext_lazy
+ from django.views.decorators.cache import never_cache
+diff --git a/django/contrib/admin/templatetags/admin_list.py b/django/contrib/admin/templatetags/admin_list.py
+index 6615e98bbf..e423659917 100644
+--- a/django/contrib/admin/templatetags/admin_list.py
++++ b/django/contrib/admin/templatetags/admin_list.py
+@@ -26,7 +26,7 @@ from django.urls import NoReverseMatch
+ from django.utils import formats, timezone
+ from django.utils.html import format_html
+ from django.utils.safestring import mark_safe
+-from django.utils.text import capfirst
++from django.utils.text import capitalize_first as capfirst
+ from django.utils.translation import gettext as _
+ 
+ from .base import InclusionAdminNode
+diff --git a/django/contrib/admin/utils.py b/django/contrib/admin/utils.py
+index cc8ca5604d..991db42311 100644
+--- a/django/contrib/admin/utils.py
++++ b/django/contrib/admin/utils.py
+@@ -16,7 +16,7 @@ from django.utils import formats, timezone
+ from django.utils.hashable import make_hashable
+ from django.utils.html import format_html
+ from django.utils.regex_helper import _lazy_re_compile
+-from django.utils.text import capfirst
++from django.utils.text import capitalize_first as capfirst
+ from django.utils.translation import ngettext
+ from django.utils.translation import override as translation_override
+ 
+diff --git a/django/contrib/auth/forms.py b/django/contrib/auth/forms.py
+index cd02887027..3492ff7e1a 100644
+--- a/django/contrib/auth/forms.py
++++ b/django/contrib/auth/forms.py
+@@ -12,7 +12,7 @@ from django.core.mail import EmailMultiAlternatives
+ from django.template import loader
+ from django.utils.encoding import force_bytes
+ from django.utils.http import urlsafe_base64_encode
+-from django.utils.text import capfirst
++from django.utils.text import capitalize_first as capfirst
+ from django.utils.translation import gettext
+ from django.utils.translation import gettext_lazy as _
+ from django.views.decorators.debug import sensitive_variables
+diff --git a/django/contrib/auth/management/commands/createsuperuser.py b/django/contrib/auth/management/commands/createsuperuser.py
+index d5d5d193c8..1c0cff94f7 100644
+--- a/django/contrib/auth/management/commands/createsuperuser.py
++++ b/django/contrib/auth/management/commands/createsuperuser.py
+@@ -13,7 +13,7 @@ from django.core import exceptions
+ from django.core.management.base import BaseCommand, CommandError
+ from django.db import DEFAULT_DB_ALIAS, connections
+ from django.utils.functional import cached_property
+-from django.utils.text import capfirst
++from django.utils.text import capitalize_first as capfirst
+ 
+ 
+ class NotRunningInTTYException(Exception):
+diff --git a/django/db/models/base.py b/django/db/models/base.py
+index 6da65d5afe..61ece86caa 100644
+--- a/django/db/models/base.py
++++ b/django/db/models/base.py
+@@ -52,7 +52,7 @@ from django.db.models.signals import (
+ from django.db.models.utils import AltersData, make_model_tuple
+ from django.utils.encoding import force_str
+ from django.utils.hashable import make_hashable
+-from django.utils.text import capfirst, get_text_list
++from django.utils.text import capitalize_first as capfirst, get_text_list
+ from django.utils.translation import gettext_lazy as _
+ 
+ 
+diff --git a/django/db/models/fields/__init__.py b/django/db/models/fields/__init__.py
+index 14557527db..5716eb6462 100644
+--- a/django/db/models/fields/__init__.py
++++ b/django/db/models/fields/__init__.py
+@@ -33,7 +33,7 @@ from django.utils.dateparse import (
+ from django.utils.duration import duration_microseconds, duration_string
+ from django.utils.functional import Promise, cached_property
+ from django.utils.ipv6 import MAX_IPV6_ADDRESS_LENGTH, clean_ipv6_address
+-from django.utils.text import capfirst
++from django.utils.text import capitalize_first as capfirst
+ from django.utils.translation import gettext_lazy as _
+ 
+ __all__ = [
+diff --git a/django/forms/models.py b/django/forms/models.py
+index d220e3c90f..32b1139e8c 100644
+--- a/django/forms/models.py
++++ b/django/forms/models.py
+@@ -25,7 +25,7 @@ from django.forms.widgets import (
+ )
+ from django.utils.choices import BaseChoiceIterator
+ from django.utils.hashable import make_hashable
+-from django.utils.text import capfirst, get_text_list
++from django.utils.text import capitalize_first as capfirst, get_text_list
+ from django.utils.translation import gettext
+ from django.utils.translation import gettext_lazy as _
+ 
+diff --git a/django/test/selenium.py b/django/test/selenium.py
+index 4ef5015556..7a2a53318e 100644
+--- a/django/test/selenium.py
++++ b/django/test/selenium.py
+@@ -8,7 +8,7 @@ from django.conf import settings
+ from django.test import LiveServerTestCase, override_settings, tag
+ from django.utils.functional import classproperty
+ from django.utils.module_loading import import_string
+-from django.utils.text import capfirst
++from django.utils.text import capitalize_first as capfirst
+ 
+ 
+ class SeleniumTestCaseBase(type(LiveServerTestCase)):
+diff --git a/django/utils/text.py b/django/utils/text.py
+index 05b781b011..d444918d40 100644
+--- a/django/utils/text.py
++++ b/django/utils/text.py
+@@ -23,7 +23,7 @@ from django.utils.translation import gettext_lazy, pgettext
+ 
+ 
+ @keep_lazy_text
+-def capfirst(x):
++def capitalize_first(x):
+     """Capitalize the first letter of a string."""
+     if not x:
+         return x

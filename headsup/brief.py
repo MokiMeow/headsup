@@ -32,6 +32,7 @@ class Item:
     files: list[str]
     symbols: list[str]
     why: list[str] = field(default_factory=list)
+    tier: int = 2  # 0 edits a symbol the task names, 1 edits a symbol within 2 hops, 2 weaker
 
 
 @dataclass
@@ -65,17 +66,21 @@ class Briefing:
         return "\n".join(lines)
 
 
-async def _why(cg: CodeGraph, seed_ids: list[str], targets: set[str]) -> list[str]:
-    """Shortest seed->target path over code relations, as readable names."""
+async def _why(cg: CodeGraph, seed_ids: list[str], targets: set[str], named: set[str]) -> list[str]:
+    """Shortest seed->target path over call/construct/inherit edges, as readable names."""
+    for s in seed_ids:
+        if s in targets and s in named:
+            return [f"your task names {cg.short(s)}, and this change edits it"]
+    for s in seed_ids:
+        if s in targets:
+            return [f"{cg.short(s)} matches your task, and this change edits it"]
     best: list[str] = []
     for s in seed_ids[:6]:
         if s.startswith("file:"):
             continue
-        for t in list(targets)[:6]:
-            if s == t:
-                return [cg.short(s)]
+        for t in sorted(targets)[:6]:
             try:
-                p = await cg.g.find_path(s, t, max_depth=3, types=["CALLS", "CONSTRUCTS", "EXTENDS", "CONTAINS"])
+                p = await cg.g.find_path(s, t, max_depth=3, types=["CALLS", "CONSTRUCTS", "EXTENDS"])
             except Exception:
                 continue
             if p.found:
@@ -88,21 +93,28 @@ async def _why(cg: CodeGraph, seed_ids: list[str], targets: set[str]) -> list[st
 async def brief(cg: CodeGraph, task: str, changes: list[Change], max_items: int = 5,
                 min_score: float = 0.5, traverse: bool = True) -> Briefing:
     t0 = time.perf_counter()
-    seeds = await cg.seeds(task)
-    seed_ids = sorted(seeds.ids)
+    seeds = await cg.seeds(task, prose_names=True)
+    # Named seeds first, so explanations start from what the task actually mentions.
+    seed_ids = sorted(seeds.ids, key=lambda i: (seeds.ids[i] == "search", i))
     seed_files = {split_id(i)[1] for i in seed_ids}
     dist = await cg.walk(seed_ids, traverse=traverse)
+    named = {i for i, src in seeds.ids.items() if src != "search"}  # seeds the task text names outright
     scored: list[Item] = []
     for ch in changes:
         touched = cg.touched_entities(touched_names(ch.patch))
         sc = cg.score(touched, dist, seed_files)
-        syms = sorted({cg.short(i) for ids in touched.values() for i in ids if not i.startswith("file:")})
-        scored.append(Item(ch, sc, sorted(touched), syms))
-    scored.sort(key=lambda it: (-it.score, it.change.key))
+        flat = {i for ids in touched.values() for i in ids}
+        # Tier 0: the change edits a symbol the task names. Tier 1: it edits a symbol the walk reached.
+        tier = 0 if flat & named else (1 if any(dist.get(i, 9) <= 2 and not i.startswith("file:") for i in flat) else 2)
+        syms = sorted({cg.short(i) for i in flat if not i.startswith("file:")})
+        it = Item(ch, sc, sorted(touched), syms)
+        it.tier = tier
+        scored.append(it)
+    scored.sort(key=lambda it: (it.tier, -it.score, it.change.key))
     keep = [it for it in scored if it.score >= min_score][:max_items]
     suppressed = [(it.change.key, f"{it.score:.2f}") for it in scored if it.score > 0 and it not in keep]
     for it in keep:
         targets = {i for ids in cg.touched_entities(touched_names(it.change.patch)).values() for i in ids
                    if not i.startswith("file:")}
-        it.why = await _why(cg, seed_ids, targets)
+        it.why = await _why(cg, seed_ids, targets, named)
     return Briefing(task, seed_ids, seeds.unresolved, keep, suppressed, time.perf_counter() - t0)

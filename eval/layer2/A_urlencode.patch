@@ -1,0 +1,78 @@
+diff --git a/django/contrib/admin/options.py b/django/contrib/admin/options.py
+index 6c202c8e61..926795c4fd 100644
+--- a/django/contrib/admin/options.py
++++ b/django/contrib/admin/options.py
+@@ -56,7 +56,7 @@ from django.template.response import SimpleTemplateResponse, TemplateResponse
+ from django.urls import reverse
+ from django.utils.decorators import method_decorator
+ from django.utils.html import format_html
+-from django.utils.http import urlencode
++from django.utils.http import encode_query as urlencode
+ from django.utils.safestring import mark_safe
+ from django.utils.text import (
+     capfirst,
+diff --git a/django/contrib/admin/templatetags/admin_urls.py b/django/contrib/admin/templatetags/admin_urls.py
+index 176e7a49ed..bd570d67c7 100644
+--- a/django/contrib/admin/templatetags/admin_urls.py
++++ b/django/contrib/admin/templatetags/admin_urls.py
+@@ -3,7 +3,7 @@ from urllib.parse import parse_qsl, unquote, urlsplit, urlunsplit
+ from django import template
+ from django.contrib.admin.utils import quote
+ from django.urls import Resolver404, get_script_prefix, resolve
+-from django.utils.http import urlencode
++from django.utils.http import encode_query as urlencode
+ 
+ register = template.Library()
+ 
+diff --git a/django/contrib/admin/views/main.py b/django/contrib/admin/views/main.py
+index 8c9118808e..9d7be62549 100644
+--- a/django/contrib/admin/views/main.py
++++ b/django/contrib/admin/views/main.py
+@@ -32,7 +32,7 @@ from django.db.models import F, Field, ManyToOneRel, OrderBy
+ from django.db.models.constants import LOOKUP_SEP
+ from django.db.models.expressions import Combinable
+ from django.urls import reverse
+-from django.utils.http import urlencode
++from django.utils.http import encode_query as urlencode
+ from django.utils.timezone import make_aware
+ from django.utils.translation import gettext
+ 
+diff --git a/django/contrib/admin/widgets.py b/django/contrib/admin/widgets.py
+index 81b57f33aa..166470e567 100644
+--- a/django/contrib/admin/widgets.py
++++ b/django/contrib/admin/widgets.py
+@@ -14,7 +14,7 @@ from django.forms.widgets import Select
+ from django.urls import reverse
+ from django.urls.exceptions import NoReverseMatch
+ from django.utils.html import smart_urlquote
+-from django.utils.http import urlencode
++from django.utils.http import encode_query as urlencode
+ from django.utils.text import Truncator
+ from django.utils.translation import get_language
+ from django.utils.translation import gettext as _
+diff --git a/django/test/client.py b/django/test/client.py
+index 301399c9ce..144a91251b 100644
+--- a/django/test/client.py
++++ b/django/test/client.py
+@@ -25,7 +25,7 @@ from django.test.utils import ContextList
+ from django.urls import resolve
+ from django.utils.encoding import force_bytes
+ from django.utils.functional import SimpleLazyObject
+-from django.utils.http import urlencode
++from django.utils.http import encode_query as urlencode
+ from django.utils.regex_helper import _lazy_re_compile
+ 
+ __all__ = (
+diff --git a/django/utils/http.py b/django/utils/http.py
+index 2950f3e695..01192ac9ef 100644
+--- a/django/utils/http.py
++++ b/django/utils/http.py
+@@ -42,7 +42,7 @@ MAX_URL_LENGTH = 2048
+ MAX_URL_REDIRECT_LENGTH = 16384
+ 
+ 
+-def urlencode(query, doseq=False):
++def encode_query(query, doseq=False):
+     """
+     A version of Python's urllib.parse.urlencode() function that can operate on
+     MultiValueDict and non-string values.

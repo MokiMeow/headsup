@@ -1,0 +1,74 @@
+{
+  "phone2numeric__rename": {
+    "vector": "Pre-flight briefing: recent or in-flight changes by other teams that may affect this task.\n1. [open] Core utils team: Renamed django.utils.text.phone2numeric() to phone_to_digits() (A_phone2numeric)\n   Callers were updated. The old name is removed.\n2. [open] Core utils team: Renamed django.utils.http.int_to_base36() to encode_base36() (A_int_to_base36)\n   Callers were updated. The old name is removed.",
+    "headsup": "Pre-flight briefing: recent or in-flight changes by other teams that may affect this task.\n1. [open] Core utils team: Renamed django.utils.text.get_text_list() to format_list() (A_get_text_list)\n   Callers were updated. The old name is removed.\n2. [open] Core utils team: Renamed django.utils.text.normalize_newlines() to unify_newlines() (A_normalize_newlines)\n   Callers were updated. The old name is removed.\n   why it reaches your task: BaseModelFormSet.add_fields.pk_is_not_editable -> BaseModelFormSet.add_fields -> BaseInlineFormSet.add_fields -> capfirst",
+    "vector_hit": true,
+    "headsup_hit": false
+  },
+  "slugify__rename": {
+    "vector": "Pre-flight briefing: recent or in-flight changes by other teams that may affect this task.\n1. [open] Core utils team: Renamed django.utils.text.slugify() to make_slug() (A_slugify)\n   Callers were updated. The old name is removed.\n2. [open] Core utils team: Renamed django.utils.text.get_valid_filename() to safe_filename() (A_get_valid_filename)\n   Callers were updated. The old name is removed.",
+    "headsup": "Pre-flight briefing: recent or in-flight changes by other teams that may affect this task.\n1. [open] Core utils team: Renamed django.utils.text.slugify() to make_slug() (A_slugify)\n   Callers were updated. The old name is removed.\n   why it reaches your task: your task names slugify, and this change edits it\n2. [open] Core utils team: Renamed django.utils.text.get_valid_filename() to safe_filename() (A_get_valid_filename)\n   Callers were updated. The old name is removed.\n   why it reaches your task: get_valid_filename matches your task, and this change edits it",
+    "vector_hit": true,
+    "headsup_hit": true
+  },
+  "get_text_list__rename": {
+    "vector": "Pre-flight briefing: recent or in-flight changes by other teams that may affect this task.\n1. [open] Core utils team: Renamed django.utils.text.get_text_list() to format_list() (A_get_text_list)\n   Callers were updated. The old name is removed.\n2. [open] Core utils team: Renamed django.utils.text.normalize_newlines() to unify_newlines() (A_normalize_newlines)\n   Callers were updated. The old name is removed.",
+    "headsup": "Pre-flight briefing: recent or in-flight changes by other teams that may affect this task.\n1. [open] Core utils team: Renamed django.utils.text.normalize_newlines() to unify_newlines() (A_normalize_newlines)\n   Callers were updated. The old name is removed.\n   why it reaches your task: your task names get_text_list, and this change edits it\n2. [open] Core utils team: Renamed django.utils.text.get_text_list() to format_list() (A_get_text_list)\n   Callers were updated. The old name is removed.\n   why it reaches your task: your task names get_text_list, and this change edits it",
+    "vector_hit": true,
+    "headsup_hit": true
+  },
+  "capfirst__rename": {
+    "vector": "Pre-flight briefing: recent or in-flight changes by other teams that may affect this task.\n1. [open] Core utils team: Renamed django.utils.text.capfirst() to capitalize_first() (A_capfirst)\n   Callers were updated. The old name is removed.\n2. [open] Core utils team: Renamed django.utils.text.slugify() to make_slug() (A_slugify)\n   Callers were updated. The old name is removed.",
+    "headsup": "Pre-flight briefing: recent or in-flight changes by other teams that may affect this task.\n1. [open] Core utils team: Renamed django.utils.text.normalize_newlines() to unify_newlines() (A_normalize_newlines)\n   Callers were updated. The old name is removed.\n   why it reaches your task: your task names capfirst, and this change edits it\n2. [open] Core utils team: Renamed django.utils.text.capfirst() to capitalize_first() (A_capfirst)\n   Callers were updated. The old name is removed.\n   why it reaches your task: your task names capfirst, and this change edits it",
+    "vector_hit": true,
+    "headsup_hit": true
+  },
+  "get_valid_filename__rename": {
+    "vector": "Pre-flight briefing: recent or in-flight changes by other teams that may affect this task.\n1. [open] Core utils team: Renamed django.utils.text.get_valid_filename() to safe_filename() (A_get_valid_filename)\n   Callers were updated. The old name is removed.\n2. [open] Core utils team: Renamed django.utils.text.capfirst() to capitalize_first() (A_capfirst)\n   Callers were updated. The old name is removed.",
+    "headsup": "Pre-flight briefing: recent or in-flight changes by other teams that may affect this task.\n1. [open] Core utils team: Renamed django.utils.text.get_valid_filename() to safe_filename() (A_get_valid_filename)\n   Callers were updated. The old name is removed.\n   why it reaches your task: your task names get_valid_filename, and this change edits it\n2. [open] Core utils team: Renamed django.utils.text.get_text_list() to format_list() (A_get_text_list)\n   Callers were updated. The old name is removed.\n   why it reaches your task: your task names get_valid_filename, and this change edits it",
+    "vector_hit": true,
+    "headsup_hit": true
+  },
+  "normalize_newlines__rename": {
+    "vector": "Pre-flight briefing: recent or in-flight changes by other teams that may affect this task.\n1. [open] Core utils team: Renamed django.utils.text.normalize_newlines() to unify_newlines() (A_normalize_newlines)\n   Callers were updated. The old name is removed.\n2. [open] Core utils team: Renamed django.utils.text.phone2numeric() to phone_to_digits() (A_phone2numeric)\n   Callers were updated. The old name is removed.",
+    "headsup": "Pre-flight briefing: recent or in-flight changes by other teams that may affect this task.\n1. [open] Core utils team: Renamed django.utils.text.normalize_newlines() to unify_newlines() (A_normalize_newlines)\n   Callers were updated. The old name is removed.\n   why it reaches your task: your task names normalize_newlines, and this change edits it\n2. [open] Core utils team: Renamed django.utils.text.phone2numeric() to phone_to_digits() (A_phone2numeric)\n   Callers were updated. The old name is removed.\n   why it reaches your task: your task names normalize_newlines, and this change edits it",
+    "vector_hit": true,
+    "headsup_hit": true
+  },
+  "escape__rename": {
+    "vector": "Pre-flight briefing: recent or in-flight changes by other teams that may affect this task.\n1. [open] Core utils team: Renamed django.utils.html.escape() to html_escape() (A_escape)\n   Callers were updated. The old name is removed.\n2. [open] Core utils team: Renamed django.utils.html.strip_tags() to remove_tags() (A_strip_tags)\n   Callers were updated. The old name is removed.",
+    "headsup": "Pre-flight briefing: recent or in-flight changes by other teams that may affect this task.\n1. [open] Core utils team: Renamed django.utils.html.escape() to html_escape() (A_escape)\n   Callers were updated. The old name is removed.\n   why it reaches your task: your task names escape, and this change edits it\n2. [open] Core utils team: Renamed django.utils.html.strip_tags() to remove_tags() (A_strip_tags)\n   Callers were updated. The old name is removed.",
+    "vector_hit": true,
+    "headsup_hit": true
+  },
+  "strip_tags__rename": {
+    "vector": "Pre-flight briefing: recent or in-flight changes by other teams that may affect this task.\n1. [open] Core utils team: Renamed django.utils.text.normalize_newlines() to unify_newlines() (A_normalize_newlines)\n   Callers were updated. The old name is removed.\n2. [open] Core utils team: Renamed django.utils.text.capfirst() to capitalize_first() (A_capfirst)\n   Callers were updated. The old name is removed.",
+    "headsup": "Pre-flight briefing: recent or in-flight changes by other teams that may affect this task.\n1. [open] Core utils team: Renamed django.utils.html.strip_tags() to remove_tags() (A_strip_tags)\n   Callers were updated. The old name is removed.\n   why it reaches your task: your task names strip_tags, and this change edits it\n2. [open] Core utils team: Renamed django.utils.html.escape() to html_escape() (A_escape)\n   Callers were updated. The old name is removed.\n   why it reaches your task: AdminField.label_tag -> conditional_escape",
+    "vector_hit": false,
+    "headsup_hit": true
+  },
+  "int_to_base36__rename": {
+    "vector": "Pre-flight briefing: recent or in-flight changes by other teams that may affect this task.\n1. [open] Core utils team: Renamed django.utils.http.int_to_base36() to encode_base36() (A_int_to_base36)\n   Callers were updated. The old name is removed.\n2. [open] Core utils team: Renamed django.utils.http.base36_to_int() to decode_base36() (A_base36_to_int)\n   Callers were updated. The old name is removed.",
+    "headsup": "Pre-flight briefing: recent or in-flight changes by other teams that may affect this task.\n1. [open] Core utils team: Renamed django.utils.http.int_to_base36() to encode_base36() (A_int_to_base36)\n   Callers were updated. The old name is removed.\n   why it reaches your task: your task names int_to_base36, and this change edits it\n2. [open] Core utils team: Renamed django.utils.http.base36_to_int() to decode_base36() (A_base36_to_int)\n   Callers were updated. The old name is removed.\n   why it reaches your task: base36_to_int matches your task, and this change edits it",
+    "vector_hit": true,
+    "headsup_hit": true
+  },
+  "urlencode__rename": {
+    "vector": "Pre-flight briefing: recent or in-flight changes by other teams that may affect this task.\n1. [open] Core utils team: Renamed django.utils.http.urlencode() to encode_query() (A_urlencode)\n   Callers were updated. The old name is removed.\n2. [open] Core utils team: Renamed django.utils.http.base36_to_int() to decode_base36() (A_base36_to_int)\n   Callers were updated. The old name is removed.",
+    "headsup": "Pre-flight briefing: recent or in-flight changes by other teams that may affect this task.\n1. [open] Core utils team: Renamed django.utils.http.urlencode() to encode_query() (A_urlencode)\n   Callers were updated. The old name is removed.\n   why it reaches your task: your task names urlencode, and this change edits it\n2. [open] Core utils team: Renamed django.utils.http.base36_to_int() to decode_base36() (A_base36_to_int)\n   Callers were updated. The old name is removed.",
+    "vector_hit": true,
+    "headsup_hit": true
+  },
+  "iri_to_uri__rename": {
+    "vector": "Pre-flight briefing: recent or in-flight changes by other teams that may affect this task.\n1. [open] Core utils team: Renamed django.utils.encoding.iri_to_uri() to iri_to_ascii_uri() (A_iri_to_uri)\n   Callers were updated. The old name is removed.\n2. [open] Core utils team: Renamed django.utils.html.escape() to html_escape() (A_escape)\n   Callers were updated. The old name is removed.",
+    "headsup": "Pre-flight briefing: recent or in-flight changes by other teams that may affect this task.\n1. [open] Core utils team: Renamed django.utils.encoding.iri_to_uri() to iri_to_ascii_uri() (A_iri_to_uri)\n   Callers were updated. The old name is removed.\n   why it reaches your task: your task names iri_to_uri, and this change edits it\n2. [open] Core utils team: Renamed django.utils.text.get_text_list() to format_list() (A_get_text_list)\n   Callers were updated. The old name is removed.\n   why it reaches your task: FileSystemStorage.path -> safe_join -> SuspiciousFileOperation -> get_valid_filename",
+    "vector_hit": true,
+    "headsup_hit": true
+  },
+  "base36_to_int__rename": {
+    "vector": "Pre-flight briefing: recent or in-flight changes by other teams that may affect this task.\n1. [open] Core utils team: Renamed django.utils.http.int_to_base36() to encode_base36() (A_int_to_base36)\n   Callers were updated. The old name is removed.\n2. [open] Core utils team: Renamed django.utils.http.base36_to_int() to decode_base36() (A_base36_to_int)\n   Callers were updated. The old name is removed.",
+    "headsup": "Pre-flight briefing: recent or in-flight changes by other teams that may affect this task.\n1. [open] Core utils team: Renamed django.utils.http.int_to_base36() to encode_base36() (A_int_to_base36)\n   Callers were updated. The old name is removed.\n   why it reaches your task: your task names base36_to_int, and this change edits it\n2. [open] Core utils team: Renamed django.utils.http.base36_to_int() to decode_base36() (A_base36_to_int)\n   Callers were updated. The old name is removed.\n   why it reaches your task: your task names base36_to_int, and this change edits it",
+    "vector_hit": true,
+    "headsup_hit": true
+  }
+}

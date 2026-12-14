@@ -1,0 +1,35 @@
+diff --git a/django/template/defaultfilters.py b/django/template/defaultfilters.py
+index 3ed9856c08..a6512074f8 100644
+--- a/django/template/defaultfilters.py
++++ b/django/template/defaultfilters.py
+@@ -15,7 +15,7 @@ from django.utils.dateformat import format, time_format
+ from django.utils.encoding import iri_to_uri
+ from django.utils.html import avoid_wrapping, conditional_escape, escape, escapejs
+ from django.utils.html import json_script as _json_script
+-from django.utils.html import linebreaks, strip_tags
++from django.utils.html import linebreaks, remove_tags as strip_tags
+ from django.utils.html import urlize as _urlize
+ from django.utils.safestring import SafeData, mark_safe
+ from django.utils.text import Truncator, normalize_newlines, phone2numeric
+diff --git a/django/utils/html.py b/django/utils/html.py
+index d3b904a822..c7999dc55a 100644
+--- a/django/utils/html.py
++++ b/django/utils/html.py
+@@ -199,7 +199,7 @@ class MLStripper(HTMLParser):
+ 
+ def _strip_once(value):
+     """
+-    Internal tag stripping utility used by strip_tags.
++    Internal tag stripping utility used by remove_tags.
+     """
+     s = MLStripper()
+     s.feed(value)
+@@ -208,7 +208,7 @@ def _strip_once(value):
+ 
+ 
+ @keep_lazy_text
+-def strip_tags(value):
++def remove_tags(value):
+     """Return the given HTML with all tags stripped."""
+     value = str(value)
+     for long_open_tag in long_open_tag_without_closing_re.finditer(value):

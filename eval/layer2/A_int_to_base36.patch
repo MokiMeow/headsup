@@ -1,0 +1,26 @@
+diff --git a/django/contrib/auth/tokens.py b/django/contrib/auth/tokens.py
+index 09cc2b5195..f95876a28e 100644
+--- a/django/contrib/auth/tokens.py
++++ b/django/contrib/auth/tokens.py
+@@ -2,7 +2,7 @@ from datetime import datetime
+ 
+ from django.conf import settings
+ from django.utils.crypto import constant_time_compare, salted_hmac
+-from django.utils.http import base36_to_int, int_to_base36
++from django.utils.http import base36_to_int, encode_base36 as int_to_base36
+ 
+ 
+ class PasswordResetTokenGenerator:
+diff --git a/django/utils/http.py b/django/utils/http.py
+index 2950f3e695..a2b5c3d4dd 100644
+--- a/django/utils/http.py
++++ b/django/utils/http.py
+@@ -163,7 +163,7 @@ def base36_to_int(s):
+     return int(s, 36)
+ 
+ 
+-def int_to_base36(i):
++def encode_base36(i):
+     """Convert an integer to a base36 string."""
+     char_set = "0123456789abcdefghijklmnopqrstuvwxyz"
+     if i < 0:

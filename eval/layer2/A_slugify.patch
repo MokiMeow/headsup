@@ -1,0 +1,26 @@
+diff --git a/django/template/defaultfilters.py b/django/template/defaultfilters.py
+index 3ed9856c08..b2c5324cb7 100644
+--- a/django/template/defaultfilters.py
++++ b/django/template/defaultfilters.py
+@@ -19,7 +19,7 @@ from django.utils.html import linebreaks, strip_tags
+ from django.utils.html import urlize as _urlize
+ from django.utils.safestring import SafeData, mark_safe
+ from django.utils.text import Truncator, normalize_newlines, phone2numeric
+-from django.utils.text import slugify as _slugify
++from django.utils.text import make_slug as _slugify
+ from django.utils.text import wrap
+ from django.utils.timesince import timesince, timeuntil
+ from django.utils.translation import gettext, ngettext
+diff --git a/django/utils/text.py b/django/utils/text.py
+index 26edde99e3..f8a2172597 100644
+--- a/django/utils/text.py
++++ b/django/utils/text.py
+@@ -450,7 +450,7 @@ def unescape_string_literal(s):
+ 
+ 
+ @keep_lazy_text
+-def slugify(value, allow_unicode=False):
++def make_slug(value, allow_unicode=False):
+     """
+     Convert to ASCII if 'allow_unicode' is False. Convert spaces or repeated
+     dashes to single dashes. Remove characters that aren't alphanumerics,

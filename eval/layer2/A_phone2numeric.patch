@@ -1,0 +1,26 @@
+diff --git a/django/template/defaultfilters.py b/django/template/defaultfilters.py
+index 66c6e76d20..44d38a5311 100644
+--- a/django/template/defaultfilters.py
++++ b/django/template/defaultfilters.py
+@@ -18,7 +18,7 @@ from django.utils.html import json_script as _json_script
+ from django.utils.html import linebreaks, strip_tags
+ from django.utils.html import urlize as _urlize
+ from django.utils.safestring import SafeData, mark_safe
+-from django.utils.text import Truncator, normalize_newlines, phone2numeric
++from django.utils.text import Truncator, normalize_newlines, phone_to_digits as phone2numeric
+ from django.utils.text import slugify as _slugify
+ from django.utils.text import wrap
+ from django.utils.timesince import timesince, timeuntil
+diff --git a/django/utils/text.py b/django/utils/text.py
+index bad8f2f2da..a14767d8ec 100644
+--- a/django/utils/text.py
++++ b/django/utils/text.py
+@@ -315,7 +315,7 @@ def normalize_newlines(text):
+ 
+ 
+ @keep_lazy_text
+-def phone2numeric(phone):
++def phone_to_digits(phone):
+     """Convert a phone number with letters into its numeric equivalent."""
+     char2number = {
+         "a": "2",

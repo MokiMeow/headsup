@@ -122,7 +122,7 @@ def oracle_ok(tree: Path, module: str, oracle: str) -> tuple[bool, str]:
     return r.returncode == 0, err
 
 
-async def prepare() -> None:
+async def prepare(store: str = "hydradb") -> None:
     from headsup.brief import Change, brief
     from headsup.codegraph import CodeGraph
     from headsup.store import open_graph
@@ -142,7 +142,7 @@ async def prepare() -> None:
                            state="open", body="Callers were updated. The old name is removed."))
         subprocess.run(["git", "worktree", "remove", "--force", str(tree)], cwd=DJANGO, capture_output=True)
 
-    graph = open_graph("hydradb")
+    graph = open_graph(store)
     cg = CodeGraph(graph)
     await cg.load()
 
@@ -265,9 +265,10 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["prepare", "run", "report"])
     ap.add_argument("--only", type=int)
+    ap.add_argument("--store", default="hydradb", choices=["hydradb", "sqlite"])
     a = ap.parse_args()
     if a.cmd == "prepare":
-        asyncio.run(prepare())
+        asyncio.run(prepare(a.store))
     elif a.cmd == "run":
         run(a.only)
     else:

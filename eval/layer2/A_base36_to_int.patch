@@ -1,0 +1,26 @@
+diff --git a/django/contrib/auth/tokens.py b/django/contrib/auth/tokens.py
+index 09cc2b5195..4eaf8a5355 100644
+--- a/django/contrib/auth/tokens.py
++++ b/django/contrib/auth/tokens.py
+@@ -2,7 +2,7 @@ from datetime import datetime
+ 
+ from django.conf import settings
+ from django.utils.crypto import constant_time_compare, salted_hmac
+-from django.utils.http import base36_to_int, int_to_base36
++from django.utils.http import decode_base36 as base36_to_int, int_to_base36
+ 
+ 
+ class PasswordResetTokenGenerator:
+diff --git a/django/utils/http.py b/django/utils/http.py
+index 1c7aec7141..fc8a5dc8df 100644
+--- a/django/utils/http.py
++++ b/django/utils/http.py
+@@ -150,7 +150,7 @@ def parse_http_date_safe(date):
+ # Base 36 functions: useful for generating compact URLs
+ 
+ 
+-def base36_to_int(s):
++def decode_base36(s):
+     """
+     Convert a base 36 string to an int. Raise ValueError if the input won't fit
+     into an int.

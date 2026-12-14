@@ -1,0 +1,110 @@
+[
+  {
+    "id": "phone2numeric__rename",
+    "module": "django.utils.text",
+    "name": "phone2numeric",
+    "new": "phone_to_digits",
+    "base": "6d1cf5375f6fbc1496095d2356357c3b08a46324",
+    "task": "Add `phone2numeric_clean(phone)` that removes spaces and hyphens from `phone`, then converts the remaining letters to phone-keypad digits by REUSING the module's existing phone-to-number helper (do not re-implement the letter->digit map). Return the digit string.",
+    "oracle": "self.assertEqual(m.phone2numeric_clean('800-COLLECT'), '8002655328')"
+  },
+  {
+    "id": "slugify__rename",
+    "module": "django.utils.text",
+    "name": "slugify",
+    "new": "make_slug",
+    "base": "afe6634146d0fe70498976c49d2eb4d745aa9064",
+    "task": "Add `slugify_filename(name, ext)` that slugifies `name` by REUSING the module's existing slugify helper, lowercases `ext`, and joins them as 'slug.ext'.",
+    "oracle": "self.assertEqual(m.slugify_filename('Hello World!', 'TXT'), 'hello-world.txt')"
+  },
+  {
+    "id": "get_text_list__rename",
+    "module": "django.utils.text",
+    "name": "get_text_list",
+    "new": "format_list",
+    "base": "5244ecbd2259365ecd6bbf96747285a673b2ee69",
+    "task": "Add `join_or(items)` that returns a human 'a, b or c' listing by REUSING the module's existing get_text_list helper with the connector 'or'.",
+    "oracle": "self.assertEqual(m.join_or(['apple','pear','plum']), 'apple, pear or plum')"
+  },
+  {
+    "id": "capfirst__rename",
+    "module": "django.utils.text",
+    "name": "capfirst",
+    "new": "capitalize_first",
+    "base": "c1257350ca118868bdfc867926dffad38b215162",
+    "task": "Add `title_words(s)` that capitalizes the first letter of each whitespace-separated word by REUSING the module's existing capfirst helper, and rejoins with single spaces.",
+    "oracle": "self.assertEqual(m.title_words('hello world'), 'Hello World')"
+  },
+  {
+    "id": "get_valid_filename__rename",
+    "module": "django.utils.text",
+    "name": "get_valid_filename",
+    "new": "safe_filename",
+    "base": "cc9df52666b90e2e6fdebd2213493c1c396e804a",
+    "task": "Add `prefixed_filename(name, prefix)` that returns prefix + '_' + a filesystem-safe version of `name`, REUSING the module's existing get_valid_filename helper.",
+    "oracle": "self.assertEqual(m.prefixed_filename('my file?.txt', 'doc'), 'doc_my_file.txt')"
+  },
+  {
+    "id": "normalize_newlines__rename",
+    "module": "django.utils.text",
+    "name": "normalize_newlines",
+    "new": "unify_newlines",
+    "base": "aa74c4083e047473ac385753e047e075e8f04890",
+    "task": "Add `line_count(text)` that returns the number of lines in `text`, counting CRLF, CR and LF uniformly by REUSING the module's existing normalize_newlines helper before splitting on '\\n'.",
+    "oracle": "self.assertEqual(m.line_count('a\\r\\nb\\rc'), 3)"
+  },
+  {
+    "id": "escape__rename",
+    "module": "django.utils.html",
+    "name": "escape",
+    "new": "html_escape",
+    "base": "500bd42b96fb2c668fb4e4d218869982b97fa552",
+    "task": "Add `html_attr(name, value)` that returns an HTML attribute string `name=\"value\"` with `value` HTML-escaped by REUSING the module's existing escape helper.",
+    "oracle": "self.assertEqual(str(m.html_attr('title', '<x>')), 'title=\"&lt;x&gt;\"')"
+  },
+  {
+    "id": "strip_tags__rename",
+    "module": "django.utils.html",
+    "name": "strip_tags",
+    "new": "remove_tags",
+    "base": "0bff53b4138d8c6009e9040dbb8916a1271a68d7",
+    "task": "Add `text_preview(html, n)` that returns the first `n` characters of the tag-free text of `html`, REUSING the module's existing strip_tags helper.",
+    "oracle": "self.assertEqual(m.text_preview('<b>hello</b> world', 5), 'hello')"
+  },
+  {
+    "id": "int_to_base36__rename",
+    "module": "django.utils.http",
+    "name": "int_to_base36",
+    "new": "encode_base36",
+    "base": "4b2b4bf0ac2707dc9c4d51cabfa72168eaea95fe",
+    "task": "Add `make_token(i)` that returns 'tok_' followed by the base-36 encoding of the non-negative integer `i`, REUSING the module's existing int_to_base36 helper.",
+    "oracle": "self.assertEqual(m.make_token(12345), 'tok_9ix')"
+  },
+  {
+    "id": "urlencode__rename",
+    "module": "django.utils.http",
+    "name": "urlencode",
+    "new": "encode_query",
+    "base": "d338c2243fa0786225e056c5d7003f7ad67d44de",
+    "task": "Add `build_query_url(path, params)` that returns path + '?' + an encoded query string for the dict `params`, REUSING the module's existing urlencode helper.",
+    "oracle": "self.assertEqual(m.build_query_url('/search', {'q': 'a b'}), '/search?q=a+b')"
+  },
+  {
+    "id": "iri_to_uri__rename",
+    "module": "django.utils.encoding",
+    "name": "iri_to_uri",
+    "new": "iri_to_ascii_uri",
+    "base": "0a341125d1f6ea8e5e80522a98725f906fb08350",
+    "task": "Add `absolute_uri(host, path)` that returns host concatenated with the URI-encoded `path`, REUSING the module's existing iri_to_uri helper.",
+    "oracle": "self.assertEqual(m.absolute_uri('http://h', '/p q'), 'http://h/p%20q')"
+  },
+  {
+    "id": "base36_to_int__rename",
+    "module": "django.utils.http",
+    "name": "base36_to_int",
+    "new": "decode_base36",
+    "base": "12c1557060fc94fe5e1fbddc4578a4e29d38f77c",
+    "task": "Add `parse_token(token)` that takes a 'tok_XXX' string and returns the integer decoded from the base-36 part 'XXX', REUSING the module's existing base36_to_int helper.",
+    "oracle": "self.assertEqual(m.parse_token('tok_9ix'), 12345)"
+  }
+]

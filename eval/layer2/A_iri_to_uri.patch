@@ -1,0 +1,104 @@
+diff --git a/django/contrib/flatpages/models.py b/django/contrib/flatpages/models.py
+index d001cd182c..8a01202ed9 100644
+--- a/django/contrib/flatpages/models.py
++++ b/django/contrib/flatpages/models.py
+@@ -1,7 +1,7 @@
+ from django.contrib.sites.models import Site
+ from django.db import models
+ from django.urls import NoReverseMatch, get_script_prefix, reverse
+-from django.utils.encoding import iri_to_uri
++from django.utils.encoding import iri_to_ascii_uri as iri_to_uri
+ from django.utils.translation import gettext_lazy as _
+ 
+ 
+diff --git a/django/contrib/syndication/views.py b/django/contrib/syndication/views.py
+index 0947ab212c..b9c53b0448 100644
+--- a/django/contrib/syndication/views.py
++++ b/django/contrib/syndication/views.py
+@@ -5,7 +5,7 @@ from django.core.exceptions import ImproperlyConfigured, ObjectDoesNotExist
+ from django.http import Http404, HttpResponse
+ from django.template import TemplateDoesNotExist, loader
+ from django.utils import feedgenerator
+-from django.utils.encoding import iri_to_uri
++from django.utils.encoding import iri_to_ascii_uri as iri_to_uri
+ from django.utils.html import escape
+ from django.utils.http import http_date
+ from django.utils.timezone import get_default_timezone, is_naive, make_aware
+diff --git a/django/http/request.py b/django/http/request.py
+index 986d4eee89..72687f7d55 100644
+--- a/django/http/request.py
++++ b/django/http/request.py
+@@ -25,7 +25,7 @@ from django.utils.datastructures import (
+     ImmutableList,
+     MultiValueDict,
+ )
+-from django.utils.encoding import escape_uri_path, iri_to_uri
++from django.utils.encoding import escape_uri_path, iri_to_ascii_uri as iri_to_uri
+ from django.utils.functional import cached_property
+ from django.utils.http import is_same_domain, parse_header_parameters
+ from django.utils.regex_helper import _lazy_re_compile
+diff --git a/django/http/response.py b/django/http/response.py
+index 4a0ea67013..7e76e58175 100644
+--- a/django/http/response.py
++++ b/django/http/response.py
+@@ -20,7 +20,7 @@ from django.core.serializers.json import DjangoJSONEncoder
+ from django.http.cookie import SimpleCookie
+ from django.utils import timezone
+ from django.utils.datastructures import CaseInsensitiveMapping
+-from django.utils.encoding import iri_to_uri
++from django.utils.encoding import iri_to_ascii_uri as iri_to_uri
+ from django.utils.functional import cached_property
+ from django.utils.http import content_disposition_header, http_date
+ from django.utils.regex_helper import _lazy_re_compile
+diff --git a/django/template/defaultfilters.py b/django/template/defaultfilters.py
+index 66c6e76d20..b72bb74987 100644
+--- a/django/template/defaultfilters.py
++++ b/django/template/defaultfilters.py
+@@ -12,7 +12,7 @@ from urllib.parse import quote
+ 
+ from django.utils import formats
+ from django.utils.dateformat import format, time_format
+-from django.utils.encoding import iri_to_uri
++from django.utils.encoding import iri_to_ascii_uri as iri_to_uri
+ from django.utils.html import avoid_wrapping, conditional_escape, escape, escapejs
+ from django.utils.html import json_script as _json_script
+ from django.utils.html import linebreaks, strip_tags
+diff --git a/django/templatetags/static.py b/django/templatetags/static.py
+index a68e44add2..bd077812f2 100644
+--- a/django/templatetags/static.py
++++ b/django/templatetags/static.py
+@@ -2,7 +2,7 @@ from urllib.parse import quote, urljoin
+ 
+ from django import template
+ from django.apps import apps
+-from django.utils.encoding import iri_to_uri
++from django.utils.encoding import iri_to_ascii_uri as iri_to_uri
+ from django.utils.html import conditional_escape
+ 
+ register = template.Library()
+diff --git a/django/utils/encoding.py b/django/utils/encoding.py
+index e57e2a2ba1..1bef6c3d37 100644
+--- a/django/utils/encoding.py
++++ b/django/utils/encoding.py
+@@ -104,7 +104,7 @@ def force_bytes(s, encoding="utf-8", strings_only=False, errors="strict"):
+     return str(s).encode(encoding, errors)
+ 
+ 
+-def iri_to_uri(iri):
++def iri_to_ascii_uri(iri):
+     """
+     Convert an Internationalized Resource Identifier (IRI) portion to a URI
+     portion that is suitable for inclusion in a URL.
+diff --git a/django/utils/feedgenerator.py b/django/utils/feedgenerator.py
+index fae3271430..ecfd7d0bb9 100644
+--- a/django/utils/feedgenerator.py
++++ b/django/utils/feedgenerator.py
+@@ -28,7 +28,7 @@ import mimetypes
+ from io import StringIO
+ from urllib.parse import urlparse
+ 
+-from django.utils.encoding import iri_to_uri
++from django.utils.encoding import iri_to_ascii_uri as iri_to_uri
+ from django.utils.xmlutils import SimplerXMLGenerator
+ 
+ 

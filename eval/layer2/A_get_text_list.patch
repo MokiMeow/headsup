@@ -1,0 +1,106 @@
+diff --git a/django/contrib/admin/models.py b/django/contrib/admin/models.py
+index 5723ebff7f..59916768e8 100644
+--- a/django/contrib/admin/models.py
++++ b/django/contrib/admin/models.py
+@@ -6,7 +6,7 @@ from django.contrib.contenttypes.models import ContentType
+ from django.db import models
+ from django.urls import NoReverseMatch, reverse
+ from django.utils import timezone
+-from django.utils.text import get_text_list
++from django.utils.text import format_list as get_text_list
+ from django.utils.translation import gettext
+ from django.utils.translation import gettext_lazy as _
+ 
+diff --git a/django/contrib/admin/options.py b/django/contrib/admin/options.py
+index 3c2cf9d130..38449573f7 100644
+--- a/django/contrib/admin/options.py
++++ b/django/contrib/admin/options.py
+@@ -61,7 +61,7 @@ from django.utils.safestring import mark_safe
+ from django.utils.text import (
+     capfirst,
+     format_lazy,
+-    get_text_list,
++    format_list as get_text_list,
+     smart_split,
+     unescape_string_literal,
+ )
+diff --git a/django/core/management/commands/makemessages.py b/django/core/management/commands/makemessages.py
+index 23ad424c5c..d1930e209b 100644
+--- a/django/core/management/commands/makemessages.py
++++ b/django/core/management/commands/makemessages.py
+@@ -20,7 +20,7 @@ from django.core.management.utils import (
+ from django.utils.encoding import DEFAULT_LOCALE_ENCODING
+ from django.utils.functional import cached_property
+ from django.utils.regex_helper import _lazy_re_compile
+-from django.utils.text import get_text_list
++from django.utils.text import format_list as get_text_list
+ from django.utils.translation import templatize
+ 
+ plural_forms_re = _lazy_re_compile(
+diff --git a/django/db/models/base.py b/django/db/models/base.py
+index 575365e11c..8d09caa61f 100644
+--- a/django/db/models/base.py
++++ b/django/db/models/base.py
+@@ -52,7 +52,7 @@ from django.db.models.signals import (
+ from django.db.models.utils import AltersData, make_model_tuple
+ from django.utils.encoding import force_str
+ from django.utils.hashable import make_hashable
+-from django.utils.text import capfirst, get_text_list
++from django.utils.text import capfirst, format_list as get_text_list
+ from django.utils.translation import gettext_lazy as _
+ 
+ 
+diff --git a/django/forms/models.py b/django/forms/models.py
+index be59dbe4a0..3d41f1d605 100644
+--- a/django/forms/models.py
++++ b/django/forms/models.py
+@@ -25,7 +25,7 @@ from django.forms.widgets import (
+ )
+ from django.utils.choices import BaseChoiceIterator
+ from django.utils.hashable import make_hashable
+-from django.utils.text import capfirst, get_text_list
++from django.utils.text import capfirst, format_list as get_text_list
+ from django.utils.translation import gettext
+ from django.utils.translation import gettext_lazy as _
+ 
+diff --git a/django/template/base.py b/django/template/base.py
+index eaca428b10..458b6125f6 100644
+--- a/django/template/base.py
++++ b/django/template/base.py
+@@ -60,7 +60,7 @@ from django.utils.formats import localize
+ from django.utils.html import conditional_escape
+ from django.utils.regex_helper import _lazy_re_compile
+ from django.utils.safestring import SafeData, SafeString, mark_safe
+-from django.utils.text import get_text_list, smart_split, unescape_string_literal
++from django.utils.text import format_list as get_text_list, smart_split, unescape_string_literal
+ from django.utils.timezone import template_localtime
+ from django.utils.translation import gettext_lazy, pgettext_lazy
+ 
+diff --git a/django/utils/text.py b/django/utils/text.py
+index bad8f2f2da..b0138fc889 100644
+--- a/django/utils/text.py
++++ b/django/utils/text.py
+@@ -283,17 +283,17 @@ def get_valid_filename(name):
+ 
+ 
+ @keep_lazy_text
+-def get_text_list(list_, last_word=gettext_lazy("or")):
++def format_list(list_, last_word=gettext_lazy("or")):
+     """
+-    >>> get_text_list(['a', 'b', 'c', 'd'])
++    >>> format_list(['a', 'b', 'c', 'd'])
+     'a, b, c or d'
+-    >>> get_text_list(['a', 'b', 'c'], 'and')
++    >>> format_list(['a', 'b', 'c'], 'and')
+     'a, b and c'
+-    >>> get_text_list(['a', 'b'], 'and')
++    >>> format_list(['a', 'b'], 'and')
+     'a and b'
+-    >>> get_text_list(['a'])
++    >>> format_list(['a'])
+     'a'
+-    >>> get_text_list([])
++    >>> format_list([])
+     ''
+     """
+     if not list_:

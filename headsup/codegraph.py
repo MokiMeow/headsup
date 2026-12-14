@@ -38,6 +38,16 @@ def split_id(entity_id: str) -> tuple[str, str, str]:
     return kind, path, qual
 
 
+PROSE_STOP = {
+    "return", "returns", "string", "number", "values", "module", "helper", "function", "existing", "remaining",
+    "letters", "digits", "lowercase", "uppercase", "spaces", "remove", "removes", "convert", "converts",
+    "encode", "encoded", "decode", "decoded", "integer", "default", "should", "before", "after", "update",
+    "create", "delete", "object", "objects", "method", "class", "field", "fields", "request", "response",
+    "settings", "options", "context", "template", "filter", "filters", "models", "result", "results",
+    "single", "version", "change", "changes", "instead", "without", "within", "include", "length",
+}
+
+
 @dataclass
 class Seeds:
     ids: dict[str, str] = field(default_factory=dict)  # entity id -> how it was found
@@ -78,7 +88,7 @@ class CodeGraph:
                     return cand
         return None
 
-    async def seeds(self, text: str, use_search: bool = True) -> Seeds:
+    async def seeds(self, text: str, use_search: bool = True, prose_names: bool = False) -> Seeds:
         s = Seeds()
         for tok in extract_identifiers(text):
             hit = False
@@ -110,6 +120,14 @@ class CodeGraph:
                     hit = True
             if not hit:
                 s.unresolved.append(tok)
+        if prose_names:
+            # Plain words that are exactly a function/class name in the code (e.g. "the slugify helper").
+            for w in set(re.findall(r"\b[a-z][a-z0-9_]{5,}\b", text)) - PROSE_STOP:
+                ids = self.by_name.get(w, set())
+                if 0 < len(ids) <= 4:
+                    for i in ids:
+                        if not i.startswith("method:"):
+                            s.ids.setdefault(i, "prose")
         if use_search and text.strip():
             res = await self.g.search(text[:500], types=list(DECL_TYPES) + ["File"], kinds=["entity"], k=10)
             for h in res.hits:
