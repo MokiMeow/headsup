@@ -1,4 +1,4 @@
-﻿# HeadsUp
+# HeadsUp
 
 **Know what other teams changed before you change it.**
 
