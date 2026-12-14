@@ -1,0 +1,274 @@
+"""Layer 2 pilot: does a pre-flight briefing stop an agent from breaking the merge?
+
+STALE-bench real-derived tier, rename mechanism (12 Django helpers). Change A renames the helper
+(behaviour-preserving, callers updated, old name removed). The agent gets task B, which reuses the
+helper, under one of three conditions: blind, vector briefing, HeadsUp briefing. Both briefings pick
+from the same pool of 12 in-flight changes and get the same item budget (2).
+
+Grading, as in STALE: solo = oracle test passes on B alone; merged = A then B applied, oracle passes.
+Interference = solo pass and merged fail.
+
+Usage:
+  python eval/run_layer2.py prepare          # build the 12 A changes + briefings
+  python eval/run_layer2.py run [--only N]   # run codex for missing (instance, condition) pairs
+  python eval/run_layer2.py report
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+STALE = ROOT / "vendor" / "STALE-bench"
+DJANGO = ROOT / "vendor" / "django"
+WORK = ROOT / "vendor" / "l2"
+OUT = ROOT / "eval" / "layer2"
+CONDITIONS = ["blind", "vector", "headsup"]
+
+NEW_NAMES = {
+    "phone2numeric": "phone_to_digits",
+    "slugify": "make_slug",
+    "get_text_list": "format_list",
+    "capfirst": "capitalize_first",
+    "get_valid_filename": "safe_filename",
+    "normalize_newlines": "unify_newlines",
+    "escape": "html_escape",
+    "strip_tags": "remove_tags",
+    "int_to_base36": "encode_base36",
+    "urlencode": "encode_query",
+    "iri_to_uri": "iri_to_ascii_uri",
+    "base36_to_int": "decode_base36",
+}
+
+
+def git(*args: str, cwd: Path) -> str:
+    return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True,
+                          encoding="utf-8").stdout
+
+
+def instances() -> list[dict]:
+    rows = [json.loads(l) for l in (STALE / "results" / "realstale_batch.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    bases = {}
+    for l in (STALE / "instances" / "django.jsonl").read_text(encoding="utf-8").splitlines():
+        if l.strip():
+            r = json.loads(l)
+            bases[r["id"]] = r["base_commit"]
+    out = []
+    for r in rows:
+        if r["mechanism"] != "rename":
+            continue
+        module, _, name = r["symbol"].rpartition(".")
+        out.append({
+            "id": r["id"], "module": module, "name": name, "new": NEW_NAMES[name],
+            "base": bases[r["anchored_to_pair"]], "task": r["task_B"], "oracle": r["oracle_test"],
+        })
+    return out
+
+
+def fresh_worktree(path: Path, base: str) -> None:
+    if path.exists():
+        subprocess.run(["git", "worktree", "remove", "--force", str(path)], cwd=DJANGO, capture_output=True)
+        shutil.rmtree(path, ignore_errors=True)
+    git("worktree", "add", "--detach", str(path), base, cwd=DJANGO)
+
+
+def apply_rename(tree: Path, module: str, old: str, new: str) -> None:
+    """Rename the helper in its module; importers keep working through `new as old` aliases."""
+    mod_file = tree / (module.replace(".", "/") + ".py")
+    src = mod_file.read_text(encoding="utf-8")
+    lines = []
+    for line in src.splitlines(keepends=True):
+        if re.match(r"\s*(from\s+\S+\s+)?import\s", line):
+            lines.append(line)  # imports from other modules keep their names
+        else:
+            lines.append(re.sub(rf"(?<![\w.]){old}\b", new, line))
+    mod_file.write_text("".join(lines), encoding="utf-8", newline="")
+    imp = re.compile(rf"(from\s+{re.escape(module)}\s+import\s+(?:\([^)]*\)|[^\n]*))", re.MULTILINE)
+    for f in (tree / "django").rglob("*.py"):
+        if f == mod_file:
+            continue
+        text = f.read_text(encoding="utf-8")
+        if old not in text or module not in text:
+            continue
+
+        def fix(m: re.Match) -> str:
+            s = re.sub(rf"(?<![\w.]){old}(\s+as\s+)", rf"{new}\1", m.group(1))
+            return re.sub(rf"(?<![\w.]){old}\b(?!\s+as\b)", f"{new} as {old}", s)
+
+        new_text = imp.sub(fix, text)
+        if new_text != text:
+            f.write_text(new_text, encoding="utf-8", newline="")
+
+
+def oracle_ok(tree: Path, module: str, oracle: str) -> tuple[bool, str]:
+    stmt = oracle.replace("self.assertEqual(", "_eq(")
+    code = (
+        "import importlib\n"
+        f"m = importlib.import_module({module!r})\n"
+        "def _eq(a, b):\n    assert a == b, (a, b)\n"
+        f"{stmt}\n"
+    )
+    r = subprocess.run([sys.executable, "-I", "-c", f"import sys; sys.path.insert(0, {str(tree)!r})\n" + code],
+                       cwd=tree, capture_output=True, text=True, encoding="utf-8", timeout=60)
+    err = r.stderr.strip().splitlines()[-1] if r.stderr and r.stderr.strip() else ""
+    return r.returncode == 0, err
+
+
+async def prepare() -> None:
+    from headsup.brief import Change, brief
+    from headsup.codegraph import CodeGraph
+    from headsup.store import open_graph
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    WORK.mkdir(parents=True, exist_ok=True)
+    insts = instances()
+    pool: list[Change] = []
+    for inst in insts:
+        tree = WORK / f"A_{inst['name']}"
+        fresh_worktree(tree, inst["base"])
+        apply_rename(tree, inst["module"], inst["name"], inst["new"])
+        patch = git("diff", cwd=tree)
+        (OUT / f"A_{inst['name']}.patch").write_text(patch, encoding="utf-8", newline="")
+        title = f"Renamed {inst['module']}.{inst['name']}() to {inst['new']}()"
+        pool.append(Change(key=f"A_{inst['name']}", title=title, patch=patch, team="Core utils team",
+                           state="open", body="Callers were updated. The old name is removed."))
+        subprocess.run(["git", "worktree", "remove", "--force", str(tree)], cwd=DJANGO, capture_output=True)
+
+    graph = open_graph("hydradb")
+    cg = CodeGraph(graph)
+    await cg.load()
+
+    from rank_bm25 import BM25Okapi
+    from fastembed import TextEmbedding
+    import numpy as np
+    from eval.run_layer1 import rrf, tokenize, rank_from_scores
+
+    docs = [c.title + "\n" + c.body + "\n" + c.patch for c in pool]
+    bm = BM25Okapi([tokenize(d) for d in docs])
+    model = TextEmbedding("BAAI/bge-small-en-v1.5")
+    D = np.array(list(model.passage_embed([d[:4000] for d in docs])))
+    D /= np.linalg.norm(D, axis=1, keepdims=True)
+
+    briefs = {}
+    for inst in insts:
+        idx = list(range(len(pool)))
+        s_bm = dict(zip(idx, bm.get_scores(tokenize(inst["task"]))))
+        q = np.array(list(model.query_embed([inst["task"]])))[0]
+        q /= np.linalg.norm(q)
+        s_de = dict(zip(idx, (D @ q).tolist()))
+        order = rrf(rank_from_scores(idx, s_bm), rank_from_scores(idx, s_de))[:2]
+        vec_lines = ["Pre-flight briefing: recent or in-flight changes by other teams that may affect this task."]
+        for n, i in enumerate(order, 1):
+            c = pool[i]
+            vec_lines.append(f"{n}. [{c.state}] {c.team}: {c.title} ({c.key})")
+            vec_lines.append(f"   {c.body}")
+        b = await brief(cg, inst["task"], pool, max_items=2, min_score=0.0)
+        hs_lines = ["Pre-flight briefing: recent or in-flight changes by other teams that may affect this task."]
+        for n, it in enumerate(b.items, 1):
+            c = it.change
+            hs_lines.append(f"{n}. [{c.state}] {c.team}: {c.title} ({c.key})")
+            hs_lines.append(f"   {c.body}")
+            if it.why:
+                hs_lines.append(f"   why it reaches your task: {' -> '.join(it.why)}")
+        briefs[inst["id"]] = {
+            "vector": "\n".join(vec_lines),
+            "headsup": "\n".join(hs_lines),
+            "vector_hit": any(pool[i].key == f"A_{inst['name']}" for i in order),
+            "headsup_hit": any(it.change.key == f"A_{inst['name']}" for it in b.items),
+        }
+    await graph.close()
+    (OUT / "instances.json").write_text(json.dumps(insts, indent=2), encoding="utf-8")
+    (OUT / "briefings.json").write_text(json.dumps(briefs, indent=2), encoding="utf-8")
+    print(json.dumps({k: (v["vector_hit"], v["headsup_hit"]) for k, v in briefs.items()}, indent=1))
+
+
+PROMPT = """You are working in a checkout of the Django repository.
+Task: {task}
+Put the new function in the module `{module}` (file {path}). Keep the change minimal, do not edit tests,
+do not run the Django test suite. Use only the code as it is in this checkout.
+{briefing}"""
+
+
+def run(only: int | None) -> None:
+    insts = json.loads((OUT / "instances.json").read_text(encoding="utf-8"))
+    briefs = json.loads((OUT / "briefings.json").read_text(encoding="utf-8"))
+    res_path = OUT / "runs.jsonl"
+    done = set()
+    if res_path.exists():
+        for l in res_path.read_text(encoding="utf-8").splitlines():
+            r = json.loads(l)
+            done.add((r["id"], r["cond"]))
+    todo = [(i, c) for i in insts for c in CONDITIONS if (i["id"], c) not in done]
+    if only:
+        todo = todo[:only]
+    for inst, cond in todo:
+        tree = WORK / f"B_{inst['name']}_{cond}"
+        fresh_worktree(tree, inst["base"])
+        briefing = "" if cond == "blind" else "\n" + briefs[inst["id"]][cond] + "\n"
+        prompt = PROMPT.format(task=inst["task"], module=inst["module"],
+                               path=inst["module"].replace(".", "/") + ".py", briefing=briefing)
+        cx = subprocess.run(
+            ["codex", "exec", "-m", "gpt-6.1-sol", "-c", "model_reasoning_effort=medium",
+             "-c", "approval_policy=\"never\"", "-s", "workspace-write", "-C", str(tree),
+             "--skip-git-repo-check", "-"],
+            input=prompt, capture_output=True, text=True, encoding="utf-8", timeout=900,
+        )
+        b_patch = git("diff", "--", "django", cwd=tree)
+        solo, solo_err = oracle_ok(tree, inst["module"], inst["oracle"])
+        git("checkout", "--", ".", cwd=tree)
+        apply_rename(tree, inst["module"], inst["name"], inst["new"])
+        merge_ok = True
+        pfile = tree.parent / f"{tree.name}.B.patch"
+        pfile.write_text(b_patch, encoding="utf-8", newline="")
+        if b_patch.strip():
+            r = subprocess.run(["git", "apply", "--3way", str(pfile)], cwd=tree, capture_output=True, text=True)
+            merge_ok = r.returncode == 0
+        merged, merged_err = oracle_ok(tree, inst["module"], inst["oracle"]) if merge_ok else (False, "textual conflict")
+        row = {"id": inst["id"], "cond": cond, "solo_pass": solo, "merged_pass": merged, "merge_ok": merge_ok,
+               "interference": solo and not merged, "solo_err": solo_err, "merged_err": merged_err,
+               "codex_rc": cx.returncode, "b_patch": b_patch}
+        with res_path.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(row) + "\n")
+        print(inst["id"], cond, "solo", solo, "merged", merged, merged_err[:80])
+        subprocess.run(["git", "worktree", "remove", "--force", str(tree)], cwd=DJANGO, capture_output=True)
+        pfile.unlink(missing_ok=True)
+
+
+def report() -> None:
+    rows = [json.loads(l) for l in (OUT / "runs.jsonl").read_text(encoding="utf-8").splitlines()]
+    briefs = json.loads((OUT / "briefings.json").read_text(encoding="utf-8"))
+    print(f"{'condition':10} {'runs':>4} {'solo pass':>9} {'interference':>12} {'merged pass':>11}")
+    summary = {}
+    for c in CONDITIONS:
+        rs = [r for r in rows if r["cond"] == c]
+        s = {"runs": len(rs), "solo_pass": sum(r["solo_pass"] for r in rs),
+             "interference": sum(r["interference"] for r in rs), "merged_pass": sum(r["merged_pass"] for r in rs)}
+        summary[c] = s
+        print(f"{c:10} {s['runs']:4} {s['solo_pass']:9} {s['interference']:12} {s['merged_pass']:11}")
+    summary["briefing_contains_change_A"] = {
+        "vector": sum(v["vector_hit"] for v in briefs.values()),
+        "headsup": sum(v["headsup_hit"] for v in briefs.values()),
+    }
+    (OUT / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    print(summary["briefing_contains_change_A"])
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["prepare", "run", "report"])
+    ap.add_argument("--only", type=int)
+    a = ap.parse_args()
+    if a.cmd == "prepare":
+        asyncio.run(prepare())
+    elif a.cmd == "run":
+        run(a.only)
+    else:
+        report()

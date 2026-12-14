@@ -51,14 +51,20 @@ class CodeGraph:
         self.by_qual: dict[str, set[str]] = defaultdict(set)  # qualified name -> decl ids
         self.by_file: dict[str, set[str]] = defaultdict(set)  # path -> decl ids
         self.files: set[str] = set()
+        self.names: dict[str, str] = {}  # entity id -> display name (SelfGraph ids are lowercase)
         self._walk_cache: dict[str, dict[str, int]] = {}
 
+    def short(self, entity_id: str) -> str:
+        return self.names.get(entity_id) or split_id(entity_id)[2] or entity_id
+
     async def load(self) -> None:
+        # Keys are lowercase: SelfGraph lowercases entity ids, so all name matching is case-insensitive.
         for t in DECL_TYPES:
             async for e in self.g.entities.iterate(type=t):
                 _, path, qual = split_id(e.id)
-                self.by_qual[qual].add(e.id)
-                self.by_name[qual.rsplit(".", 1)[-1]].add(e.id)
+                self.names[e.id] = e.name
+                self.by_qual[qual.lower()].add(e.id)
+                self.by_name[qual.rsplit(".", 1)[-1].lower()].add(e.id)
                 self.by_file[path].add(e.id)
         async for e in self.g.entities.iterate(type="File"):
             self.files.add(split_id(e.id)[1])
@@ -83,20 +89,21 @@ class CodeGraph:
                     hit = True
             elif "." in tok:
                 f = self._module_to_file(tok)
-                last = tok.rsplit(".", 1)[-1]
+                last = tok.rsplit(".", 1)[-1].lower()
                 if f:
                     named = [i for i in self.by_file.get(f, ()) if split_id(i)[2].rsplit(".", 1)[-1] == last]
                     for i in named or ["file:" + f]:
                         s.ids.setdefault(i, "dotted")
                     hit = True
                 else:
-                    ids = self.by_qual.get(tok) or self.by_qual.get(".".join(tok.split(".")[-2:]))
+                    low = tok.lower()
+                    ids = self.by_qual.get(low) or self.by_qual.get(".".join(low.split(".")[-2:]))
                     if ids and len(ids) <= MAX_NAME_FANOUT:
                         for i in ids:
                             s.ids.setdefault(i, "qualified")
                         hit = True
             if not hit and "." not in tok:
-                ids = self.by_name.get(tok, set())
+                ids = self.by_name.get(tok.lower(), set())
                 if 0 < len(ids) <= MAX_NAME_FANOUT:
                     for i in ids:
                         s.ids.setdefault(i, "name")
@@ -137,8 +144,9 @@ class CodeGraph:
         out: dict[str, set[str]] = {}
         for path, names in touched.items():
             ids = {"file:" + path} if path in self.files else set()
+            low = {n.lower() for n in names}
             for did in self.by_file.get(path, ()):
-                if split_id(did)[2].rsplit(".", 1)[-1] in names:
+                if split_id(did)[2].rsplit(".", 1)[-1] in low:
                     ids.add(did)
             out[path] = ids
         return out

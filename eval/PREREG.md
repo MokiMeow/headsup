@@ -70,4 +70,9 @@ No query or candidate is excluded. A query with no seeds scores the graph arm as
 to the hybrid order inside `headsup` through RRF.
 
 ## Change log
-(empty)
+- 2026-12-14, after run 1 (commit 6137a34). Bug found while building the CLI, not from looking at scores:
+  SelfGraph stores entity ids in lowercase, and the name index matched case-sensitively, so CamelCase
+  identifiers in queries (for example `InlineModelAdmin`) and CamelCase names in candidate patches never
+  matched any entity. Fix: case-insensitive name matching in `headsup/codegraph.py`. No other change
+  to arms, weights, labels or metrics. Run 1 (bugged) and run 2 (fixed) are both reported; run 1 stays
+  the preregistered result of record.

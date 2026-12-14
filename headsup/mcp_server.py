@@ -1,0 +1,43 @@
+"""HeadsUp MCP server: one read-only tool any coding agent can call before it starts a task.
+
+Run: python -m headsup.mcp_server   (stdio)
+Env: HEADSUP_STORE=hydradb|sqlite (default hydradb), HEADSUP_CHANGES=path to a changes JSON (optional)
+"""
+from __future__ import annotations
+
+import os
+
+from mcp.server.fastmcp import FastMCP
+
+from .brief import brief
+from .changes import json_pool, stale_pool
+from .codegraph import CodeGraph
+from .store import open_graph
+
+mcp = FastMCP("headsup")
+_state: dict = {}
+
+
+async def _ready() -> tuple[CodeGraph, list]:
+    if "cg" not in _state:
+        graph = open_graph(os.environ.get("HEADSUP_STORE", "hydradb"))
+        cg = CodeGraph(graph)
+        await cg.load()
+        path = os.environ.get("HEADSUP_CHANGES")
+        _state["cg"] = cg
+        _state["pool"] = json_pool(path) if path else stale_pool()
+    return _state["cg"], _state["pool"]
+
+
+@mcp.tool(annotations={"readOnlyHint": True})
+async def preflight(task: str, max_items: int = 5) -> str:
+    """Call this BEFORE starting a coding task. Returns recent or in-flight changes by other teams that
+    reach the code this task touches (directly or through the call graph), with the path that explains
+    each one, plus identifiers the code graph could not find. Read the listed changes before editing."""
+    cg, pool = await _ready()
+    b = await brief(cg, task, pool, max_items=max_items)
+    return b.render(max_items)
+
+
+if __name__ == "__main__":
+    mcp.run()

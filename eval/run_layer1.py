@@ -96,6 +96,7 @@ def chunk_words(text: str, size: int = 300) -> list[str]:
 async def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--store", default="sqlite", choices=["sqlite", "hydradb"])
+    ap.add_argument("--tag", default="")
     args = ap.parse_args()
 
     prs = load_prs()
@@ -130,14 +131,9 @@ async def main() -> None:
     qindex = {n: i for i, n in enumerate(nums)}
 
     # graph
-    if args.store == "sqlite":
-        from selfgraph import SelfGraph, SQLiteStore
+    from headsup.store import open_graph
 
-        graph = SelfGraph(SQLiteStore(str(ROOT / "data" / "headsup.sqlite")), namespace="django")
-    else:
-        from selfgraph import HydraDBStore, SelfGraph
-
-        graph = SelfGraph(HydraDBStore(), namespace="django")
+    graph = open_graph(args.store)
     cg = CodeGraph(graph)
     await cg.load()
     touched = {n: cg.touched_entities(touched_names(prs[n].patch)) for n in nums}
@@ -255,8 +251,9 @@ async def main() -> None:
     }
     out = ROOT / "eval" / "results"
     out.mkdir(parents=True, exist_ok=True)
-    (out / f"layer1_{args.store}.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
-    (out / f"layer1_{args.store}_per_query.json").write_text(
+    tag = f"layer1_{args.store}{'_' + args.tag if args.tag else ''}"
+    (out / f"{tag}.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    (out / f"{tag}_per_query.json").write_text(
         json.dumps({arm: dict(zip(map(str, nums), rows)) for arm, rows in per_arm.items()}), encoding="utf-8"
     )
 

@@ -15,12 +15,10 @@ SNAP = ROOT / "vendor" / "django-snap"
 DATA = ROOT / "data"
 
 
-def open_graph(store: str) -> SelfGraph:
-    if store == "sqlite":
-        return SelfGraph(SQLiteStore(str(DATA / "headsup.sqlite")), namespace="django")
-    from selfgraph import HydraDBStore  # imported lazily: needs a running graph-node
+import sys
 
-    return SelfGraph(HydraDBStore(), namespace="django")
+sys.path.insert(0, str(ROOT))
+from headsup.store import open_graph  # noqa: E402
 
 
 async def main() -> None:
