@@ -10,7 +10,7 @@ import os
 from mcp.server.fastmcp import FastMCP
 
 from .brief import brief
-from .changes import graph_pool, json_pool, stale_pool
+from .changes import graph_pool, json_pool, since as since_filter, stale_pool
 from .codegraph import CodeGraph
 from .store import open_graph
 
@@ -30,12 +30,13 @@ async def _ready() -> tuple[CodeGraph, list]:
 
 
 @mcp.tool(annotations={"readOnlyHint": True})
-async def preflight(task: str, max_items: int = 5) -> str:
+async def preflight(task: str, max_items: int = 5, since: str = "") -> str:
     """Call this BEFORE starting a coding task. Returns recent or in-flight changes by other teams that
     reach the code this task touches (directly or through the call graph), with the path that explains
-    each one, plus identifiers the code graph could not find. Read the listed changes before editing."""
+    each one, plus identifiers the code graph could not find. Read the listed changes before editing.
+    Pass since=YYYY-MM-DD to see only what changed after that day (for example, since you were last here)."""
     cg, pool = await _ready()
-    b = await brief(cg, task, pool, max_items=max_items)
+    b = await brief(cg, task, since_filter(pool, since or None), max_items=max_items)
     return b.render(max_items)
 
 

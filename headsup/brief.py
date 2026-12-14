@@ -54,7 +54,8 @@ class Briefing:
         for i, it in enumerate(self.items[:max_items], 1):
             c = it.change
             lines.append(
-                f"{i}. [{c.state}] {c.team}: {c.title} ({c.key}{', ' + c.author if c.author else ''})"
+                f"{i}. [{c.state}{', ' + c.when[:10] if c.when else ''}] {c.team}: {c.title} "
+                f"({c.key}{', ' + c.author if c.author else ''})"
             )
             if it.symbols:
                 lines.append(f"   changes: {', '.join(it.symbols[:4])}")

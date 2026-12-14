@@ -124,6 +124,9 @@ class CodeGraph:
                     hit = True
             if not hit:
                 s.unresolved.append(tok)
+        # "html.py" is not missing when "django/utils/html.py" in the same text resolved
+        found_files = [i[5:] for i in s.ids if i.startswith("file:")]
+        s.unresolved = [t for t in s.unresolved if not any(f.endswith("/" + t) for f in found_files)]
         if prose_names:
             # Plain words that are exactly a function/class name in the code (e.g. "the slugify helper").
             for w in set(re.findall(r"\b[a-z][a-z0-9_]{5,}\b", text)) - PROSE_STOP:

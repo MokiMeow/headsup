@@ -1,6 +1,6 @@
 """HeadsUp command line.
 
-  python -m headsup.cli brief "task text" [--store hydradb|sqlite] [--changes file.json] [--json]
+  python -m headsup.cli brief "task text" [--store hydradb|sqlite] [--since YYYY-MM-DD] [--changes file.json] [--json]
   python -m headsup.cli impact django/utils/text.py:slugify [--store ...]
 """
 from __future__ import annotations
@@ -11,7 +11,7 @@ import json
 import sys
 
 from .brief import brief
-from .changes import graph_pool, json_pool, stale_pool
+from .changes import graph_pool, json_pool, since, stale_pool
 from .codegraph import CodeGraph
 from .store import open_graph
 
@@ -22,12 +22,13 @@ async def _brief(args: argparse.Namespace) -> int:
         cg = CodeGraph(graph)
         await cg.load()
         pool = json_pool(args.changes) if args.changes else (await graph_pool(graph) or stale_pool())
+        pool = since(pool, args.since)
         b = await brief(cg, args.task, pool, max_items=args.max)
         if args.json:
             print(json.dumps({
                 "task": b.task, "seconds": round(b.seconds, 2), "seeds": b.seeds[:20], "unresolved": b.unresolved,
                 "items": [{"key": it.change.key, "title": it.change.title, "team": it.change.team,
-                           "state": it.change.state, "score": round(it.score, 2), "files": it.files,
+                           "state": it.change.state, "when": it.change.when, "score": round(it.score, 2), "files": it.files,
                            "symbols": it.symbols, "why": it.why} for it in b.items],
                 "suppressed": b.suppressed,
             }, indent=2))
@@ -64,6 +65,7 @@ def main() -> int:
     b.add_argument("--store", default="hydradb", choices=["hydradb", "sqlite"])
     b.add_argument("--changes")
     b.add_argument("--max", type=int, default=5)
+    b.add_argument("--since", help="only changes on or after this date, e.g. the day you went on leave")
     b.add_argument("--json", action="store_true")
     i = sub.add_parser("impact")
     i.add_argument("symbol", help="path:name, e.g. django/utils/text.py:slugify")

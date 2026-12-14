@@ -10,3 +10,7 @@ dist/
 eval/layer4/inputs_*/
 eval/layer4/gold_*/
 
+
+.venv-gpu/
+data/emb_cache/
+

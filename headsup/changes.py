@@ -46,6 +46,9 @@ async def graph_pool(g) -> list[Change]:
         res = await g.neighbors(e.id, depth=1, direction="out", types=["TOUCHES", "OWNED_BY"], limit=1000)
         targets: dict[str, set[str]] = {}
         team = "unknown team"
+        # When the change happened, from SelfGraph's own event time on its TOUCHES relations.
+        times = [r.event_time for r in res.relations if r.type == "TOUCHES" and r.event_time]
+        when = max(times).date().isoformat() if times else ""
         for nb in res.neighbors:
             ent = nb.entity
             if ent.type == "Team":
@@ -55,7 +58,8 @@ async def graph_pool(g) -> list[Change]:
                 targets.setdefault(path, set()).add(ent.id)
         props = e.properties or {}
         out.append(Change(key=e.name, title=str(props.get("title", e.name)), patch="", team=team,
-                          state=str(props.get("state", "merged")), targets=targets, entity_id=e.id))
+                          state=str(props.get("state", "merged")), targets=targets, entity_id=e.id,
+                          when=when))
     out.sort(key=lambda c: c.key)
     return out
 
@@ -63,3 +67,10 @@ async def graph_pool(g) -> list[Change]:
 def json_pool(path: str | Path) -> list[Change]:
     rows = json.loads(Path(path).read_text(encoding="utf-8"))
     return [Change(**r) for r in rows]
+
+
+def since(pool: list[Change], day: str | None) -> list[Change]:
+    """Only the changes dated on or after `day` (YYYY-MM-DD): "what changed while I was away"."""
+    if not day:
+        return pool
+    return [c for c in pool if c.when and c.when[:10] >= day]
