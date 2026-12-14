@@ -8,11 +8,11 @@ from selfgraph import SelfGraph
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def open_graph(store: str = "hydradb", namespace: str = "django") -> SelfGraph:
+def open_graph(store: str = "hydradb", namespace: str = "django", sqlite_file: str = "headsup.sqlite") -> SelfGraph:
     if store == "sqlite":
         from selfgraph import SQLiteStore
 
-        return SelfGraph(SQLiteStore(str(ROOT / "data" / "headsup.sqlite")), namespace=namespace)
+        return SelfGraph(SQLiteStore(str(ROOT / "data" / sqlite_file)), namespace=namespace)
     from selfgraph import HydraDBStore
 
     token = (ROOT / ".hydradb" / "auth-token").read_text(encoding="utf-8").strip()
