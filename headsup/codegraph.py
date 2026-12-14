@@ -62,6 +62,7 @@ class CodeGraph:
         self.by_file: dict[str, set[str]] = defaultdict(set)  # path -> decl ids
         self.files: set[str] = set()
         self.names: dict[str, str] = {}  # entity id -> display name (SelfGraph ids are lowercase)
+        self.span: dict[str, tuple[int, int, str]] = {}  # entity id -> (first line, last line, signature)
         self._walk_cache: dict[str, dict[str, int]] = {}
 
     def short(self, entity_id: str) -> str:
@@ -73,6 +74,9 @@ class CodeGraph:
             async for e in self.g.entities.iterate(type=t):
                 _, path, qual = split_id(e.id)
                 self.names[e.id] = e.name
+                p = e.properties or {}
+                if "line" in p:
+                    self.span[e.id] = (int(p["line"]), int(p.get("end_line", p["line"])), str(p.get("signature", "")))
                 self.by_qual[qual.lower()].add(e.id)
                 self.by_name[qual.rsplit(".", 1)[-1].lower()].add(e.id)
                 self.by_file[path].add(e.id)

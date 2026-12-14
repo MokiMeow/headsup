@@ -6,3 +6,7 @@ __pycache__/
 .hydradb/
 node_modules/
 dist/
+
+eval/layer4/inputs_*/
+eval/layer4/gold_*/
+

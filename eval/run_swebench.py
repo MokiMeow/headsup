@@ -31,10 +31,27 @@ IGNORE = ["tests/", "docs/", "scripts/", "js_tests/", "extras/", "setup.py"]
 ARMS = ["bm25", "dense", "hybrid", "graph", "graph_control", "headsup", "headsup_control"]
 
 
-def instances() -> list[dict]:
+DEV_DATA = ROOT / "data" / "swebench_full"
+DEV_N = 40
+
+
+def instances(split: str = "lite") -> list[dict]:
     import pyarrow.parquet as pq
 
-    rows = [r for r in pq.read_table(DATA).to_pylist() if r["repo"] == "django/django"]
+    if split == "lite":
+        rows = [r for r in pq.read_table(DATA).to_pylist() if r["repo"] == "django/django"]
+    else:
+        # Dev set: SWE-bench (full) test instances from django that are NOT in Lite and fix one file.
+        # A fixed, deterministic pick: every k-th by instance_id. Used only to design the re-ranker.
+        lite = {r["instance_id"] for r in pq.read_table(DATA).to_pylist()}
+        full = []
+        for f in sorted(DEV_DATA.rglob("test-*.parquet")):
+            full += [r for r in pq.read_table(f).to_pylist() if r["repo"] == "django/django"]
+        pool = sorted((r for r in full if r["instance_id"] not in lite
+                       and len(set(re.findall(r"^diff --git a/(\S+)", r["patch"], re.M))) == 1),
+                      key=lambda r: r["instance_id"])
+        step = max(1, len(pool) // DEV_N)
+        rows = pool[::step][:DEV_N]
     for r in rows:
         r["gold"] = sorted(set(re.findall(r"^diff --git a/(\S+)", r["patch"], re.M)))
     return sorted(rows, key=lambda r: (r["created_at"], r["instance_id"]))
@@ -46,12 +63,24 @@ def is_candidate(path: str) -> bool:
     return not any(seg in path for seg in ("/tests/", "/js_tests/")) and not path.startswith("django/tests/")
 
 
-def checkout(sha: str) -> dict[str, str]:
-    if not WT.exists():
-        subprocess.run(["git", "worktree", "add", "--detach", str(WT), sha], cwd=DJANGO, check=True,
+def checkout(sha: str, wt: Path) -> dict[str, str]:
+    if not wt.exists():
+        subprocess.run(["git", "worktree", "add", "--detach", str(wt), sha], cwd=DJANGO, check=True,
                        capture_output=True)
-    subprocess.run(["git", "checkout", "-f", "--detach", sha], cwd=WT, check=True, capture_output=True)
-    out = subprocess.run(["git", "ls-tree", "-r", "HEAD", "django"], cwd=WT, check=True, capture_output=True,
+    for attempt in range(4):  # the clone is blobless: checkout fetches blobs over the network
+        r = subprocess.run(["git", "checkout", "-f", "--detach", sha], cwd=wt, capture_output=True, text=True)
+        if r.returncode == 0:
+            break
+        (wt / ".git").exists() and None
+        lock = Path(subprocess.run(["git", "rev-parse", "--git-dir"], cwd=wt, capture_output=True,
+                                   text=True).stdout.strip()) / "index.lock"
+        if not lock.is_absolute():
+            lock = wt / lock
+        lock.unlink(missing_ok=True)
+        time.sleep(5 * (attempt + 1))
+    else:
+        raise RuntimeError(f"checkout {sha} failed: {r.stderr[-300:]}")
+    out = subprocess.run(["git", "ls-tree", "-r", "HEAD", "django"], cwd=wt, check=True, capture_output=True,
                          text=True).stdout
     files = {}
     for line in out.splitlines():
@@ -62,7 +91,8 @@ def checkout(sha: str) -> dict[str, str]:
 
 
 class Dense:
-    def __init__(self):
+    def __init__(self, wt: Path):
+        self.wt = wt
         import numpy as np
         from fastembed import TextEmbedding
 
@@ -76,7 +106,7 @@ class Dense:
         if todo:
             texts, owners = [], []
             for p, b in todo:
-                text = (WT / p).read_text(encoding="utf-8", errors="replace")
+                text = (self.wt / p).read_text(encoding="utf-8", errors="replace")
                 for ch in chunk_words(text):
                     texts.append(f"{p}\n{ch}")
                     owners.append(b)
@@ -110,27 +140,29 @@ def full_rank(scores: dict[str, float], files: list[str]) -> list[str]:
     return sorted(scored, key=lambda f: (-scores[f], f)) + rest
 
 
-async def run(store: str, limit: int | None) -> None:
+async def run(store: str, limit: int | None, split: str = "lite") -> None:
     from rank_bm25 import BM25Okapi
 
     OUT.mkdir(parents=True, exist_ok=True)
-    res_path = OUT / f"swebench_{store}_per_instance.jsonl"
+    tag = "" if split == "lite" else "_dev"
+    res_path = OUT / f"swebench{tag}_{store}_per_instance.jsonl"
+    wt = WT if split == "lite" else ROOT / "vendor" / "swe-wt-dev"
     done = set()
     if res_path.exists():
         done = {json.loads(l)["instance_id"] for l in res_path.read_text(encoding="utf-8").splitlines() if l.strip()}
-    insts = instances()
+    insts = sorted(instances(split), key=lambda r: (r["created_at"], r["instance_id"]))
     if limit:
         insts = insts[:limit]
-    dense = Dense()
-    g = open_graph(store, namespace="swebench", sqlite_file="swebench.sqlite")
+    dense = Dense(wt)
+    g = open_graph(store, namespace=f"swebench{tag}", sqlite_file=f"swebench{tag}.sqlite")
     try:
         for n, inst in enumerate(insts, 1):
             if inst["instance_id"] in done:
                 continue
             t0 = time.perf_counter()
-            blobs = checkout(inst["base_commit"])
+            blobs = checkout(inst["base_commit"], wt)
             t_idx = time.perf_counter()
-            rep = await g.code.index(str(WT), languages=["python"], ignore=IGNORE, limits={"files": 3000})
+            rep = await g.code.index(str(wt), languages=["python"], ignore=IGNORE, limits={"files": 3000})
             index_s = time.perf_counter() - t_idx
             changed = sum(1 for f in rep.files if f.status in ("added", "updated", "removed"))
             files = sorted(blobs)
@@ -138,7 +170,7 @@ async def run(store: str, limit: int | None) -> None:
             text = inst["problem_statement"]
 
             t = time.perf_counter()
-            docs = [tokenize(p + "\n" + (WT / p).read_text(encoding="utf-8", errors="replace")) for p in files]
+            docs = [tokenize(p + "\n" + (wt / p).read_text(encoding="utf-8", errors="replace")) for p in files]
             bm = BM25Okapi(docs)
             s_bm = dict(zip(files, bm.get_scores(tokenize(text))))
             r_bm = rank_from_scores(files, s_bm)
@@ -158,8 +190,10 @@ async def run(store: str, limit: int | None) -> None:
             seed_files = {split_id(i)[1] for i in sids}
             d_walk = await cg.walk(sids, traverse=True)
             d_ctrl = await cg.walk(sids, traverse=False)
-            r_gr = full_rank(graph_file_scores(cg, d_walk, seed_files, fset), files)
-            r_gc = full_rank(graph_file_scores(cg, d_ctrl, seed_files, fset), files)
+            s_gr = graph_file_scores(cg, d_walk, seed_files, fset)
+            s_gc = graph_file_scores(cg, d_ctrl, seed_files, fset)
+            r_gr = full_rank(s_gr, files)
+            r_gc = full_rank(s_gc, files)
             t_gr = time.perf_counter() - t
             ranks = {"bm25": r_bm, "dense": r_de, "hybrid": r_hy, "graph": r_gr, "graph_control": r_gc,
                      "headsup": rrf(r_hy, r_gr), "headsup_control": rrf(r_hy, r_gc)}
@@ -169,6 +203,10 @@ async def run(store: str, limit: int | None) -> None:
                 "gold_in_corpus": bool(gold),
                 "rank": {a: (min(r.index(f) for f in gold) + 1 if gold else None) for a, r in ranks.items()},
                 "top5": {a: r[:5] for a, r in ranks.items()},
+                # For the re-ranker designed on the dev set (not a preregistered arm): raw inputs.
+                "hybrid_top20": r_hy[:20],
+                "graph_scores": {f: round(v, 4) for f, v in s_gr.items() if v > 0},
+                "graph_control_scores": {f: round(v, 4) for f, v in s_gc.items() if v > 0},
                 "seeds": len(sids), "seed_sources": {s: sum(1 for v in seeds.ids.values() if v == s)
                                                      for s in set(seeds.ids.values())},
                 "unresolved": len(seeds.unresolved), "files": len(files), "changed_files": changed,
@@ -224,8 +262,9 @@ if __name__ == "__main__":
     ap.add_argument("cmd", choices=["run", "report"])
     ap.add_argument("--store", default="sqlite", choices=["sqlite", "hydradb"])
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--split", default="lite", choices=["lite", "dev"])
     a = ap.parse_args()
     if a.cmd == "run":
-        asyncio.run(run(a.store, a.limit))
+        asyncio.run(run(a.store, a.limit, a.split))
     else:
         report(a.store)
