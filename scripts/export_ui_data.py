@@ -121,7 +121,8 @@ def main() -> None:
             "prompt_tail": tail(t["prompt"], 14), "groundtruth": t["groundtruth"].strip(), "pred": pred, "em": em,
             "vector_ctx": head_lines(t["vector"].split("repo:", 1)[-1], 28),
             "graph_ctx": head_lines(graph_part, 28), "receiver": ctx["info"].get("receiver", ""),
-            "target": ctx["info"].get("target", ""), "budget": ctx["budget"],
+            "target": ctx["info"].get("target", ""), "budget": ctx["budget"], "graph_tokens": ctx.get("graph_tokens", 0),
+            "featured": tid == "project_cc_python/2236",
         })
     out = {"summary": {k: res["arms"][k] for k in res["arms"]}, "test": res["tests"]["headsup vs vector"],
            "sensitivity": res.get("sensitivity", {}), "n_tasks": len(ids), "cases": cases}
