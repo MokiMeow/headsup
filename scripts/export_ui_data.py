@@ -83,7 +83,7 @@ def facts(res: dict, live: dict) -> dict:
                "tests": l1_tests, "hydradb_headsup": l1h["arms"]["headsup"]},
         "l2": l2,
         "live": {"repo": live["repo"], "open_prs": live["open_prs"], "pairs": len(live["collisions"]),
-                 "hidden": live["hidden_collisions"]},
+                 "hidden": live["hidden_collisions"], "review": live.get("review")},
         "l4": l4_facts(),
         "published": PUBLISHED,
         "unit_tests": n_tests,

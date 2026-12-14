@@ -38,7 +38,7 @@ Who pays and why: [`docs/business.md`](docs/business.md).
 ## Live PR scan
 
 We scanned 47 open PRs on SelfGraph (166 overlapping pairs) with `python scripts/live_repo.py hydra-db/selfgraph`.
-HeadsUp found 22 pairs of open PRs linked only by a call, construct or inherit edge with no shared source file.
+HeadsUp found 22 pairs of open PRs linked only by a call, construct or inherit edge with no shared source file. A manual review of both diffs for all 22 found 0 real risks, 2 worth a look and 20 harmless ([review](docs/live/hidden-pairs-review.md)), so these are leads, not warnings to act on blindly.
 For example, PR #1362 changed `check_settings`, which calls `as_input` in PR #1439.
 The 85 s included fetching PRs, indexing, ingesting changes and comparing pairs.
 A recount found that the scanner missed some edits to different functions in the same file.

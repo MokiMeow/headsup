@@ -45,7 +45,7 @@ Back to the other use for that graph. In a [live scan of SelfGraph's open pull r
 
 But `check_settings` calls `as_input`. If I'm working on the caller, I'd read the change to validation errors in the other PR before deciding how to handle them.
 
-HeadsUp found 22 pairs of open PRs linked only by a call, construct or inherit edge with no shared source file. The 85 s included fetching PRs, indexing, ingesting changes and comparing pairs. I didn't test those merges.
+HeadsUp found 22 pairs of open PRs linked only by a call, construct or inherit edge with no shared source file. A manual review of both diffs for all 22 found 0 real risks, 2 worth a look and 20 harmless ([review](live/hidden-pairs-review.md)), so these are leads, not warnings to act on blindly. The 85 s included fetching PRs, indexing, ingesting changes and comparing pairs. I didn't test those merges.
 
 When I paste a ticket into Change Radar, the pre-flight briefing shows which other teams' changes reach my task. I can see the owner and follow the call path. With the graph loaded, briefings took under 2 s in our saved examples. They use no model calls.
 

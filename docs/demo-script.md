@@ -37,7 +37,7 @@ In Claude Code, use the `headsup` stdio server running `.venv\Scripts\python.exe
 
 ## 0:35 to 0:50 | From a definition to a pull request
 
-**Screen** Show the [live SelfGraph snapshot](live/hydra-db-selfgraph.md). Highlight PR #1362 and PR #1439. Point to the authors, then trace `check_settings` to `as_input`. Caption the row with `22 pairs of open PRs linked only by a call, construct or inherit edge with no shared source file`.
+**Screen** Show the [live SelfGraph snapshot](live/hydra-db-selfgraph.md). Highlight PR #1362 and PR #1439. Point to the authors, then trace `check_settings` to `as_input`. Caption the row with `22 pairs of open PRs linked only by a call, construct or inherit edge with no shared source file`. A manual review of both diffs for all 22 found 0 real risks, 2 worth a look and 20 harmless ([review](live/hidden-pairs-review.md)), so these are leads, not warnings to act on blindly.
 
 **Say** "The same engine can tell me who's changing code I depend on. Here, check settings calls as input. Different files, different authors. I'd read both PRs before assuming anything breaks."
 

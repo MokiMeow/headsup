@@ -35,7 +35,7 @@ Paste a ticket into Change Radar or call [`preflight` over MCP](../headsup/mcp_s
 
 ## What the briefing finds
 
-In a [live scan of SelfGraph](live/hydra-db-selfgraph.md), PR #1362 changed `check_settings`. It calls `as_input`, which PR #1439 changed in a different file. The scan found 22 pairs of open PRs linked only by a call, construct or inherit edge with no shared source file. The 85 s included fetching PRs, indexing, ingesting changes and comparing pairs. These are leads for review. We didn't test those merges.
+In a [live scan of SelfGraph](live/hydra-db-selfgraph.md), PR #1362 changed `check_settings`. It calls `as_input`, which PR #1439 changed in a different file. The scan found 22 pairs of open PRs linked only by a call, construct or inherit edge with no shared source file. A manual review of both diffs for all 22 found 0 real risks, 2 worth a look and 20 harmless ([review](live/hidden-pairs-review.md)), so these are leads, not warnings to act on blindly. The 85 s included fetching PRs, indexing, ingesting changes and comparing pairs. These are leads for review. We didn't test those merges.
 
 **Layer 1.** In the original SQLite run on 205 STALE Django PRs, adding the graph to hybrid search raised precision@5 by 8.7 points. The primary measure, recall@5, rose 2.7 points (95% CI -0.8 to +6.1). That result was inconclusive. The original SQLite run had 31.62% recall@5. The corrected run had 30.82% on both SQLite and HydraDB. We scored shared files and simulated teams from Django app paths.
 

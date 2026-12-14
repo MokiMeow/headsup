@@ -49,7 +49,7 @@ In the corrected Layer 1 run, [HydraDB](../eval/results/layer1_hydradb_v2fix.jso
 
 ### Are the live SelfGraph overlaps confirmed conflicts?
 
-We didn't test those merges. The [live scan](live/hydra-db-selfgraph.md) found 22 pairs of open PRs linked only by a call, construct or inherit edge with no shared source file. The 85 s included fetching PRs, indexing, ingesting changes and comparing pairs. For example, `check_settings` in PR #1362 calls `as_input` in PR #1439. The authors can review that call together.
+We didn't test those merges. The [live scan](live/hydra-db-selfgraph.md) found 22 pairs of open PRs linked only by a call, construct or inherit edge with no shared source file. A manual review of both diffs for all 22 found 0 real risks, 2 worth a look and 20 harmless ([review](live/hidden-pairs-review.md)), so these are leads, not warnings to act on blindly. The 85 s included fetching PRs, indexing, ingesting changes and comparing pairs. For example, `check_settings` in PR #1362 calls `as_input` in PR #1439. The authors can review that call together.
 
 The scan maps diffs to the current revision, so older branches can map poorly. It skips tests and docs. The SelfGraph report names real authors. We simulated Django teams from app paths.
 

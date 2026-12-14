@@ -504,7 +504,7 @@ function renderOverview() {
   const k = [
     ["Exact-match gain vs vector RAG", `${pts(t.em_diff)}<small>pts</small>`, "accent", fmtP(t.mcnemar_p), "Official CrossCodeEval test split", `${t.wins} wins, ${t.losses} losses on ${F.l6.n} tasks`, "#bench"],
     ["Graph retrieval latency", `${lat.median}<small>ms</small>`, "", "no LLM", "Median per question after indexing", `p95 ${lat.p95} ms, same token budget as vector RAG`, "#bench"],
-    ["Collisions only a graph sees", `${F.live.hidden}<small>of ${F.live.pairs}</small>`, "", "live", `Open PRs on ${esc(F.live.repo)}`, "Linked by a call edge, no shared file", "#radar"],
+    ["Collisions only a graph sees", `${F.live.hidden}<small>of ${F.live.pairs}</small>`, "", "live", `Open PRs on ${esc(F.live.repo)}`, F.live.review ? `Reviewed by hand: ${F.live.review.look} worth a look, ${F.live.review.harmless} harmless` : "Linked by a code edge, no shared file", "#radar"],
     ["Merges that pass with a briefing", `${l2.headsup.merged_pass}<small>of ${n2}</small>`, "", `from ${l2.blind.merged_pass}`, "Agent pilot on STALE tasks", `Vector briefing: ${l2.vector.merged_pass} of ${l2.vector.runs}`, "#bench"],
   ];
   $("#kpis").innerHTML = k.map(([l, v, cls, b, f1, f2, go]) => `<div class="card kpi"><div class="lbl">${l}<span class="badge ${cls}" style="margin-left:auto">${b}</span></div><div class="val">${v}</div><div class="f1">${f1}</div><div class="f2">${f2}</div><a class="src" href="${go}">Source: ${go === "#radar" ? "collision radar" : "benchmarks"} &rarr;</a></div>`).join("");
@@ -648,7 +648,7 @@ function drawRadar(svg, W, H, R, labels) {
 function renderRadar() {
   const L = LD; if (!L) { $("#rd-lede").textContent = "No live report found."; return; }
   $("#n-rd").textContent = L.collisions.length; $("#rc-all").textContent = L.collisions.length; $("#rc-h").textContent = L.hidden_collisions;
-  $("#rd-lede").innerHTML = `Read-only run on <b>${esc(L.repo)}</b> at <code>${esc(L.head.slice(0, 8))}</code>: ${L.open_prs} open PRs, ${L.prs_with_code} edit indexed code. <b>${L.collisions.length}</b> pairs overlap; <b>${L.hidden_collisions}</b> share no source file and are joined only by a call, construct or inherit edge, so a file-overlap check misses them. An overlap means "read the other PR first", not a proven conflict. The whole scan (fetch, index, ingest, compare) took ${L.seconds}s.`;
+  $("#rd-lede").innerHTML = `Read-only run on <b>${esc(L.repo)}</b> at <code>${esc(L.head.slice(0, 8))}</code>: ${L.open_prs} open PRs, ${L.prs_with_code} edit indexed code. <b>${L.collisions.length}</b> pairs overlap; <b>${L.hidden_collisions}</b> share no source file and are joined only by a call, construct or inherit edge, so a file-overlap check misses them. An overlap means "read the other PR first", not a proven conflict. We reviewed both diffs for all ${L.hidden_collisions} hidden pairs by hand: ${L.review ? `${L.review.real} real risks, ${L.review.look} worth a look, ${L.review.harmless} harmless` : "see docs/live/hidden-pairs-review.md"}. The whole scan (fetch, index, ingest, compare) took ${L.seconds}s.`;
   drawRadar($("#net"), 560, 560, 220, true);
   $$("#net .e").forEach((e) => e.onclick = () => selPair(+e.dataset.i));
   $$("#net .pr").forEach((n) => n.onclick = () => { const i = L.collisions.findIndex((c) => c.a === n.dataset.p || c.b === n.dataset.p); if (i >= 0) selPair(i); });
