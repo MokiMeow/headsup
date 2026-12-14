@@ -46,3 +46,15 @@ cross-file context. Used only to design the graph context on dev.
 Results are reported whatever they show. No task is dropped after scoring.
 
 ## Change log
+- 2026-12-14 22:05 IST, **design frozen on dev100, before any test context or any LLM call**:
+  - Dev fixes to the graph context (general, not per task): render a module outline when the cursor follows a
+    module; use the prompt's known type for `self.x.`; never exceed the token budget.
+  - Dev retrieval proxy (mean share of ground-truth identifiers present): official vector 0.441, graph only
+    0.377, graph + vector 0.544 (better than vector on 27 dev tasks, worse on 9). Shares tried on dev:
+    0.25 0.521, 0.33 0.531, 0.5 0.544, 0.67 0.542; 0.5 chosen as the best.
+  - **Arms are now:** `headsup` (primary) = graph definitions take up to 50% of the per-task budget and the
+    official vector chunks fill the rest in their released order (same total o200k budget as `vector`);
+    `graph_only` (secondary) = graph definitions alone at the full budget; `vector`; `none`.
+  - Primary test unchanged: EM, `headsup` vs `vector`, paired bootstrap and exact McNemar.
+  - Because `headsup` reuses the vector arm's top chunks, the comparison measures whether graph-chosen
+    definitions are worth more than the vector retriever's lowest-ranked half of the budget.
