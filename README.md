@@ -141,7 +141,11 @@ on black and pydantic, 250 merged PRs each, against hybrid vector search on the 
 
 Points over hybrid, 95% bootstrap CI; bold is significant. v2 wins the preregistered primary metric on both (v1 won it on pydantic only).
 pydantic is a clean hold-out; black's v1 numbers were seen before the v2 rule was written, so black tests the frozen v2 with prior knowledge of v1.
-The runner scores all three v2 candidates everywhere; only v2_flat was selected and only it is reported. v1 stays the result of record for Django; the [cross-repo table](eval/results/layer1_all_repos.json)
+The runner scores all three v2 candidates everywhere; only v2_flat was selected and only it is reported.
+**Where the gain comes from.** With the call-graph walk turned off (code-graph seeds only), v2 does as well or slightly
+better on all four repositories ([ablation](eval/results/layer1_v2_walk_ablation.json), declared before it ran). The
+gain comes from SelfGraph's code entities, which map task text onto the real functions, classes and files, not from
+multi-hop traversal. The same holds on CrossCodeEval, where the edge step off scored 49.25% vs 49.0%. v1 stays the result of record for Django; the [cross-repo table](eval/results/layer1_all_repos.json)
 has every arm. <!-- sentry --> Sentry, a company's production monorepo, is the third held-out repository; its run is in progress.
 
 ### Layer 2: does a briefing stop a coding agent from breaking the merge? (STALE, 12 tasks, 36 agent runs)

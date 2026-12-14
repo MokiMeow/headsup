@@ -51,3 +51,8 @@ metadata hashes and the manifest are committed; `scripts/fetch_l1_repo.py --repo
   (paired bootstrap, same settings). Question: does following graph edges add anything to v2? Reported whatever the
   outcome. Also fixed after review: the runner scores every v2 candidate on every repository; only v2_flat was
   selected, and only its held-out numbers are reported as results.
+- Ablation result (eval/results/layer1_v2_walk_ablation.json): v2_flat minus v2_flat_control, recall@5 / nDCG@10 points:
+  Django -1.5 / -0.4, pytest -0.6 / -0.8, black +0.1 / -0.8, pydantic -0.2 / -0.3. The walk adds nothing and slightly
+  hurts in places. v2's gain over hybrid comes from the code graph's entities (task text mapped onto real functions,
+  classes and files), not from following call edges. v2_flat stays the reported configuration; no new variant is
+  selected from this.

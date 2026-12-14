@@ -21,8 +21,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-IGNORE = ["tests/", "test/", "docs/", "examples/", "benchmarks/", "node_modules/", "dist/", "build/", ".venv/", "vendor/"]
+IGNORE = ["tests/", "test/", "docs/", "examples/", "benchmarks/", "node_modules/", "dist/", "build/", ".venv/", "vendor/",
+          "profiling/", "fixtures/"]
 WINDOW, STRIDE, QUERY_LINES, TOP_K = 10, 5, 10, 10
+MAX_FILE_BYTES = 200_000  # larger .py files are almost always generated data; not worth embedding
 _graphs: dict[str, object] = {}
 _chunks: dict[str, tuple[list[tuple[str, str]], object]] = {}
 _model = None
@@ -69,7 +71,7 @@ def repo_chunks(repo: Path) -> tuple[list[tuple[str, str]], object]:
         items: list[tuple[str, str]] = []
         for f in sorted(repo.rglob("*.py")):
             rel = f.relative_to(repo).as_posix()
-            if _ignored(rel):
+            if _ignored(rel) or f.stat().st_size > MAX_FILE_BYTES:
                 continue
             try:
                 text = f.read_text(encoding="utf-8")
