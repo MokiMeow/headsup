@@ -452,7 +452,7 @@ def restore_gold(dest, split="lite", needed=None):
             target = dest / f"{iid}.json"
             if target.exists() or (needed is not None and iid not in needed):
                 continue
-            tree = Path(tmp) / iid
+            tree = (Path(tmp) / iid).resolve()
             # SelfGraph fixes can add files that did not exist in the base tree.
             if split == "sgloc":
                 present = git("ls-tree", "-r", "--name-only", item["base_commit"], "--", *item["gold"],
