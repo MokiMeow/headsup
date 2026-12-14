@@ -363,6 +363,73 @@ async def build_graph_arm(cg: CodeGraph, corpus: Corpus, issue: str, anc, order:
     return pk, info
 
 
+async def build_v2_arm(cg: CodeGraph, corpus: Corpus, issue: str, anc, order: list[int], budget: int,
+                       annotate: bool) -> tuple[Packer, dict]:
+    """HeadsUp v2 (eval/PREREG_V2.md): the graph re-ranks the vector order instead of taking a fixed share.
+
+    Graph rank: anchors, then 1-hop neighbours of anchors, then 1-hop neighbours of the top-5 vector units
+    (each neighbour list by BM25 relevance). Final order: RRF(vector rank, graph rank), k=60. With `annotate`,
+    each shown unit that is a graph entity carries one line naming what it calls and what calls it.
+    """
+    K = 60
+    q_bm = corpus.bm25_scores(issue)
+    vrank = {i: r for r, i in enumerate(order)}
+
+    def unit_entity(i: int) -> str | None:
+        u = corpus.cur_units[i]
+        if u.kind == "module":
+            return None
+        e = entity_at(cg, u.path, u.a) or entity_at(cg, u.path, u.b)
+        return e if e and live_unit(cg, corpus, e) == i else None
+
+    async def hop(i: int, eid: str | None) -> list[int]:
+        eid = eid or unit_entity(i)
+        if not eid:
+            return []
+        js = {live_unit(cg, corpus, other) for _, other, _ in await edges_of(cg, corpus, eid)}
+        return sorted((j for j in js if j is not None), key=lambda j: (-float(q_bm[j]), j))
+
+    glist: list[int] = []
+    for i, _, _ in anc:
+        if i not in glist:
+            glist.append(i)
+    for i, eid, _ in anc:
+        for j in await hop(i, eid):
+            if j not in glist:
+                glist.append(j)
+    for i in order[:5]:
+        for j in await hop(i, None):
+            if j not in glist:
+                glist.append(j)
+    grank = {i: r for r, i in enumerate(glist)}
+    cand = set(vrank) | set(grank)
+    fused = sorted(cand, key=lambda i: (-(1 / (K + vrank[i]) if i in vrank else 0) - (1 / (K + grank[i]) if i in grank else 0), i))
+    pk = Packer(budget)
+    files = []
+    for i in fused:
+        if corpus.cur_units[i].path not in files:
+            files.append(corpus.cur_units[i].path)
+        if len(files) >= SKELETON_FILES:
+            break
+    add_skeletons(pk, corpus, files)
+    info = {"graph_ranked": len(glist), "annotated": 0}
+    for i in fused:
+        if pk.budget - pk.used < 60:
+            break
+        extra = ""
+        if annotate:
+            eid = unit_entity(i)
+            if eid:
+                es = await edges_of(cg, corpus, eid)
+                outs = sorted({cg.short(o) for t, o, _ in es if t.startswith(cg.short(eid) + " ")})[:4]
+                ins = sorted({cg.short(o) for t, o, _ in es if not t.startswith(cg.short(eid) + " ")})[:4]
+                if outs or ins:
+                    extra = "# graph:" + (f" uses {', '.join(outs)};" if outs else "") + (f" used by {', '.join(ins)}" if ins else "")
+        if add_unit(pk, corpus, i, extra=extra) and extra:
+            info["annotated"] += 1
+    return pk, info
+
+
 def presence(pk: Packer, corpus: Corpus, gold: dict[str, list[dict]]) -> dict:
     shown = [corpus.cur_units[i] for i in pk.units]
     files = {u.path for u in shown}
@@ -378,21 +445,27 @@ def presence(pk: Packer, corpus: Corpus, gold: dict[str, list[dict]]) -> dict:
             "gold_functions": fn_total, "gold_functions_present": fn_present, "tokens": pk.used}
 
 
-async def main(split: str, store: str, limit: int | None, budget: int, share: float, shard: str = "0/1") -> None:
-    tag = f"{split}_{store}"
+async def main(split: str, store: str, limit: int | None, budget: int, share: float, shard: str = "0/1",
+               v2: bool = False, ids: str | None = None) -> None:
+    tag = f"{split}_{store}" + ("_v2" if v2 else "")
     in_dir, gold_dir = OUT / f"inputs_{tag}", OUT / f"gold_{tag}"
     in_dir.mkdir(parents=True, exist_ok=True)
     gold_dir.mkdir(parents=True, exist_ok=True)
     k, n_sh = (int(x) for x in shard.split("/"))
     sfx = "" if k == 0 else f"-s{k}"  # shard 0 keeps the original worktree and graph file
-    wt = ROOT / "vendor" / f"ctx-wt-{split}{sfx}"
+    wt = ROOT / "vendor" / f"ctx-wt-{split}{'-v2' if v2 else ''}{sfx}"
     SPLIT["repo"] = "selfgraph" if split == "sgloc" else "django"
     insts = sorted(instances(split), key=lambda r: (r["created_at"], r["instance_id"]))
     if limit:
         insts = insts[:limit]
+    if ids:
+        keep = set(json.loads(Path(ids).read_text(encoding="utf-8")) if ids.endswith(".json") and not ":" in Path(ids).name else [])
+        if ids.endswith("v2_split.json"):
+            keep = set(json.loads(Path(ids).read_text(encoding="utf-8"))[V2_PART])
+        insts = [r for r in insts if r["instance_id"] in keep]
     insts = insts[k::n_sh]  # shards only split the work; every context is built the same way
     corpus = Corpus(wt)
-    g = open_graph(store, namespace=f"ctx_{split}", sqlite_file=f"ctx_{split}{sfx}.sqlite")
+    g = open_graph(store, namespace=f"ctx_{split}", sqlite_file=f"ctx_{split}{'_v2' if v2 else ''}{sfx}.sqlite")
     try:
         for n, inst in enumerate(insts, 1):
             dest = in_dir / f"{inst['instance_id']}.json"
@@ -437,13 +510,20 @@ async def main(split: str, store: str, limit: int | None, budget: int, share: fl
             packers = {"vector": pv}
             hinfo = {}
             t_graph = 0.0
-            for s in (SHARES if split == "dev" or FROZEN_SHARE is None else (FROZEN_SHARE,)):
+            for s in (() if v2 else (SHARES if split == "dev" or FROZEN_SHARE is None else (FROZEN_SHARE,))):
                 t = time.perf_counter()
                 ph, hinfo = await build_graph_arm(cg, corpus, issue, anc, order, budget, s, with_edges=True)
                 t_graph = time.perf_counter() - t
                 pn, _ = await build_graph_arm(cg, corpus, issue, anc, order, budget, s, with_edges=False)
                 contexts[f"headsup@{s}"], contexts[f"no_edges@{s}"] = ph.text(), pn.text()
                 packers[f"headsup@{s}"], packers[f"no_edges@{s}"] = ph, pn
+            if v2:
+                t = time.perf_counter()
+                pa, hinfo = await build_v2_arm(cg, corpus, issue, anc, order, budget, annotate=True)
+                t_graph = time.perf_counter() - t
+                pb, _ = await build_v2_arm(cg, corpus, issue, anc, order, budget, annotate=False)
+                contexts["headsup_v2"], contexts["headsup_v2_plain"] = pa.text(), pb.text()
+                packers["headsup_v2"], packers["headsup_v2_plain"] = pa, pb
             gold = gold_scopes(wt, inst["patch"])
             dest.write_text(json.dumps({"instance_id": inst["instance_id"], "issue": issue, "contexts": contexts}),
                             encoding="utf-8")
@@ -469,5 +549,9 @@ if __name__ == "__main__":
     ap.add_argument("--budget", type=int, default=BUDGET)
     ap.add_argument("--graph-share", type=float, default=0.5)
     ap.add_argument("--shard", default="0/1", help="k/n: build every n-th instance starting at k, own graph file")
+    ap.add_argument("--v2", action="store_true", help="build vector + HeadsUp v2 arms (eval/PREREG_V2.md)")
+    ap.add_argument("--part", choices=["dev", "heldout"], help="with --v2: which half of data/sgloc/v2_split.json")
     a = ap.parse_args()
-    asyncio.run(main(a.split, a.store, a.limit, a.budget, a.graph_share, a.shard))
+    V2_PART = a.part
+    asyncio.run(main(a.split, a.store, a.limit, a.budget, a.graph_share, a.shard, a.v2,
+                     str(ROOT / "data" / "sgloc" / "v2_split.json") if a.part else None))

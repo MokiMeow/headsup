@@ -16,3 +16,8 @@ v2 is a new version of the graph context, developed the way a method should be:
 - Reported whatever it shows.
 
 ## Change log
+- 2026-12-14 20:55 IST: v2 candidate (graph rank fused with vector rank by RRF k=60, with and without call-map
+  annotations) built on 85 of 212 dev instances. Mean gold-function presence: vector 0.735, v2 0.716, v2 plain
+  0.717; v2 has more gold functions than vector on 12 instances and fewer on 13. No gain on dev, so v2 was
+  stopped and **never scored on the held-out half**. We did not iterate further designs on dev, to avoid
+  tuning until something wins. The held-out half stays unused.
