@@ -1,5 +1,8 @@
 # MCP `cross_file_context` on take-two
 
+Recorded with the earlier graph-only version of the tool, before it switched to graph then vector; the timings
+below are for that version.
+
 Tools the server exposes: `preflight`, `cross_file_context`.
 
 Cursor: `coordinator/loop.py` line 100, right after `self.ledger.`.
