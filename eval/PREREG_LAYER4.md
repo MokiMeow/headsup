@@ -71,3 +71,15 @@ Contexts are built on SQLite for speed, then the graph arms are rebuilt on Hydra
 
 - 2026-12-14 19:40 IST: dev stopped at 20 of 40 instances (time). Rule applied by eval/choose_share.py: gold-function presence vector 0.758, headsup 0.767 / 0.783 / 0.808 at shares 0.33 / 0.5 / 0.67. **Frozen share: 0.67.**
 
+- 2026-12-14 19:45 IST: bug fixes from an independent read-only review (gpt-6.3-astra), before any Lite
+  inference: edges keep their real type and direction (an inheritance edge was printed as "calls"); every
+  graph entity used for an anchor, edge or neighbour must exist at the same line with the same name in the
+  checked-out snapshot (the graph is updated in place across commits that move backward in time); anchor order
+  is deterministic; traceback frames carry their entity so they get edges; in-memory caches are keyed by
+  (path, blob); context info records anchors, edges and neighbours actually included. Lite builds only the
+  frozen share. Runner: nonzero exits never count, outputs are schema-checked independently, retries keep both
+  attempts, missing runs score as misses, duplicates are counted and ignored, paths match strictly, medians are
+  true medians. All Lite contexts were rebuilt after these fixes; none had been sent to a model.
+- Gold disclosure: nested functions are labelled by their outermost function and inserted lines belong to the
+  scope of the line before them (both arms are graded the same way); 102 of 114 Lite instances have a gold
+  function. The Layer 3 diagnostic had 29 Lite instances saved before this protocol, not 28.
