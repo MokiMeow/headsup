@@ -9,6 +9,11 @@ text match, labelled as such. It runs on a
 [SelfGraph](https://github.com/hydra-db/selfgraph) code graph stored in [HydraDB](https://github.com/hydra-db/hydradb).
 No LLM is called to build a briefing: once the graph is loaded, a briefing takes about 1 to 4 seconds.
 
+**Headline result:** on the official CrossCodeEval test set (400 Python tasks), context chosen by the
+SelfGraph code graph raises exact-match code completion from **39.5% with the benchmark's own vector RAG to
+49.0%**, same LLM, same token budget (+9.5 points, 95% CI +5.8 to +13.3, 50 wins / 12 losses).
+[Details](#layer-6-headline-crosscodeeval-official-test-set-same-llm-graph-rag-beats-the-official-vector-rag).
+
 ```
 $ headsup brief "Add a text_preview(html, n) helper in django/utils/html.py, reusing strip_tags." --since 2025-09-01
 1. [merged, 2025-11-19] utils team: Fixed #36737 -- Escaped C1 control characters in escapejs. (PR #20183)
@@ -54,10 +59,39 @@ Full table: [`docs/live/hydra-db-selfgraph.md`](docs/live/hydra-db-selfgraph.md)
 
 ## Results
 Every protocol was committed before its scored run: `eval/PREREG.md`, `eval/PREREG_LAYER2.md`,
-`eval/PREREG_SWEBENCH.md`, `eval/PREREG_LAYER4.md`. Statistics are paired bootstrap, 10,000 resamples.
+`eval/PREREG_SWEBENCH.md`, `eval/PREREG_LAYER4.md`, `eval/PREREG_SGLOC.md`, `eval/PREREG_CCEVAL.md`.
+Statistics are paired bootstrap, 10,000 resamples, plus exact McNemar.
 
-### Layer 4 (headline): same LLM, vector RAG vs graph RAG, SWE-bench Lite
-LAYER4_RESULTS
+### Layer 6 (headline): CrossCodeEval official test set, same LLM, graph RAG beats the official vector RAG
+[CrossCodeEval](https://github.com/amazon-science/cceval) (NeurIPS 2023) asks a model to finish a line of
+code that depends on definitions in other files of the repository. It ships its own vector retrieval
+(OpenAI embeddings), which we use exactly as released. 400 Python test tasks (seeded sample, 211 repos),
+gpt-6.1-sol, identical prompt, and **the HeadsUp context gets exactly the same o200k token count as the
+official vector context, task by task**.
+
+| Context | Exact match | Edit similarity | Identifier match | Median input tokens | Median seconds |
+|---|---|---|---|---|---|
+| none (in-file only) | 0.268 | 74.9 | 0.312 | 21,356 | 6.4 |
+| official vector RAG | 0.395 | 80.7 | 0.438 | 22,042 | 6.3 |
+| graph only | 0.427 | 82.0 | 0.470 | 21,802 | 6.2 |
+| **HeadsUp (graph + vector)** | **0.490** | **84.4** | **0.535** | 22,048 | 5.9 |
+
+- **HeadsUp vs official vector: +9.5 exact-match points (95% CI +5.8 to +13.3), 50 wins and 12 losses,
+  McNemar p < 0.0001**; edit similarity +3.6 (CI +2.1 to +5.2). A 24% relative gain at equal token cost.
+- Why it is the graph: half the budget goes to declarations the SelfGraph code graph resolves from the code
+  before the cursor (the receiver's class and its members, the module after `mod.`, imported names, base
+  classes via `EXTENDS`). The other half is the official vector context's top chunks. Graph-chosen
+  declarations beat the vector retriever's lower-ranked half (HeadsUp vs graph only: +6.2, CI +2.5 to +10.0).
+  Graph alone is already above vector (+3.3) but not significantly (CI -1.0 to +7.5).
+- Graph retrieval takes about 5 ms per question after indexing (median index 0.5 s per repo on SQLite).
+- Design was fixed on 100 separate dev tasks with a retrieval proxy and committed before any test task was
+  built or any LLM call was made (`eval/PREREG_CCEVAL.md`, change log). The current file is never indexed.
+- HydraDB: the same contexts rebuilt on HydraDB are byte-identical to SQLite on every task checked so far
+  (`eval/layer6/ctx_test_hydradb/`, see "Limits").
+- Rerun: `python eval/run_cceval.py report` (from saved runs) or `make eval`.
+
+### Layers 4 and 5 (controls): bug localization, where the graph does not help
+Same model, 8,000-token contexts, function recall@5. L4_L5_RESULTS
 
 ### Layer 1: which other PRs touch the same code? (STALE, 205 Django PRs, no LLM)
 | Method | Recall@5 | Precision@5 | nDCG@10 |
