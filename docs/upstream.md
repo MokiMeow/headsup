@@ -54,6 +54,14 @@ execution supports MATCH/WITH followed by RETURN). Suggested upstream directions
 for a whole `code.index` call instead of per file, or let HydraDB serve property-index seeks on rows still in the
 WAL tail. This is reported as a measurement, not fixed here.
 
+**Not a duplicate, by design.** Before writing anything upstream we searched both repositories' issues and open PRs.
+The two SelfGraph patches have no existing issue or PR (closest: #1054 and #1415, closed, fixed other SQLite reads;
+#1056, closed, added the seed index these tables build on; #1598, open, is the separate `as_of` path). The HydraDB
+slowdown is already reported in general terms by SelfGraph
+[#1508](https://github.com/hydra-db/selfgraph/issues/1508) (insert.text on HydraDB slows as the graph grows) and
+HydraDB [#437](https://github.com/hydra-db/hydradb/issues/437) (indexer lag degrades queries), so our measurement
+belongs there as added evidence (which read, how much of the time, at rest vs during writes), not as a new issue.
+
 Also found and fixed earlier in this project (branch `fix/...` in `vendor/selfgraph-pr`, written with a second
 model): a SelfGraph paging bug, with tests. And reported from our runs: a HydraDB store that refused writes after an
 out-of-memory kill (`docs/judges-faq.md`).
