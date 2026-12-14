@@ -58,14 +58,15 @@ Results are reported whatever they show. No task is dropped after scoring.
   - Primary test unchanged: EM, `headsup` vs `vector`, paired bootstrap and exact McNemar.
   - Because `headsup` reuses the vector arm's top chunks, the comparison measures whether graph-chosen
     definitions are worth more than the vector retriever's lowest-ranked half of the budget.
-- 2026-12-14 23:50 IST, after the scored run, **sensitivity analyses added to the report (not the primary
+- After the scored run (see git log for the exact time), **sensitivity analyses added to the report (not the primary
   test)**: official-style comment removal before exact match; and the 272 test tasks whose repository never
   appears in dev100 (52 repositories are shared between dev and test, because tasks were sampled, not repos).
   Clarification: the HeadsUp context is capped at the vector context's token count; it is equal on 100 of 400
   tasks and smaller on the rest (packing stops at the last whole line that fits).
-- 2026-12-15 00:00 IST, **post-hoc ablation declared before it is run** (requested by an independent review):
+- **Post-hoc ablation declared before it is run** (commit cd98cc6) (requested by an independent review):
   arm `headsup_noedges` = the frozen HeadsUp context with the one graph-traversal step (base classes reached
   through `EXTENDS` edges) turned off; symbol resolution through the graph's entity index is unchanged. Same
   400 tasks, model and prompt. Reported as an ablation, not as a new primary test.
-- 2026-12-15 01:15 IST, ablation result: `headsup_noedges` 0.492 vs `headsup` 0.490 EM (diff -0.3, CI -2.5 to
+- Ablation result (commit 0aeeafd): `headsup_noedges` 0.492 vs `headsup` 0.490 EM (diff -0.3, CI -2.5 to
   +2.0, W/L 9/10); only 27 of 400 contexts differ. Reported as is.
+- Note: three entries above first carried wrong clock times; they now cite commits. Git commit times are the record.
