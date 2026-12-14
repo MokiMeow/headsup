@@ -216,30 +216,48 @@ def run(only: int | None) -> None:
         prompt = PROMPT.format(task=inst["task"], module=inst["module"],
                                path=inst["module"].replace(".", "/") + ".py", briefing=briefing)
         cx = subprocess.run(
-            ["codex", "exec", "-m", "gpt-6.1-sol", "-c", "model_reasoning_effort=medium",
+            [shutil.which("codex.cmd") or shutil.which("codex") or "codex", "exec", "-m", "gpt-6.1-sol", "-c", "model_reasoning_effort=medium",
              "-c", "approval_policy=\"never\"", "-s", "workspace-write", "-C", str(tree),
              "--skip-git-repo-check", "-"],
             input=prompt, capture_output=True, text=True, encoding="utf-8", timeout=900,
         )
         b_patch = git("diff", "--", "django", cwd=tree)
-        solo, solo_err = oracle_ok(tree, inst["module"], inst["oracle"])
-        git("checkout", "--", ".", cwd=tree)
-        apply_rename(tree, inst["module"], inst["name"], inst["new"])
-        merge_ok = True
-        pfile = tree.parent / f"{tree.name}.B.patch"
-        pfile.write_text(b_patch, encoding="utf-8", newline="")
-        if b_patch.strip():
-            r = subprocess.run(["git", "apply", "--3way", str(pfile)], cwd=tree, capture_output=True, text=True)
-            merge_ok = r.returncode == 0
-        merged, merged_err = oracle_ok(tree, inst["module"], inst["oracle"]) if merge_ok else (False, "textual conflict")
-        row = {"id": inst["id"], "cond": cond, "solo_pass": solo, "merged_pass": merged, "merge_ok": merge_ok,
-               "interference": solo and not merged, "solo_err": solo_err, "merged_err": merged_err,
-               "codex_rc": cx.returncode, "b_patch": b_patch}
+        subprocess.run(["git", "worktree", "remove", "--force", str(tree)], cwd=DJANGO, capture_output=True)
+        row = {"id": inst["id"], "cond": cond, "codex_rc": cx.returncode, "b_patch": b_patch, **grade(inst, b_patch)}
         with res_path.open("a", encoding="utf-8") as f:
             f.write(json.dumps(row) + "\n")
-        print(inst["id"], cond, "solo", solo, "merged", merged, merged_err[:80])
-        subprocess.run(["git", "worktree", "remove", "--force", str(tree)], cwd=DJANGO, capture_output=True)
-        pfile.unlink(missing_ok=True)
+        print(inst["id"], cond, "solo", row["solo_pass"], "merged", row["merged_pass"], row["merged_err"][:80])
+
+
+def grade(inst: dict, b_patch: str) -> dict:
+    """Apply B alone, then A + B, and run the oracle on each. Uses fresh worktrees."""
+    tree = WORK / f"G_{inst['name']}"
+    pfile = WORK / f"G_{inst['name']}.B.patch"
+    pfile.write_text(b_patch, encoding="utf-8", newline="")
+    fresh_worktree(tree, inst["base"])
+    applied = not b_patch.strip() or subprocess.run(
+        ["git", "apply", str(pfile)], cwd=tree, capture_output=True).returncode == 0
+    solo, solo_err = oracle_ok(tree, inst["module"], inst["oracle"]) if applied else (False, "B does not apply")
+    fresh_worktree(tree, inst["base"])
+    apply_rename(tree, inst["module"], inst["name"], inst["new"])
+    git("add", "-A", cwd=tree)  # --3way works against the index, so stage change A first
+    merge_ok = not b_patch.strip() or subprocess.run(
+        ["git", "apply", "--3way", str(pfile)], cwd=tree, capture_output=True).returncode == 0
+    merged, merged_err = oracle_ok(tree, inst["module"], inst["oracle"]) if merge_ok else (False, "textual conflict")
+    subprocess.run(["git", "worktree", "remove", "--force", str(tree)], cwd=DJANGO, capture_output=True)
+    pfile.unlink(missing_ok=True)
+    return {"solo_pass": solo, "merged_pass": merged, "merge_ok": merge_ok,
+            "interference": solo and not merged, "solo_err": solo_err, "merged_err": merged_err}
+
+
+def regrade() -> None:
+    insts = {i["id"]: i for i in json.loads((OUT / "instances.json").read_text(encoding="utf-8"))}
+    path = OUT / "runs.jsonl"
+    rows = [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
+    for r in rows:
+        r.update(grade(insts[r["id"]], r["b_patch"]))
+        print(r["id"], r["cond"], "solo", r["solo_pass"], "merged", r["merged_pass"], r["merged_err"][:80])
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
 
 
 def report() -> None:
@@ -263,7 +281,7 @@ def report() -> None:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["prepare", "run", "report"])
+    ap.add_argument("cmd", choices=["prepare", "run", "regrade", "report"])
     ap.add_argument("--only", type=int)
     ap.add_argument("--store", default="hydradb", choices=["hydradb", "sqlite"])
     a = ap.parse_args()
@@ -271,5 +289,7 @@ if __name__ == "__main__":
         asyncio.run(prepare(a.store))
     elif a.cmd == "run":
         run(a.only)
+    elif a.cmd == "regrade":
+        regrade()
     else:
         report()
