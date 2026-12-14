@@ -12,15 +12,15 @@ SHARDS ?= 2
 export STORE SHARDS
 export PYTHONUTF8 := 1
 
-.PHONY: setup data index eval layer5 layer6 eval-fresh verify live ui
+.PHONY: setup data index eval layer5 layer6 eval-fresh eval-fresh-l6 verify live ui
 setup: data
 	"$(PYTHON)" -m venv .venv
-	"$(PY)" -m pip install -e "vendor/selfgraph[code,mcp]" rank_bm25 fastembed numpy tiktoken pyarrow asgiref sqlparse
+	"$(PY)" -m pip install -e "vendor/selfgraph[code,mcp]" rank_bm25 fastembed numpy tiktoken pyarrow asgiref sqlparse rapidfuzz
 
 data verify:
 	"$(PYTHON)" -B scripts/fetch_data.py $@
 
 # eval replays saved runs. layer5 and layer6 replay just that report.
-# Only eval-fresh requests fresh inference (Layers 1 to 4).
-index eval layer5 layer6 eval-fresh live ui:
+# Only eval-fresh (Layers 1 to 4) and eval-fresh-l6 request inference.
+index eval layer5 layer6 eval-fresh eval-fresh-l6 live ui:
 	"$(PY)" -B scripts/fetch_data.py $@

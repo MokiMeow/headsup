@@ -9,6 +9,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import urllib.request
 from collections import Counter
@@ -34,7 +35,15 @@ LIVE = ROOT / "docs/live/hydra-db-selfgraph.json"
 GOLD = E / "layer4/gold_lite_sqlite"
 RESTORED_GOLD = DATA / "gold_lite_sqlite"
 SGLOC = "runs_sgloc_sqlite.jsonl"
-CC_ARMS = ("none", "vector", "headsup")
+CC_ARMS = ("vector", "headsup", "none", "graph_only")
+CC_RUNS = "layer6/runs_test.jsonl"
+CC_REV = "40c68d2b7ca2a8eae95d901ac80e6a540a84a53d"
+CC_ARCHIVE_SHA256 = "d65c0316f63df3434deac3b67ae95478cbe00c706c14ff1a91e1173619962b88"
+CC_HASHES = {
+    "line_completion.jsonl": "83bf1c627fa8b91d78425aa679417ed9ec02f9731ec1db54f585c65f61fa509c",
+    "line_completion_rg1_openai_cosine_sim.jsonl": "ba324854ccb99486aaf485407258feba326a39fc69f29cd0ad87a2d286910714",
+}
+CC_LISTS = ("test400.json", "dev100.json")
 
 
 def unique_keys(pairs):
@@ -90,6 +99,63 @@ def parquet(key):
     print("Verified", dest.relative_to(ROOT), spec["revision"])
 
 
+def check_sha256(path, digest):
+    with path.open("rb") as stream:
+        if hashlib.file_digest(stream, "sha256").hexdigest() != digest:
+            raise ValueError(f"SHA-256 mismatch in {path}. Move it aside and rerun data.")
+
+
+def committed_cc(name):
+    return git("show", f"HEAD:data/cceval/{name}")
+
+
+def check_cc_list(folder, name):
+    ids = read(folder / name)
+    if ids != json.loads(committed_cc(name)):
+        raise ValueError(f"{folder / name} differs from HEAD:data/cceval/{name}")
+    return ids
+
+
+def stage_cc_inputs(work):
+    dest = work / "data/cceval"
+    (dest / "python").mkdir(parents=True)
+    for name, digest in CC_HASHES.items():
+        source = DATA / "cceval/python" / name
+        check_sha256(source, digest)
+        shutil.copyfile(source, dest / "python" / name)
+    return dest
+
+
+def fetch_cceval():
+    folder = DATA / "cceval"
+    src = folder / "src"
+    if not src.exists():
+        run("git", "clone", "--no-checkout", "https://github.com/amazon-science/cceval", src)
+        run("git", "checkout", "--detach", CC_REV, cwd=src)
+    if not (src / ".git").exists() or git("rev-parse", "HEAD", cwd=src) != CC_REV:
+        raise ValueError(f"Expected {src} at {CC_REV}. Move it aside and rerun data.")
+    if not (folder / "LICENSES").is_dir() or any(not (folder / "python" / n).is_file() for n in CC_HASHES):
+        archive = src / "data/crosscodeeval_data.tar.xz"
+        check_sha256(archive, CC_ARCHIVE_SHA256)
+        with tarfile.open(archive, "r:xz") as tar:
+            tar.extractall(folder, filter="data")
+
+    # The helper rewrites status and both lists. Reproduce the original
+    # availability decisions in scratch space, even on an empty vendor checkout.
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        dest = stage_cc_inputs(work)
+        (dest / "repo_status.json").write_text(committed_cc("repo_status.json"), encoding="utf-8", newline="")
+        (work / "scripts").mkdir()
+        script = "scripts/fetch_cceval.py"
+        shutil.copyfile(ROOT / script, work / script)
+        run(sys.executable, "-B", script, cwd=work)
+        for name in CC_LISTS:
+            check_cc_list(dest, name)
+            check_cc_list(folder, name)
+    print("Verified CrossCodeEval", CC_REV, "Python SHA-256 pins and both task lists against HEAD")
+
+
 def fetch():
     V.mkdir(exist_ok=True)
     django = V / "django"
@@ -120,6 +186,7 @@ def fetch():
     print("django-snap", pin)
     for key in ("swebench", "swebench_full"):
         parquet(key)
+    fetch_cceval()
 
 
 def coverage(n, total):
@@ -213,15 +280,14 @@ def validate_sgloc(records):
     return coverage(len(records), len(ids) * len(arms))
 
 
-def check_layer6(paths):
-    records = [r for path in paths for r in rows(path)]
-    if records:
-        roster = read(DATA / "cceval/test400.json")
-        if len(roster) != 400 or len(set(roster)) != 400:
-            raise ValueError("Expected 400 distinct CrossCodeEval tasks")
-        check_pairs(records, "task_id", "arm", CC_ARMS, roster, partial=True)
-        check_model(records, *MODELS[""][:2])
-    return coverage(len(records), 400 * len(CC_ARMS))
+def check_layer6(path):
+    records = rows(path)
+    roster = check_cc_list(DATA / "cceval", "test400.json")
+    if len(roster) != 400 or len(set(roster)) != 400:
+        raise ValueError("Expected 400 distinct CrossCodeEval tasks")
+    check_pairs(records, "task_id", "arm", CC_ARMS, roster)
+    check_model(records, *MODELS[""][:2])
+    return f"complete ({len(roster)} per arm, {len(records)} total)"
 
 
 def check_gold(folder, *, partial=False):
@@ -256,7 +322,7 @@ def check_layer1(tag, *, partial=False):
     return coverage(len(ids), 205)
 
 
-def before(protocol, result):
+def before(protocol, result, *, required=False):
     def first(path):
         commits = git("log", "--reverse", "--format=%H", "--", f"eval/{path}").splitlines()
         return commits[0] if commits else None
@@ -265,6 +331,8 @@ def before(protocol, result):
     if not a or git("rev-parse", "--is-shallow-repository") == "true":
         raise ValueError(f"Need full Git history and a committed eval/{protocol}")
     if not b:
+        if required:
+            raise ValueError(f"Need a committed eval/{result}")
         return None
     if a == b or subprocess.run(["git", "merge-base", "--is-ancestor", a, b], cwd=ROOT).returncode:
         raise ValueError(f"{a[:8]} does not strictly precede {b[:8]}")
@@ -323,12 +391,10 @@ def verify():
         protocols[result] = "PREREG_LAYER4.md"
     measure("Layer 5 SelfGraph issue/arm pairs", check_layer5, E / "layer4" / SGLOC)
     protocols[f"layer4/{SGLOC}"] = "PREREG_SGLOC.md"
-    cc_logs = sorted((E / "layer6").glob("runs*.jsonl"))
-    measure("Layer 6 CrossCodeEval task/arm pairs", check_layer6, cc_logs)
-    for path in cc_logs:
-        protocols[path.relative_to(E).as_posix()] = "PREREG_CCEVAL.md"
+    measure("Layer 6 CrossCodeEval task/arm pairs", check_layer6, E / CC_RUNS)
+    protocols[CC_RUNS] = "PREREG_CCEVAL.md"
     for result, protocol in protocols.items():
-        check(f"{protocol} before {result}", before, protocol, result)
+        check(f"{protocol} before {result}", before, protocol, result, required=result == CC_RUNS)
     return int(bool(failures))
 
 
@@ -445,12 +511,55 @@ def report_layer5(out):
     return f"5 SelfGraph {status}  function recall@5  n={result['eligible']}  {scores}"
 
 
-def report_layer6():
-    if not (E / "run_cceval.py").is_file():
-        print("SKIP Layer 6 CrossCodeEval: eval/run_cceval.py is missing.")
-        return
-    print("Layer 6 CrossCodeEval replay")
-    run(sys.executable, "-B", "eval/run_cceval.py", "report")
+def stage_cc_repos(work, inputs):
+    # cceval_ctx force-checks out each repo and removes the current file.
+    # Give it private clones, including when the original fetcher cached a repo.
+    ids = set(read(inputs / "test400.json"))
+    names = set()
+    with (inputs / "python/line_completion.jsonl").open(encoding="utf-8") as stream:
+        for line in stream:
+            meta = json.loads(line)["metadata"]
+            if meta["task_id"] in ids:
+                names.add(meta["repository"])
+    status = json.loads(committed_cc("repo_status.json"))
+    repos = work / "vendor/cceval-repos"
+    repos.mkdir(parents=True)
+    for name in sorted(names):
+        stem, sha = name.rsplit("-", 1)
+        repo = status[name]["repo"]
+        if (not re.fullmatch(r"[\w.-]+/[\w.-]+", repo) or repo.replace("/", "-") != stem
+                or not re.fullmatch(r"[0-9a-f]{7,40}", sha)):
+            raise ValueError(f"Invalid CrossCodeEval repository or revision: {name}")
+        cached = V / "cceval-repos" / name
+        if (cached / ".git").exists():
+            run("git", "clone", "-q", "--no-checkout", "--shared", cached, repos / name)
+        else:
+            run("git", "clone", "-q", "--no-checkout", "--filter=blob:none",
+                f"https://github.com/{repo}.git", repos / name)
+        run("git", "checkout", "-q", "--detach", sha, cwd=repos / name)
+
+
+def run_layer6(out, *, fresh=False):
+    work = out.parent
+    inputs = stage_cc_inputs(work)
+    for name in CC_LISTS:
+        shutil.copyfile(DATA / "cceval" / name, inputs / name)
+        check_cc_list(inputs, name)
+    (out / "layer6").mkdir(parents=True)
+    for name in ("cceval_ctx.py", "run_cceval.py", "run_layer4.py", "run_layer1.py"):
+        shutil.copyfile(E / name, out / name)
+    # store.py derives the SQLite path from its own location.
+    (work / "headsup").mkdir()
+    for script in (ROOT / "headsup").glob("*.py"):
+        shutil.copyfile(script, work / "headsup" / script.name)
+    if fresh:
+        stage_cc_repos(work, inputs)
+        run(sys.executable, "-B", "eval/cceval_ctx.py", "--part", "test", cwd=work)
+        run(sys.executable, "-B", "eval/run_cceval.py", "run", "--arms", ",".join(CC_ARMS), cwd=work)
+    else:
+        shutil.copyfile(E / CC_RUNS, out / CC_RUNS)
+    print("Layer 6 CrossCodeEval", check_layer6(out / CC_RUNS))
+    run(sys.executable, "-B", "eval/run_cceval.py", "report", cwd=work)
 
 
 def summary(out, store, fresh, missing, layer5):
@@ -586,7 +695,7 @@ def evaluate(fresh, store, shards):
     layer5 = None
     if not fresh:
         layer5 = report_layer5(out)
-        report_layer6()
+        run_layer6(out)
     summary(out, store, fresh, missing, layer5)
     return 0
 
@@ -594,7 +703,8 @@ def evaluate(fresh, store, shards):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("target", nargs="?", default="data",
-                        choices=("data", "index", "eval", "layer5", "layer6", "eval-fresh", "verify", "live", "ui"))
+                        choices=("data", "index", "eval", "layer5", "layer6", "eval-fresh", "eval-fresh-l6",
+                                 "verify", "live", "ui"))
     parser.add_argument("--store", default=os.getenv("STORE", "sqlite"), choices=("sqlite", "hydradb"))
     parser.add_argument("--shards", type=int, default=os.getenv("SHARDS", "2"))
     args = parser.parse_args()
@@ -612,6 +722,12 @@ def main():
         run(sys.executable, "scripts/live_repo.py", "hydra-db/selfgraph", *flags)
     elif args.target == "ui":
         run(sys.executable, "-m", "headsup.web", *flags)
+    elif args.target == "eval-fresh-l6":
+        if not (shutil.which("codex.cmd") or shutil.which("codex")):
+            raise ValueError("Install and sign in to the Codex CLI before eval-fresh-l6")
+        work = Path(tempfile.mkdtemp(prefix="fresh-l6-", dir=DATA))
+        print("Fresh Layer 6 inference, 1600 calls before retries. Run directory:", work, flush=True)
+        run_layer6(work / "eval", fresh=True)
     else:
         sys.path[:0] = [str(E), str(ROOT)]
         if args.target != "eval-fresh":
@@ -623,7 +739,8 @@ def main():
                     print(result)
             return
         if args.target == "layer6":
-            return report_layer6()
+            with tempfile.TemporaryDirectory() as tmp:
+                return run_layer6(Path(tmp) / "eval")
         return evaluate(args.target == "eval-fresh", args.store, args.shards)
 
 

@@ -1,9 +1,12 @@
 """Offline regression tests. Run with python -B -m unittest scripts.test_replay."""
+import hashlib
 import io
+import json
+import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 from scripts import cost_table as cost
 from scripts import fetch_data as driver
@@ -54,16 +57,105 @@ class VerificationTests(unittest.TestCase):
                 driver.before("protocol", "result")
             self.assertEqual(command.call_args.args[0], ["git", "merge-base", "--is-ancestor", "newer", "older"])
 
-    def test_layer6_report_only(self):
-        with patch.object(Path, "is_file", return_value=False), patch.object(driver, "run") as run, \
-                redirect_stdout(io.StringIO()) as output:
-            driver.report_layer6()
-            run.assert_not_called()
-            self.assertIn("SKIP Layer 6", output.getvalue())
-        with patch.object(Path, "is_file", return_value=True), patch.object(driver, "run") as run, \
-                redirect_stdout(io.StringIO()):
-            driver.report_layer6()
-            run.assert_called_once_with(driver.sys.executable, "-B", "eval/run_cceval.py", "report")
+
+class CrossCodeEvalTests(unittest.TestCase):
+    def test_exact_task_arm_coverage(self):
+        path = driver.E / driver.CC_RUNS
+        self.assertIn("400 per arm", driver.check_layer6(path))
+        records = driver.rows(path)
+        first = records[0]
+        for replacement, error in (([], "missing"), ([records[1]], "duplicates"),
+                                   ([dict(first, model="other")], "Expected gpt-6.1-sol"),
+                                   ([dict(first, arm="other")], "unexpected"),
+                                   ([dict(first, task_id="other")], "unexpected")):
+            with self.subTest(error=error), patch.object(driver, "rows", return_value=replacement + records[1:]):
+                with self.assertRaisesRegex(ValueError, error):
+                    driver.check_layer6(path)
+
+    def test_result_commit_required_and_strictly_later(self):
+        for result, error in (("", "Need a committed"), ("same", "strictly precede")):
+            with patch.object(driver, "git", side_effect=["same", result, "false"]), \
+                    self.assertRaisesRegex(ValueError, error):
+                driver.before("PREREG_CCEVAL.md", driver.CC_RUNS, required=True)
+
+    def test_cached_data_and_regenerated_lists(self):
+        # Run the real helper with a fully cached synthetic repository. No gh or clone.
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            folder = data / "cceval"
+            (folder / "src/.git").mkdir(parents=True)
+            (folder / "LICENSES").mkdir()
+            (folder / "python").mkdir()
+            line = json.dumps({"metadata": {"task_id": "one", "repository": "cached"}}).encode()
+            hashes = {}
+            for name in driver.CC_HASHES:
+                (folder / "python" / name).write_bytes(line)
+                hashes[name] = hashlib.sha256(line).hexdigest()
+            frozen = {"test400.json": '["one"]', "dev100.json": "[]", "repo_status.json": '{"cached":{"ok":true}}'}
+            for name, content in frozen.items():
+                (folder / name).write_text(content, encoding="utf-8", newline="")
+            with patch.object(driver, "DATA", data), patch.object(driver, "CC_HASHES", hashes), \
+                    patch.object(driver, "git", return_value=driver.CC_REV), \
+                    patch.object(driver, "committed_cc", side_effect=frozen.__getitem__):
+                driver.fetch_cceval()
+                frozen["dev100.json"] = '["other"]'
+                with self.assertRaisesRegex(ValueError, "dev100.json differs"):
+                    driver.fetch_cceval()
+                self.assertEqual(driver.read(folder / "dev100.json"), [])
+                for name in hashes:
+                    path = folder / "python" / name
+                    path.write_bytes(b"corrupt")
+                    with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+                        driver.fetch_cceval()
+                    path.write_bytes(line)
+
+    def test_fresh_repos_use_frozen_revisions_in_private_clones(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            inputs = work / "inputs"
+            (inputs / "python").mkdir(parents=True)
+            (inputs / "test400.json").write_text('["one"]', encoding="utf-8", newline="")
+            name = "owner-repo-123abcd"
+            line = json.dumps({"metadata": {"task_id": "one", "repository": name}})
+            (inputs / "python/line_completion.jsonl").write_text(line, encoding="utf-8", newline="")
+            status = json.dumps({name: {"repo": "owner/repo", "ok": True}})
+            dest = work / "vendor/cceval-repos" / name
+            with patch.object(driver, "V", work / "cache"), patch.object(driver, "run") as run, \
+                    patch.object(driver, "committed_cc", return_value=status):
+                driver.stage_cc_repos(work, inputs)
+                self.assertEqual(run.call_args_list, [
+                    call("git", "clone", "-q", "--no-checkout", "--filter=blob:none",
+                         "https://github.com/owner/repo.git", dest),
+                    call("git", "checkout", "-q", "--detach", "123abcd", cwd=dest),
+                ])
+
+    def test_replay_and_fresh_are_isolated(self):
+        for fresh in (False, True):
+            with self.subTest(fresh=fresh), tempfile.TemporaryDirectory() as tmp, \
+                    patch.object(driver, "CC_HASHES", {}), patch.object(driver, "stage_cc_repos") as repos, \
+                    patch.object(driver, "run") as run, patch.object(driver, "check_layer6") as check, \
+                    redirect_stdout(io.StringIO()):
+                work = Path(tmp)
+                out = work / "eval"
+                driver.run_layer6(out, fresh=fresh)
+                log = out / driver.CC_RUNS
+                check.assert_called_once_with(log)
+                self.assertTrue((work / "headsup/store.py").is_file())
+                py = driver.sys.executable
+                commands = []
+                if fresh:
+                    self.assertFalse(log.exists())
+                    repos.assert_called_once_with(work, work / "data/cceval")
+                    commands.extend([
+                        call(py, "-B", "eval/cceval_ctx.py", "--part", "test", cwd=work),
+                        call(py, "-B", "eval/run_cceval.py", "run", "--arms",
+                             "vector,headsup,none,graph_only", cwd=work),
+                    ])
+                else:
+                    repos.assert_not_called()
+                    self.assertEqual(log.read_bytes(), (driver.E / driver.CC_RUNS).read_bytes())
+                commands.append(call(py, "-B", "eval/run_cceval.py", "report", cwd=work))
+                self.assertEqual(run.call_args_list, commands)
 
 
 class CostTests(unittest.TestCase):
