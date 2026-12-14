@@ -51,7 +51,7 @@ The [saved scan](docs/live/hydra-db-selfgraph.md) gives leads for review. We did
 ## Speed
 
 With the graph loaded, a briefing went from a median 526 ms to **13.2 ms (39.9x)**. A fresh process (the CLI, or the
-Claude Code hook, which starts one per prompt) went from 10.8 s to **1.4 s (7.6x)**. All 205 benchmark briefings stay
+Claude Code hook, which starts one per prompt) went from 10.8 s to **1.4 s (7.6x)** (one CLI task, empty snapshot cache vs a saved one, median of five warm launches). All 205 benchmark briefings stay
 identical in both cases. Found by profiling: one in-memory path search instead of about 55 `find_path` queries per
 briefing; an `INDEXED BY` hint for a SQLite read that scanned 139,749 rows to find 16; an exact rewrite of SelfGraph's
 seed scan, checked score for score against the original; and a snapshot of the prepared indexes, reused until the graph
@@ -108,7 +108,7 @@ token count, task by task** (equal on 100 tasks, a few tokens smaller on the res
 - Rerun: `python eval/run_cceval.py report` (from saved runs) or `make eval`.
 
 ### Layers 4 and 5 (controls): bug localization, where the graph does not help
-Same model, 8,000-token contexts, function recall@5. L4_L5_RESULTS
+Same model per comparison, 8,000-token contexts, function recall@5. In Layers 4 and 5 the graph ties vector at locating bugs. SWE-bench Lite Django, all 114 issues: function recall@5 92.2% for HeadsUp vs 94.1% for vector (-2.0 points, 95% CI -5.9 to +2.0); the same run with gpt-6.3-astra ties at 96.6% each. SelfGraph's own issues, 377 of 425 scored when this was written: 65.8% vs 66.2% (-0.5, CI -2.7 to +1.8). The issue text alone finds the right Django file 93.9% of the time, so that task leaves little room for any retrieval; on SelfGraph, where the issue alone gets 38.0%, retrieval matters, and graph and vector help equally.
 
 ### Layer 1: which other PRs touch the same code? (STALE, 205 Django PRs, no LLM)
 The table shows the original SQLite run.
@@ -129,7 +129,7 @@ The [corrected run](eval/RESULTS.md) had 30.82% recall@5 on both SQLite and Hydr
 nDCG@10 +5.5 (+2.8 to +8.3) over hybrid vector search, both significant; recall@5 +0.9, not significant; MRR -4.3, not
 significant. The effect is smaller than on Django and the walk again adds nothing. [Full results](eval/RESULTS_L1_PYTEST.md).
 
-**Then tested on repositories the design never saw.** A second ranking, v2, fuses BM25, dense embeddings and the
+**Then tested on held-out repositories.** A second ranking, v2, fuses BM25, dense embeddings and the
 code graph side by side instead of nesting the first two. It was picked from three candidates on Django and pytest
 only, by a rule committed before any candidate was scored ([protocol](eval/PREREG_L1_MULTI.md)), then scored once
 on black and pydantic, 250 merged PRs each, against hybrid vector search on the same PRs:
@@ -139,8 +139,9 @@ on black and pydantic, 250 merged PRs each, against hybrid vector search on the 
 | black | **+1.7** (+0.9 to +2.6) | **+3.6** (+0.8 to +6.4) | **+6.1** (+4.2 to +7.9) | +1.5 (-2.5 to +5.5) |
 | pydantic | **+4.0** (+2.4 to +5.6) | **+13.4** (+10.5 to +16.4) | **+11.6** (+9.0 to +14.1) | **+8.4** (+4.5 to +12.3) |
 
-Points over hybrid, 95% bootstrap CI; bold is significant. v2 wins the preregistered primary metric on both, which
-v1 never did. v1 stays the result of record for Django; the [cross-repo table](eval/results/layer1_all_repos.json)
+Points over hybrid, 95% bootstrap CI; bold is significant. v2 wins the preregistered primary metric on both (v1 won it on pydantic only).
+pydantic is a clean hold-out; black's v1 numbers were seen before the v2 rule was written, so black tests the frozen v2 with prior knowledge of v1.
+The runner scores all three v2 candidates everywhere; only v2_flat was selected and only it is reported. v1 stays the result of record for Django; the [cross-repo table](eval/results/layer1_all_repos.json)
 has every arm. <!-- sentry --> Sentry, a company's production monorepo, is the third held-out repository; its run is in progress.
 
 ### Layer 2: does a briefing stop a coding agent from breaking the merge? (STALE, 12 tasks, 36 agent runs)
@@ -171,5 +172,5 @@ HydraDB: `docs/hydradb.md` (Docker, one command), then `--store hydradb`.
 - Django has no CODEOWNERS, so Django teams are simulated from the app a PR touches. The live SelfGraph
   run uses real authors.
 - Layer 1 grades file overlap, not breakage. Layer 2 is a 12-task pilot.
-- The LLM layers use one model (gpt-6.1-sol, low reasoning effort) through a ChatGPT subscription, so we
+- The LLM layers use gpt-6.1-sol (low reasoning effort), with one Layer 4 replication on gpt-6.3-astra, through a ChatGPT subscription, so we
   report tokens and seconds per question, not dollars.

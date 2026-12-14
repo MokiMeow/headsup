@@ -12,9 +12,11 @@ import random
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = [("django (run 1, record)", "layer1_sqlite_per_query.json"), ("django (run 2)", "layer1_sqlite_v2fix_per_query.json"),
-         ("pytest", "layer1_pytest_sqlite_per_query.json"), ("black", "layer1_black_sqlite_per_query.json"),
-         ("pydantic", "layer1_pydantic_sqlite_per_query.json"), ("sentry", "layer1_sentry_sqlite_per_query.json")]
+FILES = [("django (run 1, record)", "layer1_sqlite_per_query.json"), ("django (v2 dev run)", "layer1_sqlite_v2dev_per_query.json"),
+         ("pytest (v2 dev run)", "layer1_pytest_sqlite_v2dev_per_query.json"),
+         ("black (held-out)", "layer1_black_sqlite_heldout_per_query.json"),
+         ("pydantic (held-out)", "layer1_pydantic_sqlite_heldout_per_query.json"),
+         ("sentry (held-out)", "layer1_sentry_sqlite_heldout_per_query.json")]
 METRICS = ["recall@5", "precision@5", "ndcg@10", "mrr"]
 
 

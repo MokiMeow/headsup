@@ -1,0 +1,70 @@
+{
+  "split": "lite",
+  "store": "sqlite",
+  "n": 114,
+  "eligible": 102,
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "arms": {
+    "vector": {
+      "file@1": 0.9824561403508771,
+      "file@3": 0.9824561403508771,
+      "fn_recall@5": 0.9656862745098039,
+      "fn_all@5": 0.9607843137254902,
+      "fn_any@5": 0.9705882352941176,
+      "median_input_tokens": 28234.5,
+      "median_cached_input_tokens": 0.0,
+      "median_output_tokens": 61.0,
+      "median_reasoning_tokens": 10.0,
+      "median_seconds": 7.45,
+      "failures": 0,
+      "missing": 0,
+      "contaminated": 0
+    },
+    "headsup": {
+      "file@1": 0.9736842105263158,
+      "file@3": 0.9824561403508771,
+      "fn_recall@5": 0.9656862745098039,
+      "fn_all@5": 0.9607843137254902,
+      "fn_any@5": 0.9705882352941176,
+      "median_input_tokens": 28225.0,
+      "median_cached_input_tokens": 0.0,
+      "median_output_tokens": 65.0,
+      "median_reasoning_tokens": 9.5,
+      "median_seconds": 7.0,
+      "failures": 0,
+      "missing": 0,
+      "contaminated": 0
+    }
+  },
+  "comparisons": {
+    "headsup_vs_vector:fn_recall@5": {
+      "mean_diff": 0.0,
+      "ci95_low": -0.029411764705882353,
+      "ci95_high": 0.029411764705882353,
+      "wins": 1,
+      "ties": 100,
+      "losses": 1,
+      "mcnemar_p": null
+    },
+    "headsup_vs_vector:file@1": {
+      "mean_diff": -0.008771929824561403,
+      "ci95_low": -0.02631578947368421,
+      "ci95_high": 0.0,
+      "wins": 0,
+      "ties": 113,
+      "losses": 1,
+      "mcnemar_p": 1.0
+    },
+    "headsup_vs_vector:fn_all@5": {
+      "mean_diff": 0.0,
+      "ci95_low": -0.029411764705882353,
+      "ci95_high": 0.029411764705882353,
+      "wins": 1,
+      "ties": 100,
+      "losses": 1,
+      "mcnemar_p": 1.0
+    }
+  },
+  "duplicates_ignored": 0
+}

@@ -505,12 +505,12 @@ function renderOverview() {
   const k = [
     ["Exact-match gain vs vector RAG", `${pts(t.em_diff)}<small>pts</small>`, "accent", fmtP(t.mcnemar_p), "Official CrossCodeEval test split", `${t.wins} wins, ${t.losses} losses on ${F.l6.n} tasks`, "#bench"],
     ["Graph retrieval latency", `${lat.median}<small>ms</small>`, "", "no LLM", "Median per question after indexing", `p95 ${lat.p95} ms, same token budget as vector RAG`, "#bench"],
-    ["Collisions only a graph sees", `${F.live.hidden}<small>of ${F.live.pairs}</small>`, "", "live", `Open PRs on ${esc(F.live.repo)}`, F.live.review ? `Reviewed by hand: ${F.live.review.look} worth a look, ${F.live.review.harmless} harmless` : "Linked by a code edge, no shared file", "#radar"],
+    ["Graph-linked PRs, no shared file", `${F.live.hidden}<small>of ${F.live.pairs}</small>`, "", "live", `Open PRs on ${esc(F.live.repo)}`, F.live.review ? `Reviewed by hand: ${F.live.review.look} worth a look, ${F.live.review.harmless} harmless` : "Linked by a code edge, no shared file", "#radar"],
     ["Merges that pass with a briefing", `${l2.headsup.merged_pass}<small>of ${n2}</small>`, "", `from ${l2.blind.merged_pass}`, "Agent pilot on STALE tasks", `Vector briefing: ${l2.vector.merged_pass} of ${l2.vector.runs}`, "#bench"],
   ];
   $("#kpis").innerHTML = k.map(([l, v, cls, b, f1, f2, go]) => `<div class="card kpi"><div class="lbl">${l}<span class="badge ${cls}" style="margin-left:auto">${b}</span></div><div class="val">${v}</div><div class="f1">${f1}</div><div class="f2">${f2}</div><a class="src" href="${go}">Source: ${go === "#radar" ? "collision radar" : "benchmarks"} &rarr;</a></div>`).join("");
   $("#cc-desc").textContent = `${F.l6.n} tasks. Same LLM, context capped at the vector context's token count per task.`;
-  $("#rerun-desc").textContent = `Protocols committed to git before each scored run. ${F.unit_tests} offline tests run in CI.`;
+  $("#rerun-desc").textContent = `Protocols committed to git before each scored run. ${F.unit_tests} tests in the repo; CI runs the ones that need no SelfGraph install.`;
   $("#rerun-code").innerHTML = `$ make eval          <span class="c"># replay every layer, no LLM</span>\n$ make verify        <span class="c"># ${F.l6.rows.toLocaleString()} scored rows, prereg first</span>\n$ make eval-fresh-l6 <span class="c"># rebuild contexts, rerun inference</span>\n$ pytest tests       <span class="c"># ${F.unit_tests} tests</span>`;
   $$("#metric button").forEach((b) => b.onclick = () => { METRIC = b.dataset.m; $$("#metric button").forEach((x) => x.classList.toggle("on", x === b)); drawBars(); });
   const PUB = [...F.published.map((x) => [x.label, x.gain]), ["HeadsUp, same LLM as baseline", +(t.em_diff * 100).toFixed(1)]];
@@ -691,7 +691,7 @@ function renderBench() {
     + `<div class="desc">HeadsUp vs hybrid: precision@5 ${pts(T["precision@5"].diff)} (95% CI ${ci(T["precision@5"].ci)}) and nDCG@10 ${pts(T["ndcg@10"].diff)} (${ci(T["ndcg@10"].ci)}), both significant. Recall@5, the preregistered primary metric: ${pts(T["recall@5"].diff)} (${ci(T["recall@5"].ci)}), not significant. Rerun on HydraDB: precision@5 ${pct(hy["precision@5"])}, nDCG@10 ${pct(hy["ndcg@10"])}.</div>`);
   if (F.replications && F.replications.length) { const R = F.replications, sig = (x) => x.ci[0] > 0 ? " sig" : "";
     const cell = (x) => `<span class="${x.ci[0] > 0 ? "pos" : "muted"}">${pts(x.diff)}</span>`;
-    h += card("b-rep", "Same test on more repositories", `The Layer 1 protocol on ${R.length} more codebases. v2 (bm25 + dense + graph) was chosen on Django and pytest only, then scored once on repos it had never seen.`, `<span class="badge ok">held-out wins</span>`,
+    h += card("b-rep", "Same test on more repositories", `The Layer 1 protocol on ${R.length} more codebases. v2 (bm25 + dense + graph) was chosen on Django and pytest only, then scored once on held-out repos (pydantic clean; black's v1 numbers were seen first).`, `<span class="badge ok">held-out wins</span>`,
       table(["Repository", "Role", "PRs", "v1 Recall@5", "v1 Precision@5", "v1 nDCG@10", "v2 Recall@5", "v2 Precision@5", "v2 nDCG@10"],
         R.map((r) => row(r.role === "held-out", [r.repo, r.role, r.n, cell(r.headsup["recall@5"]), cell(r.headsup["precision@5"]), cell(r.headsup["ndcg@10"]), cell(r.v2_flat["recall@5"]), cell(r.v2_flat["precision@5"]), cell(r.v2_flat["ndcg@10"])])))
       + `<div class="desc">Points over hybrid vector search on the same PRs. Bright = 95% CI above zero. Protocols committed before each fetch: eval/PREREG_L1_PYTEST.md, eval/PREREG_L1_MULTI.md.</div>`); }
@@ -708,7 +708,7 @@ function renderBench() {
     h += card("b-l4", "Control: find the function to fix from an issue", `SWE-bench Lite, Django. ${F.l4.n} of ${F.l4.total} instances scored${part ? ", run still finishing" : ""}.`, `<span class="badge">${q.headsup["fn_recall@5"] < q.vector["fn_recall@5"] ? "vector ahead" : "no graph gain"}</span>`,
       table(["Context", "Right file first", "Function recall@5", "Median input tokens"],
         [["issue_only", "Issue text only"], ["vector", "Vector RAG"], ["no_edges", "HeadsUp, edge step off"], ["headsup", "HeadsUp"]].filter(([k]) => q[k]).map(([k, l]) => row(k === "headsup", [l, pct(q[k]["file@1"]), pct(q[k]["fn_recall@5"]), Math.round(q[k].median_input_tokens).toLocaleString()])))
-      + `<div class="desc">Reported as it came out. The issue text alone finds the right file ${pct(q.issue_only["file@1"])}% of the time, so famous repos mostly test what the model memorized.</div>`); }
+      + `<div class="desc">Reported as it came out. The issue text alone finds the right file ${pct(q.issue_only["file@1"])}% of the time, so this task leaves little room for any retrieval.</div>`); }
   $("#bench").innerHTML = h;
 }
 

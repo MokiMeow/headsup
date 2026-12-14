@@ -59,6 +59,6 @@ Across 12 constructed tasks, no unbriefed run passed after merge. With a vector 
 
 ## Where I'd skip the graph
 
-In Layers 4 and 5, the graph doesn't beat vector at locating bugs in SWE-bench Lite Django or SelfGraph's own issues. The issue alone gets the model to the right Django file about 95% of the time. That suggests substantial memorization. Final runs are still in progress. [L4/L5 final]
+In Layers 4 and 5 the graph ties vector at locating bugs. SWE-bench Lite Django, all 114 issues: function recall@5 92.2% for HeadsUp vs 94.1% for vector (-2.0 points, 95% CI -5.9 to +2.0); the same run with gpt-6.3-astra ties at 96.6% each. SelfGraph's own issues, 377 of 425 scored when this was written: 65.8% vs 66.2% (-0.5, CI -2.7 to +1.8). The issue text alone finds the right Django file 93.9% of the time, so that task leaves little room for any retrieval; on SelfGraph, where the issue alone gets 38.0%, retrieval matters, and graph and vector help equally.
 
 I'd use the graph when I have a specific dependency to follow. Before I edit `check_settings`, show me who's changing `as_input`. When I reach that dot in the editor, show my agent the methods it can call.

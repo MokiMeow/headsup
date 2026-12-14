@@ -37,8 +37,8 @@ this Windows machine.
 
 ## Finding: HydraDB indexing time is one read waiting on writes
 
-Indexing code into HydraDB is far slower than into SQLite (black: 15 s on SQLite; a 20-file slice of black took
-120 s on HydraDB). `scripts/profile_hydra_index.py` times every query during `code.index`:
+Indexing code into HydraDB is far slower than into SQLite (black: 5.5 s on SQLite in the fetch run, 14.9 s with
+the per-query profiler attached; a 20-file slice of black took 120 s on HydraDB). `scripts/profile_hydra_index.py` times every query during `code.index`:
 
 | Query shape (SelfGraph, HydraDB store) | Calls | Time | Share |
 |---|---:|---:|---:|
@@ -47,8 +47,8 @@ Indexing code into HydraDB is far slower than into SQLite (black: 15 s on SQLite
 | everything else | 290 | 7.2 s | 6% |
 
 The same Evidence read with 40 targets, run against the same server once writes had finished, takes 0.12 s. So it
-is not the query or a missing index: the read is slow only while writes are in flight, about 13 s per call. That
-matches HydraDB's documented design, where readers apply the visible write-ahead-log tail on top of the indexed base
+is not the query alone: the read is slow while writes are in flight, about 13 s per call. We have not isolated
+the cause inside HydraDB; it is consistent with HydraDB's documented design, where readers apply the visible write-ahead-log tail on top of the indexed base
 while indexers catch up. Rewriting the `IN` filter as `UNWIND` + equality seek is not possible yet (HydraDB 0.5 row
 execution supports MATCH/WITH followed by RETURN). Suggested upstream directions: batch SelfGraph's evidence reads
 for a whole `code.index` call instead of per file, or let HydraDB serve property-index seeks on rows still in the

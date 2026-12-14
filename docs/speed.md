@@ -9,7 +9,7 @@ briefings identical to the original: same changes, same order, same tiers, same 
 |---|---:|---:|---:|---:|
 | Briefing, graph loaded (median) | 526 ms | **13.2 ms** | **39.9x** | 205 / 205 |
 | Briefing, graph loaded (p95) | 699 ms | 39.9 ms | 17.5x | |
-| Fresh process to answer (CLI, hook) | 10.8 s | **1.4 s** | **7.6x** | 205 / 205 |
+| Fresh process to answer (CLI; empty vs saved snapshot) | 10.8 s | **1.4 s** | **7.6x** | 205 / 205 |
 
 Sources: `scripts/bench_briefing.py` (`eval/results/briefing_speed_sqlite.json`) and `scripts/bench_startup.py`
 (`eval/results/startup_sqlite.json`). Each briefing configuration runs on a fresh connection, warmed once over all 205

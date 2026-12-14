@@ -1,0 +1,158 @@
+{
+ "django (v2 dev run)": {
+  "queries": 205,
+  "recall@5": {
+   "arm": 0.3255,
+   "base": 0.2893,
+   "diff": 3.62,
+   "lo": 0.69,
+   "hi": 6.48,
+   "wins": 91,
+   "losses": 20
+  },
+  "precision@5": {
+   "arm": 0.4966,
+   "base": 0.3941,
+   "diff": 10.24,
+   "lo": 7.51,
+   "hi": 12.98,
+   "wins": 91,
+   "losses": 20
+  },
+  "ndcg@10": {
+   "arm": 0.5848,
+   "base": 0.495,
+   "diff": 8.98,
+   "lo": 5.87,
+   "hi": 12.0,
+   "wins": 138,
+   "losses": 48
+  },
+  "mrr": {
+   "arm": 0.7379,
+   "base": 0.6861,
+   "diff": 5.18,
+   "lo": 0.26,
+   "hi": 9.95,
+   "wins": 69,
+   "losses": 34
+  }
+ },
+ "pytest (v2 dev run)": {
+  "queries": 250,
+  "recall@5": {
+   "arm": 0.249,
+   "base": 0.223,
+   "diff": 2.6,
+   "lo": 1.11,
+   "hi": 4.14,
+   "wins": 100,
+   "losses": 30
+  },
+  "precision@5": {
+   "arm": 0.5984,
+   "base": 0.5168,
+   "diff": 8.16,
+   "lo": 5.84,
+   "hi": 10.56,
+   "wins": 100,
+   "losses": 30
+  },
+  "ndcg@10": {
+   "arm": 0.6272,
+   "base": 0.5509,
+   "diff": 7.63,
+   "lo": 5.65,
+   "hi": 9.62,
+   "wins": 170,
+   "losses": 50
+  },
+  "mrr": {
+   "arm": 0.8136,
+   "base": 0.8028,
+   "diff": 1.08,
+   "lo": -2.8,
+   "hi": 4.89,
+   "wins": 49,
+   "losses": 39
+  }
+ },
+ "black (held-out)": {
+  "queries": 250,
+  "recall@5": {
+   "arm": 0.1672,
+   "base": 0.1501,
+   "diff": 1.71,
+   "lo": 0.93,
+   "hi": 2.58,
+   "wins": 81,
+   "losses": 59
+  },
+  "precision@5": {
+   "arm": 0.6632,
+   "base": 0.6272,
+   "diff": 3.6,
+   "lo": 0.8,
+   "hi": 6.4,
+   "wins": 81,
+   "losses": 59
+  },
+  "ndcg@10": {
+   "arm": 0.6599,
+   "base": 0.599,
+   "diff": 6.09,
+   "lo": 4.19,
+   "hi": 7.93,
+   "wins": 158,
+   "losses": 71
+  },
+  "mrr": {
+   "arm": 0.8389,
+   "base": 0.8235,
+   "diff": 1.54,
+   "lo": -2.51,
+   "hi": 5.51,
+   "wins": 51,
+   "losses": 41
+  }
+ },
+ "pydantic (held-out)": {
+  "queries": 250,
+  "recall@5": {
+   "arm": 0.1931,
+   "base": 0.1534,
+   "diff": 3.97,
+   "lo": 2.44,
+   "hi": 5.63,
+   "wins": 132,
+   "losses": 29
+  },
+  "precision@5": {
+   "arm": 0.6296,
+   "base": 0.4952,
+   "diff": 13.44,
+   "lo": 10.48,
+   "hi": 16.4,
+   "wins": 132,
+   "losses": 29
+  },
+  "ndcg@10": {
+   "arm": 0.6256,
+   "base": 0.5095,
+   "diff": 11.6,
+   "lo": 9.03,
+   "hi": 14.12,
+   "wins": 187,
+   "losses": 48
+  },
+  "mrr": {
+   "arm": 0.8123,
+   "base": 0.7286,
+   "diff": 8.37,
+   "lo": 4.5,
+   "hi": 12.26,
+   "wins": 74,
+   "losses": 26
+  }
+ }
+}

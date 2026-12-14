@@ -51,9 +51,10 @@ async def preflight(task: str, max_items: int = 5, since: str = "") -> str:
 async def cross_file_context(file: str, code_before_cursor: str, max_tokens: int = 1500) -> str:
     """Call WHILE writing code that uses names from other files. Give the repo-relative path of the file you
     are editing and the code before your cursor. Returns the definitions those names resolve to in other files
-    (imported functions and classes, the receiver's class members and bases), read from the code graph and
-    capped at max_tokens. This is the retriever that beat vector RAG by 9.5 points on CrossCodeEval.
-    The repository is the one in HEADSUP_REPO (default: the current directory)."""
+    (imported functions and classes, the receiver's class members and bases) read from the code graph, then
+    the most similar code windows from other files, capped at max_tokens. This is the configuration that beat
+    vector RAG by 9.5 points on CrossCodeEval (graph first, up to half the budget, then vector); here the vector
+    part uses a local embedding model instead of the benchmark's. The repository is HEADSUP_REPO (default: .)."""
     from pathlib import Path
 
     from .context import cross_file_context as ctx

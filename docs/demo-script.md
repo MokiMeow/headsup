@@ -69,8 +69,8 @@ Get-Content eval/layer2/runs.jsonl | ForEach-Object { ConvertFrom-Json -InputObj
 
 ## 1:50 to 2:00 | Where the graph didn't help
 
-**Screen** Show `Layers 4 and 5 | Bug localization | SWE-bench Lite Django and SelfGraph issues`. Add `Django issue alone finds the right file about 95% of the time`. Final runs are in progress. [L4/L5 final]
+**Screen** Show `Layers 4 and 5 | Bug localization | SWE-bench Lite Django and SelfGraph issues`. Add `Django issue alone finds the right file 93.9% of the time`. Final runs are in progress. [L4/L5 final]
 
-**Say** "The graph didn't beat vector at locating bugs. Django looks largely memorized. The gain we measured was in cross-file completion."
+**Say** "The graph didn't beat vector at locating bugs. The Django issues mostly name the file already. The gain we measured was in cross-file completion."
 
 Stop the UI with Ctrl+C after recording.

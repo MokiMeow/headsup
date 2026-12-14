@@ -63,7 +63,7 @@ In the [Layer 2 STALE pilot](../eval/PREREG_LAYER2.md), 0 of 12 constructed Djan
 
 ### Does the graph help locate bugs?
 
-So far it doesn't beat vector on [Layer 4, SWE-bench Lite Django](../eval/PREREG_LAYER4.md), or [Layer 5, SelfGraph's own issues](../eval/PREREG_SGLOC.md). The issue alone gets the model to the right Django file about 95% of the time. That suggests substantial memorization. We also check how many changed functions appear in the model's top 5 guesses. Final runs are in progress. [L4/L5 final]
+No: it ties vector on [Layer 4, SWE-bench Lite Django](../eval/PREREG_LAYER4.md) and [Layer 5, SelfGraph's own issues](../eval/PREREG_SGLOC.md). In Layers 4 and 5 the graph ties vector at locating bugs. SWE-bench Lite Django, all 114 issues: function recall@5 92.2% for HeadsUp vs 94.1% for vector (-2.0 points, 95% CI -5.9 to +2.0); the same run with gpt-6.3-astra ties at 96.6% each. SelfGraph's own issues, 377 of 425 scored when this was written: 65.8% vs 66.2% (-0.5, CI -2.7 to +1.8). The issue text alone finds the right Django file 93.9% of the time, so that task leaves little room for any retrieval; on SelfGraph, where the issue alone gets 38.0%, retrieval matters, and graph and vector help equally.
 
 ### What does it cost?
 

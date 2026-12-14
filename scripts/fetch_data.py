@@ -727,7 +727,7 @@ def main():
         if not (shutil.which("codex.cmd") or shutil.which("codex")):
             raise ValueError("Install and sign in to the Codex CLI before eval-fresh-l6")
         work = Path(tempfile.mkdtemp(prefix="fresh-l6-", dir=DATA))
-        print("Fresh Layer 6 inference, 1600 calls before retries. Run directory:", work, flush=True)
+        print("Fresh Layer 6 inference, 2000 calls before retries. Run directory:", work, flush=True)
         run_layer6(work / "eval", fresh=True)
     else:
         sys.path[:0] = [str(E), str(ROOT)]

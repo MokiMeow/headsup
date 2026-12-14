@@ -1,0 +1,1 @@
+{"type": "object", "additionalProperties": false, "required": ["files", "functions"], "properties": {"files": {"type": "array", "maxItems": 3, "items": {"type": "string"}}, "functions": {"type": "array", "maxItems": 5, "items": {"type": "object", "additionalProperties": false, "required": ["path", "name"], "properties": {"path": {"type": "string"}, "name": {"type": "string"}}}}}}
