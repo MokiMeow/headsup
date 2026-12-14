@@ -147,7 +147,7 @@ on black and pydantic, 250 merged PRs each, against hybrid vector search on the 
 Points over hybrid, 95% bootstrap CI; bold is significant. v2 wins the preregistered primary metric on both (v1 won it on pydantic only).
 pydantic is a clean hold-out; black's v1 numbers were seen before the v2 rule was written, so black tests the frozen v2 with prior knowledge of v1.
 The runner scores all three v2 candidates everywhere; only v2_flat was selected and only it is reported.
-**Sentry**, a company's production monorepo (184 qualifying PRs from 51 authors; 5,080 Python files indexed in 75
+**Sentry**, a company's production monorepo (184 qualifying PRs from 51 authors; 5,080 files, 5,029 of them Python, indexed in 75
 minutes), is the third held-out repository: v2 points the same way (recall@5 +0.6, precision@5 +2.2, nDCG@10 +2.6,
 MRR +2.4 over hybrid) but none of it is clearly significant (precision@5 CI +0.0 to +4.3). v1 stays the result of
 record for Django. Pairwise tables: [v1 vs hybrid](eval/results/layer1_all_repos.json),
@@ -186,7 +186,7 @@ make setup                      # includes rapidfuzz for edit similarity
 make eval                       # replay saved runs without model calls
 make index                      # prepare Django for briefings
 # Activate .venv before running the Python commands below.
-python -m headsup.cli brief "your task" --since 2026-12-01
+python -m headsup.cli brief "your task" --since 2026-12-01 --store sqlite
 python -m headsup.web           # Change Radar UI on http://127.0.0.1:8765 (#task=... deep links)
 ```
 For a fresh Layer 6 run, `make eval-fresh-l6` makes 2,000 calls across five arms including the ablation, before retries. See [reproduction steps](docs/reproduce.md).
@@ -202,7 +202,9 @@ HydraDB: `docs/hydradb.md` (Docker, one command), then `--store hydradb`.
 - The PR briefing (`headsup brief`, MCP `preflight`) ranks by graph tier and score by default. The ranking that
   wins the held-out repos, v2, is `headsup brief --ranking v2` ([headsup/rank.py](headsup/rank.py)); it reproduces
   the evaluated v2 metrics on all 205 Django queries ([check](eval/results/rank_v2_check.json),
-  `python scripts/check_rank_v2.py`). It is opt-in because its first call embeds the change pool (2.2 s cold). The agent-context tool (`cross_file_context`) does run the Layer 6 configuration, with a local
+  `python scripts/check_rank_v2.py`) when given full PR documents. In the CLI, changes read back from the graph
+  carry titles but no bodies or patches and the task also seeds prose names, so CLI rankings are close to, not
+  proven equal to, the evaluated ones. It is opt-in because its first call embeds the change pool (2.2 s cold). The agent-context tool (`cross_file_context`) does run the Layer 6 configuration, with a local
   embedding model in place of the benchmark's.
 - `cross_file_context` indexes the whole repo, including the file being edited (its own declarations are filtered
   from the output; the benchmark removed the file before indexing). Its graph and vector caches are keyed by repo

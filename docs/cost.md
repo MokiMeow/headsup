@@ -39,10 +39,10 @@ Source `eval/results/layer1_black_sqlite_abl.json`
 | graph | 250 | not recorded | not recorded | not recorded | 0.0307 / not recorded |
 | graph_control | 250 | not recorded | not recorded | not recorded | 0.0174 / not recorded |
 | headsup | 250 | not recorded | not recorded | not recorded | not recorded |
-| v2_pop | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
-| v2_flat | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
-| v2_flatpop | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
-| v2_flat_control | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
+| v2_pop | 250 | not recorded | not recorded | not recorded | fusion of timed arms, not timed |
+| v2_flat | 250 | not recorded | not recorded | not recorded | fusion of timed arms, not timed |
+| v2_flatpop | 250 | not recorded | not recorded | not recorded | fusion of timed arms, not timed |
+| v2_flat_control | 250 | not recorded | not recorded | not recorded | fusion of timed arms, not timed |
 | headsup_control | 250 | not recorded | not recorded | not recorded | not recorded |
 | oracle | 250 | not recorded | not recorded | not recorded | not recorded |
 
@@ -60,9 +60,9 @@ Source `eval/results/layer1_black_sqlite_heldout.json`
 | graph | 250 | not recorded | not recorded | not recorded | 0.0112 / not recorded |
 | graph_control | 250 | not recorded | not recorded | not recorded | 0.0069 / not recorded |
 | headsup | 250 | not recorded | not recorded | not recorded | not recorded |
-| v2_pop | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
-| v2_flat | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
-| v2_flatpop | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
+| v2_pop | 250 | not recorded | not recorded | not recorded | fusion of timed arms, not timed |
+| v2_flat | 250 | not recorded | not recorded | not recorded | fusion of timed arms, not timed |
+| v2_flatpop | 250 | not recorded | not recorded | not recorded | fusion of timed arms, not timed |
 | headsup_control | 250 | not recorded | not recorded | not recorded | not recorded |
 | oracle | 250 | not recorded | not recorded | not recorded | not recorded |
 
@@ -97,10 +97,10 @@ Source `eval/results/layer1_pydantic_sqlite_abl.json`
 | graph | 250 | not recorded | not recorded | not recorded | 0.0958 / not recorded |
 | graph_control | 250 | not recorded | not recorded | not recorded | 0.0523 / not recorded |
 | headsup | 250 | not recorded | not recorded | not recorded | not recorded |
-| v2_pop | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
-| v2_flat | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
-| v2_flatpop | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
-| v2_flat_control | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
+| v2_pop | 250 | not recorded | not recorded | not recorded | fusion of timed arms, not timed |
+| v2_flat | 250 | not recorded | not recorded | not recorded | fusion of timed arms, not timed |
+| v2_flatpop | 250 | not recorded | not recorded | not recorded | fusion of timed arms, not timed |
+| v2_flat_control | 250 | not recorded | not recorded | not recorded | fusion of timed arms, not timed |
 | headsup_control | 250 | not recorded | not recorded | not recorded | not recorded |
 | oracle | 250 | not recorded | not recorded | not recorded | not recorded |
 
@@ -118,9 +118,9 @@ Source `eval/results/layer1_pydantic_sqlite_heldout.json`
 | graph | 250 | not recorded | not recorded | not recorded | 0.0511 / not recorded |
 | graph_control | 250 | not recorded | not recorded | not recorded | 0.0274 / not recorded |
 | headsup | 250 | not recorded | not recorded | not recorded | not recorded |
-| v2_pop | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
-| v2_flat | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
-| v2_flatpop | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
+| v2_pop | 250 | not recorded | not recorded | not recorded | fusion of timed arms, not timed |
+| v2_flat | 250 | not recorded | not recorded | not recorded | fusion of timed arms, not timed |
+| v2_flatpop | 250 | not recorded | not recorded | not recorded | fusion of timed arms, not timed |
 | headsup_control | 250 | not recorded | not recorded | not recorded | not recorded |
 | oracle | 250 | not recorded | not recorded | not recorded | not recorded |
 
@@ -155,10 +155,10 @@ Source `eval/results/layer1_pytest_sqlite_abl.json`
 | graph | 250 | not recorded | not recorded | not recorded | 0.0764 / not recorded |
 | graph_control | 250 | not recorded | not recorded | not recorded | 0.0349 / not recorded |
 | headsup | 250 | not recorded | not recorded | not recorded | not recorded |
-| v2_pop | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
-| v2_flat | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
-| v2_flatpop | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
-| v2_flat_control | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
+| v2_pop | 250 | not recorded | not recorded | not recorded | fusion of timed arms, not timed |
+| v2_flat | 250 | not recorded | not recorded | not recorded | fusion of timed arms, not timed |
+| v2_flatpop | 250 | not recorded | not recorded | not recorded | fusion of timed arms, not timed |
+| v2_flat_control | 250 | not recorded | not recorded | not recorded | fusion of timed arms, not timed |
 | headsup_control | 250 | not recorded | not recorded | not recorded | not recorded |
 | oracle | 250 | not recorded | not recorded | not recorded | not recorded |
 
@@ -176,9 +176,9 @@ Source `eval/results/layer1_pytest_sqlite_v2dev.json`
 | graph | 250 | not recorded | not recorded | not recorded | 0.0284 / not recorded |
 | graph_control | 250 | not recorded | not recorded | not recorded | 0.0138 / not recorded |
 | headsup | 250 | not recorded | not recorded | not recorded | not recorded |
-| v2_pop | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
-| v2_flat | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
-| v2_flatpop | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
+| v2_pop | 250 | not recorded | not recorded | not recorded | fusion of timed arms, not timed |
+| v2_flat | 250 | not recorded | not recorded | not recorded | fusion of timed arms, not timed |
+| v2_flatpop | 250 | not recorded | not recorded | not recorded | fusion of timed arms, not timed |
 | headsup_control | 250 | not recorded | not recorded | not recorded | not recorded |
 | oracle | 250 | not recorded | not recorded | not recorded | not recorded |
 
@@ -196,10 +196,10 @@ Source `eval/results/layer1_sentry_sqlite_heldout.json`
 | graph | 184 | not recorded | not recorded | not recorded | 0.292 / not recorded |
 | graph_control | 184 | not recorded | not recorded | not recorded | 0.1975 / not recorded |
 | headsup | 184 | not recorded | not recorded | not recorded | not recorded |
-| v2_pop | 184 | not recorded | not recorded | not recorded | 0 / not recorded |
-| v2_flat | 184 | not recorded | not recorded | not recorded | 0 / not recorded |
-| v2_flatpop | 184 | not recorded | not recorded | not recorded | 0 / not recorded |
-| v2_flat_control | 184 | not recorded | not recorded | not recorded | 0 / not recorded |
+| v2_pop | 184 | not recorded | not recorded | not recorded | fusion of timed arms, not timed |
+| v2_flat | 184 | not recorded | not recorded | not recorded | fusion of timed arms, not timed |
+| v2_flatpop | 184 | not recorded | not recorded | not recorded | fusion of timed arms, not timed |
+| v2_flat_control | 184 | not recorded | not recorded | not recorded | fusion of timed arms, not timed |
 | headsup_control | 184 | not recorded | not recorded | not recorded | not recorded |
 | oracle | 184 | not recorded | not recorded | not recorded | not recorded |
 
@@ -234,10 +234,10 @@ Source `eval/results/layer1_sqlite_abl.json`
 | graph | 205 | not recorded | not recorded | not recorded | 0.1324 / not recorded |
 | graph_control | 205 | not recorded | not recorded | not recorded | 0.0549 / not recorded |
 | headsup | 205 | not recorded | not recorded | not recorded | not recorded |
-| v2_pop | 205 | not recorded | not recorded | not recorded | 0 / not recorded |
-| v2_flat | 205 | not recorded | not recorded | not recorded | 0 / not recorded |
-| v2_flatpop | 205 | not recorded | not recorded | not recorded | 0 / not recorded |
-| v2_flat_control | 205 | not recorded | not recorded | not recorded | 0 / not recorded |
+| v2_pop | 205 | not recorded | not recorded | not recorded | fusion of timed arms, not timed |
+| v2_flat | 205 | not recorded | not recorded | not recorded | fusion of timed arms, not timed |
+| v2_flatpop | 205 | not recorded | not recorded | not recorded | fusion of timed arms, not timed |
+| v2_flat_control | 205 | not recorded | not recorded | not recorded | fusion of timed arms, not timed |
 | headsup_control | 205 | not recorded | not recorded | not recorded | not recorded |
 | oracle | 205 | not recorded | not recorded | not recorded | not recorded |
 
@@ -255,9 +255,9 @@ Source `eval/results/layer1_sqlite_v2dev.json`
 | graph | 205 | not recorded | not recorded | not recorded | 0.0643 / not recorded |
 | graph_control | 205 | not recorded | not recorded | not recorded | 0.0292 / not recorded |
 | headsup | 205 | not recorded | not recorded | not recorded | not recorded |
-| v2_pop | 205 | not recorded | not recorded | not recorded | 0 / not recorded |
-| v2_flat | 205 | not recorded | not recorded | not recorded | 0 / not recorded |
-| v2_flatpop | 205 | not recorded | not recorded | not recorded | 0 / not recorded |
+| v2_pop | 205 | not recorded | not recorded | not recorded | fusion of timed arms, not timed |
+| v2_flat | 205 | not recorded | not recorded | not recorded | fusion of timed arms, not timed |
+| v2_flatpop | 205 | not recorded | not recorded | not recorded | fusion of timed arms, not timed |
 | headsup_control | 205 | not recorded | not recorded | not recorded | not recorded |
 | oracle | 205 | not recorded | not recorded | not recorded | not recorded |
 

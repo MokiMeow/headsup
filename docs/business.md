@@ -22,13 +22,13 @@ On constructed [STALE tasks](../README.md#the-problem), [Layer 2](../README.md#r
 
 ## How we reach the buyer
 
-Offer free, self-hosted open-source software for PR scans. Use the SelfGraph example to invite one platform lead to run a read-only scan. Ask the owners of a shared dependency to check the matches together.
+Offer free, self-hosted software for PR scans (licence still to be chosen). Use the SelfGraph example to invite one platform lead to run a read-only scan. Ask the owners of a shared dependency to check the matches together.
 
 The lead configures the [MCP server and Claude Code hook](../README.md#how-it-uses-selfgraph-and-hydradb) centrally. The rollout goal is zero installation for agent users. A planned GitHub App would comment on overlapping PRs so reviewers can see the call path and rate the warning. Offer the paid pilot where both teams recognize a recurring problem.
 
 ## Price and break-even
 
-Self-hosted PR detection is free and open source. Test a team plan at **$10 per active developer per month** in pilots. The paid feature is the agent-context MCP tool. Pricing is a hypothesis. At 10 active developers, the plan would cost $100 a month.
+Self-hosted PR detection is free. Test a team plan at **$10 per active developer per month** in pilots. The paid feature is the agent-context MCP tool. Pricing is a hypothesis. At 10 active developers, the plan would cost $100 a month.
 
 **Monthly assumptions for 100 active developers.** Each tries 10 cross-file completions per workday over 20 days. Assume a 5-point accuracy gain on their code and one minute saved per extra correct completion. Separately, assume one avoided cross-team rework event per quarter worth 24 engineer-hours. Exclude any fixes already counted under completions.
 
