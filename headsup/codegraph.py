@@ -55,6 +55,15 @@ class Seeds:
 
 
 class CodeGraph:
+    # Repository layout. Django (default): paths start with "django/", modules map from the repository root.
+    # use_layout("pytest"): paths under "src/", module "_pytest.x" maps to "src/_pytest/x.py".
+    PATH_PREFIXES: tuple[str, ...] = ("django/",)
+    MODULE_ROOTS: tuple[str, ...] = ("",)
+
+    @classmethod
+    def use_layout(cls, name: str) -> None:
+        cls.PATH_PREFIXES, cls.MODULE_ROOTS = {"django": (("django/",), ("",)), "pytest": (("src/",), ("", "src/"))}[name]
+
     def __init__(self, graph: SelfGraph):
         self.g = graph
         self.by_name: dict[str, set[str]] = defaultdict(set)  # last name component -> decl ids
@@ -64,6 +73,7 @@ class CodeGraph:
         self.names: dict[str, str] = {}  # entity id -> display name (SelfGraph ids are lowercase)
         self.span: dict[str, tuple[int, int, str]] = {}  # entity id -> (first line, last line, signature)
         self._walk_cache: dict[str, dict[str, int]] = {}
+        self.adj: dict[str, list[str]] | None = None  # filled by load_edges()
 
     def short(self, entity_id: str) -> str:
         return self.names.get(entity_id) or split_id(entity_id)[2] or entity_id
@@ -87,9 +97,10 @@ class CodeGraph:
         parts = dotted.split(".")
         for cut in range(len(parts), 0, -1):
             base = "/".join(parts[:cut])
-            for cand in (base + ".py", base + "/__init__.py"):
-                if cand in self.files:
-                    return cand
+            for root in self.MODULE_ROOTS:
+                for cand in (root + base + ".py", root + base + "/__init__.py"):
+                    if cand in self.files:
+                        return cand
         return None
 
     async def seeds(self, text: str, use_search: bool = True, prose_names: bool = False) -> Seeds:
@@ -97,7 +108,9 @@ class CodeGraph:
         for tok in extract_identifiers(text):
             hit = False
             if tok.endswith(".py"):
-                path = tok if tok.startswith("django/") else None
+                path = tok if tok.startswith(self.PATH_PREFIXES) else None
+                if path is None:  # a path written from inside the source root, e.g. "_pytest/python.py" under "src/"
+                    path = next((r + tok for r in self.MODULE_ROOTS if r and (r + tok) in self.files), None)
                 if path and path in self.files:
                     s.ids["file:" + path] = "path"
                     hit = True
@@ -141,6 +154,49 @@ class CodeGraph:
                 if h.entity is not None:
                     s.ids.setdefault(h.entity.id, "search")
         return s
+
+    async def load_edges(self) -> None:
+        """Pull every current CALLS, CONSTRUCTS and EXTENDS relation once, as an undirected adjacency list.
+        Path explanations then run in memory instead of one find_path query per (seed, target) pair."""
+        if self.adj is not None:
+            return
+        adj: dict[str, list[str]] = defaultdict(list)
+        for t in WALK_TYPES:
+            async for r in self.g.relations.iterate(type=t, limit=1000):
+                if not r.is_current:
+                    continue
+                a, b = r.from_entity.lower(), r.to_entity.lower()
+                adj[a].append(b)
+                adj[b].append(a)
+        for k in adj:
+            adj[k] = sorted(set(adj[k]))
+        self.adj = adj
+
+    def shortest_paths(self, start: str, targets: set[str], max_depth: int = 3) -> dict[str, list[str]]:
+        """Breadth-first search from `start` over the in-memory edges, either direction, up to max_depth steps.
+        Returns target -> [start, ..., target] for every target reached. Same edge types and depth as
+        find_path(start, target, max_depth=3, types=WALK_TYPES, direction="both")."""
+        prev: dict[str, str | None] = {start: None}
+        frontier = [start]
+        found: dict[str, list[str]] = {}
+        for _ in range(max_depth):
+            nxt = []
+            for node in frontier:
+                for nb in self.adj.get(node, ()):
+                    if nb not in prev:
+                        prev[nb] = node
+                        nxt.append(nb)
+            frontier = nxt
+            if not frontier:
+                break
+        for t in targets:
+            if t in prev and t != start:
+                path, cur = [], t
+                while cur is not None:
+                    path.append(cur)
+                    cur = prev[cur]
+                found[t] = path[::-1]
+        return found
 
     async def walk(self, seed_ids: list[str], traverse: bool) -> dict[str, int]:
         """Distance map: seeds 0, graph neighbours 1 to 2 (if traverse), same-file declarations 1."""

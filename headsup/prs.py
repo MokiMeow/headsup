@@ -27,9 +27,20 @@ def clean_text(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+# Source layout of the repository under study. Django (the default) keeps its package at the repository root;
+# use_layout("pytest") switches to pytest's src/ layout for the Layer 1 replication (eval/PREREG_L1_PYTEST.md).
+LAYOUTS = {"django": ("django/",), "pytest": ("src/_pytest/", "src/pytest/")}
+CODE_PREFIXES: tuple[str, ...] = LAYOUTS["django"]
+
+
+def use_layout(name: str) -> None:
+    global CODE_PREFIXES
+    CODE_PREFIXES = LAYOUTS[name]
+
+
 def is_code_file(path: str) -> bool:
     return (
-        path.startswith("django/")
+        path.startswith(CODE_PREFIXES)
         and path.endswith(".py")
         and "/tests/" not in path
         and not path.startswith("django/tests/")
@@ -73,6 +84,21 @@ def load_stale_pairs() -> set[frozenset[int]]:
     return {frozenset(json.loads(l)["prs"]) for l in rows if l.strip()}
 
 
+def load_jsonl_prs(path: Path) -> dict[int, PR]:
+    """PRs from a JSONL file of {number, title, body, code_files, patch}, prepared exactly as load_prs prepares STALE's."""
+    prs: dict[int, PR] = {}
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        d = json.loads(line)
+        pr = PR(int(d["number"]), d.get("title", ""), d.get("body", "") or "", d.get("code_files", []), d.get("patch", ""))
+        pr.query = clean_text(pr.title + "\n" + pr.body)
+        pr.doc = pr.query + "\n" + pr.patch
+        pr.py_files = {f for f in pr.code_files if is_code_file(f)}
+        prs[pr.number] = pr
+    return prs
+
+
 def primary_labels(prs: dict[int, PR]) -> dict[int, set[int]]:
     """Positives: PRs sharing at least one non-test django/**/*.py file."""
     out = {n: set() for n in prs}
@@ -100,7 +126,7 @@ DEF = re.compile(r"^\s*(?:async\s+)?(?:def|class)\s+([A-Za-z_][A-Za-z0-9_]*)")
 
 
 def touched_names(patch: str) -> dict[str, set[str]]:
-    """Map each changed non-test django .py file to the def/class names its hunks touch.
+    """Map each changed non-test source .py file to the def/class names its hunks touch.
 
     Names come from hunk header context and from changed lines that start a def or class.
     """

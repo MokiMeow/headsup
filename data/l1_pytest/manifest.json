@@ -1,0 +1,17 @@
+{
+ "repo": "pytest-dev/pytest",
+ "snapshot_sha": "25a8658c901c5534760a287e03e43b165513b27d",
+ "listed_merged": 1200,
+ "eligible": 375,
+ "selected": 250,
+ "authors": 91,
+ "oldest_merged": "2025-10-13T20:01:44Z",
+ "newest_merged": "2026-12-09T20:13:23Z",
+ "empty_source_diffs": 0,
+ "prs_sha256": "a605272002797f3411f0792b9cbf16158f6f7169c421471d97b137ab5d5f567b",
+ "fetch_seconds": 109.6,
+ "index_seconds": 15.9,
+ "index": {
+  "ignored": 15
+ }
+}

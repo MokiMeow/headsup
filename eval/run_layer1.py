@@ -97,13 +97,25 @@ async def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--store", default="sqlite", choices=["sqlite", "hydradb"])
     ap.add_argument("--tag", default="")
+    ap.add_argument("--dataset", default="django", choices=["django", "pytest"],
+                    help="pytest: the replication in eval/PREREG_L1_PYTEST.md")
     args = ap.parse_args()
 
-    prs = load_prs()
+    if args.dataset == "pytest":
+        from headsup import prs as prs_mod
+        from headsup.prs import load_jsonl_prs
+
+        prs_mod.use_layout("pytest")
+        CodeGraph.use_layout("pytest")
+        prs = load_jsonl_prs(ROOT / "data" / "l1_pytest" / "prs.jsonl")
+        labels = primary_labels(prs)
+        labels2 = {n: set() for n in prs}  # no STALE validation exists for pytest
+    else:
+        prs = load_prs()
+        labels = primary_labels(prs)
+        labels2 = secondary_labels(prs)
     nums = sorted(prs)
-    labels = primary_labels(prs)
-    labels2 = secondary_labels(prs)
-    report: dict = {"store": args.store, "n_queries": len(nums), "arms": {}, "notes": {}}
+    report: dict = {"store": args.store, "dataset": args.dataset, "n_queries": len(nums), "arms": {}, "notes": {}}
 
     # popularity: query independent
     pop = {n: len(labels[n]) for n in nums}
@@ -133,7 +145,8 @@ async def main() -> None:
     # graph
     from headsup.store import open_graph
 
-    graph = open_graph(args.store)
+    graph = (open_graph(args.store, namespace="l1_pytest", sqlite_file="l1_pytest.sqlite") if args.dataset == "pytest"
+             else open_graph(args.store))
     cg = CodeGraph(graph)
     await cg.load()
     touched = {n: cg.touched_entities(touched_names(prs[n].patch)) for n in nums}
@@ -251,7 +264,7 @@ async def main() -> None:
     }
     out = ROOT / "eval" / "results"
     out.mkdir(parents=True, exist_ok=True)
-    tag = f"layer1_{args.store}{'_' + args.tag if args.tag else ''}"
+    tag = f"layer1{'_pytest' if args.dataset == 'pytest' else ''}_{args.store}{'_' + args.tag if args.tag else ''}"
     (out / f"{tag}.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     (out / f"{tag}_per_query.json").write_text(
         json.dumps({arm: dict(zip(map(str, nums), rows)) for arm, rows in per_arm.items()}), encoding="utf-8"
