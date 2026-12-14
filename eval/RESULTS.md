@@ -42,4 +42,18 @@ Paired bootstrap, 10,000 resamples, seed 42 (difference, 95% CI, wins/ties/losse
    136 from identifiers in the text. 587 identifiers in queries resolved to nothing in the 2023 snapshot.
 5. 109 of 398 candidate file changes mapped to no named declaration (file-level only).
 
-Store parity on HydraDB: not run yet.
+## Run 2: after the case-matching fix (see PREREG change log)
+Raw: `eval/results/layer1_sqlite_v2fix.json`. Name matching was case-sensitive against lowercase
+SelfGraph ids, so CamelCase names never matched. Fixing it moved the numbers a little and changed no
+conclusion:
+
+| Comparison | Metric | Run 1 (of record) | Run 2 (fixed) |
+|---|---|---|---|
+| headsup vs hybrid | R@5 | +0.027 (-0.008 to +0.061) | +0.019 (-0.018 to +0.054) |
+| headsup | P@5 / nDCG@10 | 0.481 / 0.577 | 0.482 / 0.581 |
+| graph vs graph_control | R@5 | -0.007 (-0.020 to +0.002) | -0.012 (-0.025 to -0.001) |
+
+Identifier-resolved seeds rose from 136 to 386 and unresolved identifiers fell from 587 to 412. The
+walk still adds nothing on file-overlap labels; in run 2 it costs a little recall, with a CI just below zero.
+
+Store parity on HydraDB: see below once run.

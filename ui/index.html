@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HeadsUp · Change Radar</title>
+<style>
+  :root {
+    --bg: #0d0e10; --panel: #15171a; --panel2: #1b1e22; --line: #272a30; --text: #e8eaed;
+    --muted: #8d939c; --dim: #5d636b; --accent: #ff5a36; --accent-soft: rgba(255, 90, 54, .12);
+    --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    --sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 var(--sans); }
+  button, textarea { font: inherit; color: inherit; }
+  .top { display: flex; align-items: center; gap: 14px; padding: 14px 24px; border-bottom: 1px solid var(--line); }
+  .brand { font-weight: 700; letter-spacing: -.01em; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .brand svg { color: var(--accent); }
+  .brand span { color: var(--muted); font-weight: 500; }
+  .pill { font: 12px var(--mono); color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+  .pill b { color: var(--text); font-weight: 600; }
+  .pill.live::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent); margin-right: 7px; vertical-align: 1px; }
+  .spacer { flex: 1; }
+  .tabs { display: flex; gap: 4px; }
+  .tab { background: none; border: 1px solid transparent; border-radius: 6px; padding: 5px 12px; color: var(--muted); cursor: pointer; }
+  .tab[aria-selected="true"] { color: var(--text); border-color: var(--line); background: var(--panel); }
+  main { display: grid; grid-template-columns: 380px 1fr; min-height: calc(100vh - 57px); }
+  aside { border-right: 1px solid var(--line); padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; }
+  label.h { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  textarea { width: 100%; min-height: 150px; resize: vertical; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 8px; padding: 12px; outline: none; line-height: 1.5; }
+  textarea:focus { border-color: #3a3f47; }
+  .run { background: var(--accent); color: #110704; border: 0; border-radius: 8px; padding: 10px 14px; font-weight: 650;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .run:disabled { opacity: .55; cursor: progress; }
+  .examples { display: flex; flex-direction: column; gap: 6px; }
+  .ex { text-align: left; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px;
+    color: var(--muted); cursor: pointer; font-size: 13px; }
+  .ex:hover { color: var(--text); border-color: #3a3f47; }
+  .note { font-size: 12px; color: var(--dim); }
+  section.view { padding: 22px 28px; max-width: 980px; }
+  .summary { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .summary h2 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
+  .meta { font: 12px var(--mono); color: var(--muted); }
+  .empty { border: 1px dashed var(--line); border-radius: 10px; padding: 28px; color: var(--muted); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-bottom: 12px; }
+  .card.t0 { border-left: 3px solid var(--accent); }
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .idx { font: 600 12px var(--mono); color: var(--dim); width: 18px; }
+  .state { font: 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; padding: 2px 7px; border-radius: 4px;
+    background: var(--panel2); color: var(--muted); border: 1px solid var(--line); }
+  .state.open { color: var(--accent); border-color: rgba(255,90,54,.35); background: var(--accent-soft); }
+  .team { color: var(--muted); font-size: 13px; }
+  .title { font-weight: 600; margin: 8px 0 10px; }
+  .key { font: 12px var(--mono); color: var(--dim); }
+  .tier { font-size: 12px; color: var(--muted); }
+  .card.t0 .tier { color: var(--accent); }
+  .kv { display: grid; grid-template-columns: 70px 1fr; gap: 4px 12px; font-size: 13px; }
+  .kv dt { color: var(--dim); }
+  .kv dd { margin: 0; font: 12.5px var(--mono); color: #c9cdd3; overflow-wrap: anywhere; }
+  .path { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .node { font: 12px var(--mono); background: var(--panel2); border: 1px solid var(--line); border-radius: 5px; padding: 2px 7px; }
+  .node:last-child { border-color: rgba(255,90,54,.45); color: #ffd9cf; }
+  .arrow { color: var(--dim); font-size: 12px; }
+  .action { margin-top: 10px; font-size: 13px; color: var(--muted); }
+  .foot { margin-top: 18px; font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
+  .foot code { font: 12px var(--mono); color: #c9cdd3; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; margin: 8px 0 22px; }
+  th, td { text-align: right; padding: 7px 10px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; }
+  tr.ours td { color: var(--text); font-weight: 600; }
+  tr.ours td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+  td.dim { color: var(--dim); }
+  h3 { margin: 6px 0 4px; font-size: 15px; }
+  p.lede { color: var(--muted); margin: 0 0 6px; max-width: 760px; }
+  .err { border: 1px solid rgba(255,90,54,.45); background: var(--accent-soft); border-radius: 8px; padding: 12px; font: 12.5px var(--mono); }
+  .spin { width: 14px; height: 14px; border: 2px solid rgba(17,7,4,.35); border-top-color: #110704; border-radius: 50%; animation: s .7s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } aside { border-right: 0; border-bottom: 1px solid var(--line); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12 L19 5"/></svg>
+    HeadsUp <span>Change Radar</span>
+  </div>
+  <div class="pill" id="store">connecting</div>
+  <div class="pill" id="graph"></div>
+  <div class="spacer"></div>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-view="brief">Pre-flight</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="bench">Benchmarks</button>
+  </nav>
+</header>
+<main>
+  <aside>
+    <label class="h" for="task">Your task</label>
+    <textarea id="task" placeholder="Paste the ticket or describe what you are about to change"></textarea>
+    <button class="run" id="run">Run pre-flight</button>
+    <label class="h">Examples</label>
+    <div class="examples" id="examples"></div>
+    <p class="note" id="mode-note"></p>
+  </aside>
+  <section class="view" id="view-brief">
+    <div class="empty">Describe a task. HeadsUp maps it onto the code graph, walks callers and callees, and lists the
+      other teams' recent or open changes that reach the same code, with the path that explains each one.</div>
+  </section>
+  <section class="view" id="view-bench" hidden></section>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+let LIVE = false, REPLAY = null;
+
+async function boot() {
+  try {
+    const r = await fetch("/api/status");
+    if (!r.ok) throw new Error(r.status);
+    const s = await r.json();
+    LIVE = true;
+    $("#store").className = "pill live";
+    $("#store").innerHTML = `store <b>${esc(s.store === "hydradb" ? "HydraDB" : "SQLite")}</b>`;
+    $("#graph").innerHTML = `<b>${s.declarations.toLocaleString()}</b> declarations · <b>${s.changes}</b> changes`;
+    setExamples(s.examples);
+    $("#mode-note").textContent = "Live: every briefing is computed now from the graph. No LLM is called.";
+  } catch {
+    try {
+      REPLAY = await (await fetch("replay.json")).json();
+      $("#store").textContent = "offline replay";
+      $("#graph").innerHTML = `<b>${REPLAY.status.declarations.toLocaleString()}</b> declarations · recorded on ${esc(REPLAY.status.store)}`;
+      setExamples(REPLAY.briefings.map((b) => b.task));
+      $("#mode-note").textContent = "Offline replay: no backend is running, so only the recorded example briefings are shown.";
+    } catch {
+      $("#store").textContent = "not connected";
+      $("#mode-note").textContent = "Start it with: python -m headsup.web";
+    }
+  }
+  loadBench();
+}
+
+function setExamples(list) {
+  $("#examples").innerHTML = list.map((t, i) => `<button class="ex" data-i="${i}">${esc(t)}</button>`).join("");
+  $("#examples").querySelectorAll(".ex").forEach((b) => b.onclick = () => { $("#task").value = list[+b.dataset.i]; run(); });
+}
+
+async function run() {
+  const task = $("#task").value.trim();
+  if (!task) return;
+  const btn = $("#run");
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Walking the graph';
+  try {
+    let data;
+    if (LIVE) {
+      const r = await fetch("/api/brief", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task }) });
+      data = await r.json();
+    } else if (REPLAY) {
+      data = REPLAY.briefings.find((b) => b.task === task) || { error: "Offline replay only has the recorded examples. Start the backend to brief any task." };
+    } else {
+      data = { error: "No backend is running." };
+    }
+    render(data);
+  } catch (e) {
+    render({ error: String(e) });
+  } finally {
+    btn.disabled = false; btn.textContent = "Run pre-flight";
+  }
+}
+
+function render(d) {
+  const v = $("#view-brief");
+  if (d.error) { v.innerHTML = `<div class="err">${esc(d.error)}</div>`; return; }
+  const n = d.items.length;
+  let h = `<div class="summary"><h2>${n ? `${n} change${n > 1 ? "s" : ""} reach this task` : "Nothing reaches this task"}</h2>
+    <span class="meta">${d.seconds}s · ${d.seeds} code entities matched · ${esc(d.store)}</span></div>`;
+  if (!n) h += `<div class="empty">No recent or open change by another team touches the code this task maps to, or code within 2 calls of it.</div>`;
+  d.items.forEach((it, i) => {
+    const path = it.why && it.why.length
+      ? (it.why.length === 1 ? `<span>${esc(it.why[0])}</span>`
+        : `<div class="path">${it.why.map((w) => `<span class="node">${esc(w)}</span>`).join('<span class="arrow">calls</span>')}</div>`)
+      : `<span class="dim">same file as your task's code</span>`;
+    h += `<article class="card t${it.tier}">
+      <div class="row"><span class="idx">${i + 1}</span><span class="state ${it.state === "open" ? "open" : ""}">${esc(it.state)}</span>
+        <span class="team">${esc(it.team)}</span><span class="spacer"></span><span class="tier">${esc(it.tier_text)}</span></div>
+      <div class="title">${esc(it.title)} <span class="key">${esc(it.key)}</span></div>
+      <dl class="kv">
+        <dt>Why</dt><dd>${path}</dd>
+        <dt>Changes</dt><dd>${esc(it.symbols.slice(0, 6).join(", ") || "file-level")}</dd>
+        <dt>Files</dt><dd>${esc(it.files.slice(0, 4).join("  "))}</dd>
+      </dl>
+      <div class="action">Read this change before you edit, or ask its owner.</div>
+    </article>`;
+  });
+  h += `<div class="foot">`;
+  if (d.suppressed) h += `<div>${d.suppressed} weaker matches hidden to keep the briefing short.</div>`;
+  if (d.unresolved && d.unresolved.length) h += `<div>Not found in the code graph: <code>${esc(d.unresolved.slice(0, 8).join("  "))}</code></div>`;
+  h += `</div>`;
+  v.innerHTML = h;
+}
+
+const pct = (x) => (x * 100).toFixed(1);
+async function loadBench() {
+  let res = REPLAY && REPLAY.results;
+  if (LIVE) { try { res = await (await fetch("/api/results")).json(); } catch {} }
+  const v = $("#view-bench");
+  if (!res) { v.innerHTML = '<div class="empty">No benchmark results found.</div>'; return; }
+  let h = "";
+  const l1 = res.layer1_sqlite;
+  if (l1 && l1.arms) {
+    h += `<h3>Layer 1: which other PRs touch the same code? (STALE-bench, 205 Django PRs)</h3>
+      <p class="lede">Given only a PR's title and description, rank the other 204 PRs. A hit is a PR that edits the same Django source file. Preregistered; paired bootstrap, 10,000 resamples.</p>
+      <table><tr><th>Method</th><th>Recall@5</th><th>Precision@5</th><th>nDCG@10</th><th>MRR</th></tr>`;
+    const show = [["popularity","Most-edited files"],["bm25","BM25"],["dense","Dense embeddings"],["hybrid","Hybrid vector search (baseline)"],["headsup","HeadsUp (hybrid + code graph)"],["oracle","Oracle ceiling"]];
+    for (const [k, label] of show) {
+      const a = l1.arms[k]; if (!a) continue;
+      h += `<tr class="${k === "headsup" ? "ours" : ""}"><td>${label}</td><td>${pct(a["recall@5"])}</td><td>${pct(a["precision@5"])}</td><td>${pct(a["ndcg@10"])}</td><td>${pct(a.mrr)}</td></tr>`;
+    }
+    h += `</table>`;
+    const c = l1.comparisons && l1.comparisons.headsup_vs_hybrid;
+    if (c) h += `<p class="lede">Primary test, HeadsUp vs hybrid on Recall@5: ${c.mean_diff >= 0 ? "+" : ""}${pct(c.mean_diff)} points (95% CI ${pct(c.ci95_low)} to ${pct(c.ci95_high)}). The interval crosses zero, so this is not a significant gain. Precision and nDCG gains are significant; see RESULTS.md.</p>`;
+  }
+  if (res.layer2) {
+    const L = res.layer2;
+    h += `<h3>Layer 2: does a briefing stop an agent from breaking the merge?</h3>
+      <p class="lede">12 STALE-bench Django tasks. Another team has an open change renaming the helper the task reuses. A coding agent (Codex, GPT-6.1) does the task; we merge both and run the test.</p>
+      <table><tr><th>Condition</th><th>Runs</th><th>Task passes alone</th><th>Breaks after merge</th><th>Passes after merge</th></tr>`;
+    for (const [k, label] of [["blind","No briefing"],["vector","Vector briefing"],["headsup","HeadsUp briefing"]]) {
+      const s = L[k]; if (!s) continue;
+      h += `<tr class="${k === "headsup" ? "ours" : ""}"><td>${label}</td><td>${s.runs}</td><td>${s.solo_pass}</td><td>${s.interference}</td><td>${s.merged_pass}</td></tr>`;
+    }
+    h += `</table><p class="lede">Pilot, n = 12 per condition, one run each. No significance claim.</p>`;
+  }
+  v.innerHTML = h || '<div class="empty">No benchmark results found.</div>';
+}
+
+document.querySelectorAll(".tab").forEach((t) => t.onclick = () => {
+  document.querySelectorAll(".tab").forEach((x) => x.setAttribute("aria-selected", x === t));
+  $("#view-brief").hidden = t.dataset.view !== "brief";
+  $("#view-bench").hidden = t.dataset.view !== "bench";
+});
+$("#run").onclick = run;
+$("#task").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) run(); });
+boot();
+</script>
+</body>
+</html>

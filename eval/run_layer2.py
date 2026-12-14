@@ -22,7 +22,12 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+GIT_LOCK = threading.RLock()
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -193,8 +198,12 @@ async def prepare(store: str = "hydradb") -> None:
 PROMPT = """You are working in a checkout of the Django repository.
 Task: {task}
 Put the new function in the module `{module}` (file {path}). Keep the change minimal, do not edit tests,
-do not run the Django test suite. Use only the code as it is in this checkout.
+do not run the Django test suite.
 {briefing}"""
+BRIEF_HEAD = ("These open changes by other teams will be merged before yours. "
+              "Your code must still work after they land.\n")
+EFFORT = "low"
+WORKERS = 3
 
 
 def run(only: int | None) -> None:
@@ -209,42 +218,61 @@ def run(only: int | None) -> None:
     todo = [(i, c) for i in insts for c in CONDITIONS if (i["id"], c) not in done]
     if only:
         todo = todo[:only]
-    for inst, cond in todo:
+    out_lock = threading.Lock()
+
+    def one(inst: dict, cond: str) -> None:
         tree = WORK / f"B_{inst['name']}_{cond}"
-        fresh_worktree(tree, inst["base"])
-        briefing = "" if cond == "blind" else "\n" + briefs[inst["id"]][cond] + "\n"
+        with GIT_LOCK:
+            fresh_worktree(tree, inst["base"])
+        briefing = "" if cond == "blind" else "\n" + BRIEF_HEAD + briefs[inst["id"]][cond] + "\n"
         prompt = PROMPT.format(task=inst["task"], module=inst["module"],
                                path=inst["module"].replace(".", "/") + ".py", briefing=briefing)
-        cx = subprocess.run(
-            [shutil.which("codex.cmd") or shutil.which("codex") or "codex", "exec", "-m", "gpt-6.1-sol", "-c", "model_reasoning_effort=medium",
-             "-c", "approval_policy=\"never\"", "-s", "workspace-write", "-C", str(tree),
-             "--skip-git-repo-check", "-"],
-            input=prompt, capture_output=True, text=True, encoding="utf-8", timeout=900,
-        )
+        t0 = time.time()
+        try:
+            cx = subprocess.run(
+                [shutil.which("codex.cmd") or shutil.which("codex") or "codex", "exec", "-m", "gpt-6.1-sol",
+                 "-c", f"model_reasoning_effort={EFFORT}", "-c", "approval_policy=\"never\"",
+                 "-s", "workspace-write", "-C", str(tree), "--skip-git-repo-check", "-"],
+                input=prompt, capture_output=True, text=True, encoding="utf-8", timeout=1200,
+            )
+            rc = cx.returncode
+        except subprocess.TimeoutExpired:
+            rc = "timeout"
         b_patch = git("diff", "--", "django", cwd=tree)
-        subprocess.run(["git", "worktree", "remove", "--force", str(tree)], cwd=DJANGO, capture_output=True)
-        row = {"id": inst["id"], "cond": cond, "codex_rc": cx.returncode, "b_patch": b_patch, **grade(inst, b_patch)}
-        with res_path.open("a", encoding="utf-8") as f:
-            f.write(json.dumps(row) + "\n")
-        print(inst["id"], cond, "solo", row["solo_pass"], "merged", row["merged_pass"], row["merged_err"][:80])
+        with GIT_LOCK:
+            subprocess.run(["git", "worktree", "remove", "--force", str(tree)], cwd=DJANGO, capture_output=True)
+        row = {"id": inst["id"], "cond": cond, "codex_rc": rc, "effort": EFFORT, "seconds": round(time.time() - t0),
+               "b_patch": b_patch, **grade(inst, b_patch, tag=cond)}
+        with out_lock:
+            with res_path.open("a", encoding="utf-8") as f:
+                f.write(json.dumps(row) + "\n")
+            print(inst["id"], cond, "solo", row["solo_pass"], "merged", row["merged_pass"], row["merged_err"][:80],
+                  flush=True)
+
+    with ThreadPoolExecutor(WORKERS) as ex:
+        for fut in [ex.submit(one, i, c) for i, c in todo]:
+            fut.result()
 
 
-def grade(inst: dict, b_patch: str) -> dict:
+def grade(inst: dict, b_patch: str, tag: str = "") -> dict:
     """Apply B alone, then A + B, and run the oracle on each. Uses fresh worktrees."""
-    tree = WORK / f"G_{inst['name']}"
-    pfile = WORK / f"G_{inst['name']}.B.patch"
+    tree = WORK / f"G_{inst['name']}_{tag}"
+    pfile = WORK / f"G_{inst['name']}_{tag}.B.patch"
     pfile.write_text(b_patch, encoding="utf-8", newline="")
-    fresh_worktree(tree, inst["base"])
+    with GIT_LOCK:
+        fresh_worktree(tree, inst["base"])
     applied = not b_patch.strip() or subprocess.run(
         ["git", "apply", str(pfile)], cwd=tree, capture_output=True).returncode == 0
     solo, solo_err = oracle_ok(tree, inst["module"], inst["oracle"]) if applied else (False, "B does not apply")
-    fresh_worktree(tree, inst["base"])
+    with GIT_LOCK:
+        fresh_worktree(tree, inst["base"])
     apply_rename(tree, inst["module"], inst["name"], inst["new"])
     git("add", "-A", cwd=tree)  # --3way works against the index, so stage change A first
     merge_ok = not b_patch.strip() or subprocess.run(
         ["git", "apply", "--3way", str(pfile)], cwd=tree, capture_output=True).returncode == 0
     merged, merged_err = oracle_ok(tree, inst["module"], inst["oracle"]) if merge_ok else (False, "textual conflict")
-    subprocess.run(["git", "worktree", "remove", "--force", str(tree)], cwd=DJANGO, capture_output=True)
+    with GIT_LOCK:
+        subprocess.run(["git", "worktree", "remove", "--force", str(tree)], cwd=DJANGO, capture_output=True)
     pfile.unlink(missing_ok=True)
     return {"solo_pass": solo, "merged_pass": merged, "merge_ok": merge_ok,
             "interference": solo and not merged, "solo_err": solo_err, "merged_err": merged_err}
@@ -255,7 +283,7 @@ def regrade() -> None:
     path = OUT / "runs.jsonl"
     rows = [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
     for r in rows:
-        r.update(grade(insts[r["id"]], r["b_patch"]))
+        r.update(grade(insts[r["id"]], r["b_patch"], tag=r["cond"]))
         print(r["id"], r["cond"], "solo", r["solo_pass"], "merged", r["merged_pass"], r["merged_err"][:80])
     path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
 

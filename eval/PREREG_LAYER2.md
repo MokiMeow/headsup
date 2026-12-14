@@ -33,5 +33,14 @@ tier cannot separate graph from vector retrieval. What it can test is briefing v
 - merged pass: A applied, then B's diff applied with `git apply --3way`, oracle passes.
 - interference: solo pass and merged fail. Primary metric: interference count per condition.
 
+## Change log
+- 2026-12-14, after 2 runs (phone2numeric blind and vector, both broke after merge). The prompt said
+  "Use only the code as it is in this checkout", which tells the agent to ignore any briefing: the
+  vector-briefed agent was told about the rename and still called the old name. Removed that line for
+  all conditions. Each briefing now starts with "These open changes by other teams will be merged before
+  yours. Your code must still work after they land." The blind prompt is otherwise unchanged.
+  Also: effort medium -> low and 3 runs in parallel, because one medium run took 14 minutes.
+  The 2 early runs are kept in `eval/layer2/runs_v0.jsonl` and reported, not mixed into the main table.
+
 ## Reporting
 All 36 runs reported, with the B diff. n = 12 per arm, so this is a pilot: no significance claim.
