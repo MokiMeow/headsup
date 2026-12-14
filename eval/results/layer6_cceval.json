@@ -41,6 +41,16 @@
    "contaminated": 0,
    "median_seconds": 6.2,
    "median_input_tokens": 21802
+  },
+  "headsup_noedges": {
+   "n": 400,
+   "em": 0.4925,
+   "es": 84.90233937951572,
+   "id_em": 0.535,
+   "failed": 0,
+   "contaminated": 0,
+   "median_seconds": 13.3,
+   "median_input_tokens": 22042
   }
  },
  "tests": {
@@ -132,6 +142,24 @@
    "es_ci": [
     0.8594785288729194,
     4.037608943624845
+   ]
+  },
+  "headsup vs headsup_noedges": {
+   "n": 400,
+   "em_a": 0.49,
+   "em_b": 0.4925,
+   "em_diff": -0.0025,
+   "em_ci": [
+    -0.025,
+    0.02
+   ],
+   "wins": 9,
+   "losses": 10,
+   "mcnemar_p": 1.0,
+   "es_diff": -0.5277407376353797,
+   "es_ci": [
+    -1.6100653208863036,
+    0.5104398864665943
    ]
   }
  },

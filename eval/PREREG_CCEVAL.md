@@ -67,3 +67,5 @@ Results are reported whatever they show. No task is dropped after scoring.
   arm `headsup_noedges` = the frozen HeadsUp context with the one graph-traversal step (base classes reached
   through `EXTENDS` edges) turned off; symbol resolution through the graph's entity index is unchanged. Same
   400 tasks, model and prompt. Reported as an ablation, not as a new primary test.
+- 2026-12-15 01:15 IST, ablation result: `headsup_noedges` 0.492 vs `headsup` 0.490 EM (diff -0.3, CI -2.5 to
+  +2.0, W/L 9/10); only 27 of 400 contexts differ. Reported as is.

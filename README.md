@@ -85,6 +85,11 @@ token count, task by task** (equal on 100 tasks, a few tokens smaller on the res
   Graph alone is already above vector (+3.3) but not significantly (CI -1.0 to +7.5).
 - Robustness: with official-style comment removal the gain is the same (+9.5, CI +5.8 to +13.3); on the 272 test
   tasks from repositories never seen during design it is +8.1 (CI +3.7 to +12.5, 31 wins / 9 losses).
+- What in the graph does the work (ablation, declared before it ran): turning off the one edge-traversal step
+  (base classes via `EXTENDS`) changes only 27 of 400 contexts and leaves exact match unchanged (0.492 vs
+  0.490, 9 wins / 10 losses). The gain comes from the graph's declaration index: which file defines which
+  class or function, a class's members and attributes, and how each import resolves. A vector index stores
+  text chunks and has none of these. Edge traversal matters for the change-awareness side (Layer 1, live run).
 - Graph retrieval takes about 5 ms per question after indexing (median index 0.5 s per repo on SQLite).
 - Design was fixed on 100 separate dev tasks with a retrieval proxy and committed before any test task was
   built or any LLM call was made (`eval/PREREG_CCEVAL.md`, change log). The current file is never indexed.
