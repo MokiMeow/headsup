@@ -27,14 +27,17 @@ then `python eval/run_layer1.py --dataset pytest`.
 | headsup_control (no walk) | 0.233 | 0.574 | 0.764 | 0.617 |
 | oracle ceiling | 0.481 | 0.932 | 0.992 | 0.992 |
 
-HeadsUp minus hybrid, paired bootstrap over queries (10,000 resamples, seed 42), in points:
+HeadsUp minus hybrid, paired bootstrap over queries (10,000 resamples, seed 42), in points. Django run 1 is the
+preregistered result of record; Django run 2 is the same protocol after the logged case-sensitivity fix (eval/PREREG.md)
+and is the exact code this pytest run used. Rerunning Django with today's code (`--tag repro`) matches run 2 on all
+205 queries in every arm.
 
-| Metric | Django (Layer 1) | pytest (this run) |
-|---|---|---|
-| Precision@5 | +8.7 (95% CI +5.0 to +12.3) | **+5.5 (+2.7 to +8.5)** |
-| nDCG@10 | +8.2 (+3.9 to +12.2) | **+5.5 (+2.8 to +8.3)** |
-| Recall@5 (primary) | +2.7 (-0.8 to +6.1), not significant | +0.9 (-1.1 to +2.9), not significant |
-| MRR | +3.2 (-2.9 to +9.1), not significant | -4.3 (-8.9 to +0.4), not significant |
+| Metric | Django run 1 (record) | Django run 2 (same code) | pytest (this run) |
+|---|---|---|---|
+| Precision@5 | +8.7 (95% CI +5.0 to +12.3) | +8.8 (+5.1 to +12.5) | **+5.5 (+2.7 to +8.5)** |
+| nDCG@10 | +8.2 (+3.9 to +12.2) | +8.6 (+4.3 to +12.8) | **+5.5 (+2.8 to +8.3)** |
+| Recall@5 (primary) | +2.7 (-0.8 to +6.1), n.s. | +1.9 (-1.8 to +5.4), n.s. | +0.9 (-1.1 to +2.9), n.s. |
+| MRR | +3.2 (-2.9 to +9.1), n.s. | +3.3 (-2.8 to +9.3), n.s. | -4.3 (-8.9 to +0.4), n.s. |
 
 ## Reading it plainly
 - The two significant Django gains replicate on a second codebase: HeadsUp's top 5 holds more PRs that really touch the
