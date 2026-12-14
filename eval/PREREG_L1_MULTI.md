@@ -1,0 +1,34 @@
+# Preregistration: Layer 1 on three more repositories (Sentry, pydantic, black)
+
+Frozen and committed before any data from these repositories is fetched or scored.
+Any change after the first scored run is logged at the bottom with a reason, and both versions are reported.
+
+## Why
+Layer 1 found HeadsUp ranks file-overlapping PRs better than hybrid vector search on Django (precision@5 and nDCG@10,
+significant) and the pytest replication repeated it (eval/RESULTS_L1_PYTEST.md). This run adds three repositories
+chosen before looking at any of their data:
+- **getsentry/sentry**: a company's production monorepo, large and fast-moving, with many authors (the user's team
+  contributes to it). The closest public stand-in for "many teams, one product".
+- **pydantic/pydantic**: a medium library with the package at the repository root.
+- **psf/black**: a small-to-medium codebase with a `src/` layout.
+
+## What is fixed now
+- Repositories, branches, source definitions, path rules and index exclusions: `eval/l1_repos.py`, as committed with
+  this file. Migrations, test utilities and static assets are excluded from Sentry's source definition and index.
+- PRs: the most recent 250 merged, non-bot PRs per repository that edit non-test source (Sentry: from the 600 most
+  recently merged; others: from 1,200). Query = title + body; candidates = the other PRs; positive = shares a
+  non-test source file. Code snapshot: the default branch at fetch time, recorded in each manifest.
+- Arms, metrics, statistics: exactly eval/PREREG.md and the pytest replication (v1 HeadsUp = RRF of hybrid and graph;
+  primary recall@5; precision@5, nDCG@10, MRR; paired bootstrap, 10,000 resamples, seed 42). No parameter is tuned.
+
+## Held-out use
+These three repositories are also the held-out set for any later HeadsUp ranking change ("v2"). A v2 may only be
+designed on Django and pytest data, must be committed in full before it is run on these three, and is reported
+next to v1 whatever the outcome. v1 stays the result of record.
+
+## Licence handling
+pytest, pydantic and black are MIT: their PR diffs are committed as data. Sentry is FSL-licensed: only PR numbers,
+metadata hashes and the manifest are committed; `scripts/fetch_l1_repo.py --repo sentry` rebuilds the diffs.
+
+## Change log
+(empty)
