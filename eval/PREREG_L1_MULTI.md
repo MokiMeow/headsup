@@ -46,3 +46,8 @@ metadata hashes and the manifest are committed; `scripts/fetch_l1_repo.py --repo
   mean over Django and pytest of (precision@5 + nDCG@10): hybrid 0.978, v1 headsup 1.121, v2_pop 0.958, v2_flat 1.154,
   v2_flatpop 1.075. **Selected: v2_flat.** The popularity prior lowered every metric on both dev repositories, so that
   idea is rejected. Committed before v2 is scored on black, pydantic or Sentry.
+- Follow-up ablation, declared before it is run anywhere: `v2_flat_control` = RRF(bm25, dense, graph_control), the
+  selected v2 with the call-graph walk turned off (code-graph seeds only). Compared with v2_flat on every repository
+  (paired bootstrap, same settings). Question: does following graph edges add anything to v2? Reported whatever the
+  outcome. Also fixed after review: the runner scores every v2 candidate on every repository; only v2_flat was
+  selected, and only its held-out numbers are reported as results.

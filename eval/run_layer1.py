@@ -234,6 +234,8 @@ async def main() -> None:
         record("v2_pop", q, rrf(r_hybrid, r_graph, r_pop), 0.0)
         record("v2_flat", q, rrf(r_bm25, r_dense, r_graph), 0.0)
         record("v2_flatpop", q, rrf(r_bm25, r_dense, r_graph, r_pop), 0.0)
+        # follow-up ablation (eval/PREREG_L1_MULTI.md): v2_flat with the graph walk turned off (seeds only)
+        record("v2_flat_control", q, rrf(r_bm25, r_dense, r_graph0), 0.0)
         record("headsup_control", q, rrf(r_hybrid, r_graph0), 0.0)
 
         oracle = sorted(cands, key=lambda c: (c not in labels[q], c))
