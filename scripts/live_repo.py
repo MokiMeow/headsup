@@ -135,36 +135,46 @@ async def main(repo: str, store: str, limit: int) -> None:
             ea = {e for ids in a.targets.values() for e in ids}
             eb = {e for ids in b.targets.values() for e in ids}
             files_a, files_b = set(a.targets), set(b.targets)
-            same_entity = sorted(ea & eb)
+            shared = ea & eb
+            same_entity = sorted(e for e in shared if not e.startswith("file:"))  # a real function or method
+            same_file_only = not same_entity and bool(shared)
             linked = []
-            if not same_entity:
+            if not same_entity and not same_file_only:
                 for x in sorted(ea):
                     if x.startswith("file:"):
                         continue
                     near = await hop(x)
                     for y in sorted(eb & near):
-                        linked.append((x, y))
-            if same_entity or linked:
+                        if not y.startswith("file:"):  # only declaration-to-declaration call edges count
+                            linked.append((x, y))
+            if same_entity or same_file_only or linked:
                 collisions.append({
                     "a": a.key, "b": b.key, "a_author": a.team, "b_author": b.team,
-                    "kind": "same function" if same_entity else "call edge",
+                    "kind": "same function" if same_entity else ("same file" if same_file_only else "call edge"),
                     "shared_files": sorted(files_a & files_b),
                     "same": [cg.short(e) for e in same_entity][:6],
                     "links": [f"{cg.short(x)} <-> {cg.short(y)}" for x, y in linked][:6],
+                    "edges": sorted({tuple(sorted((x, y))) for x, y in linked}),
                 })
         hidden = [c for c in collisions if c["kind"] == "call edge" and not c["shared_files"]]
+        hidden_edges = sorted({tuple(e) for c in hidden for e in c["edges"]})
         out_dir = ROOT / "docs" / "live"
         out_dir.mkdir(parents=True, exist_ok=True)
         data = {"repo": repo, "head": head, "open_prs": len(prs), "prs_with_code": len(changes),
-                "collisions": collisions, "hidden_collisions": len(hidden), "seconds": round(time.perf_counter() - t0),
+                "collisions": collisions, "hidden_collisions": len(hidden), "hidden_edges": len(hidden_edges), "seconds": round(time.perf_counter() - t0),
                 "prs": info, "store": store}
         (out_dir / f"{owner}-{name}.json").write_text(json.dumps(data, indent=1), encoding="utf-8")
         lines = [f"# HeadsUp on {repo} (live, read-only)", "",
                  f"Code at `{head[:10]}`. {len(prs)} open PRs, {len(changes)} of them edit indexed code.",
-                 f"{len(collisions)} PR pairs collide: "
-                 f"{sum(c['kind'] == 'same function' for c in collisions)} edit the same function, "
-                 f"{sum(c['kind'] == 'call edge' for c in collisions)} edit functions joined by a call edge, "
-                 f"and **{len(hidden)} of those share no file**, so a file-overlap check would miss them.", "",
+                 f"{len(collisions)} PR pairs overlap: "
+                 f"{sum(c['kind'] == 'same function' for c in collisions)} edit the same function or method, "
+                 f"{sum(c['kind'] == 'same file' for c in collisions)} only the same file, and "
+                 f"{sum(c['kind'] == 'call edge' for c in collisions)} edit declarations joined by a direct call edge. "
+                 f"**{len(hidden)} call-edge pairs share no code file** ({len(hidden_edges)} distinct edges), "
+                 f"so a file-overlap check would not flag them.", "",
+                 "Scope: source files only (tests, docs and examples are not indexed); PR diffs are mapped onto the "
+                 "current HEAD, so a PR far behind main can map imprecisely. An overlap means \"read the other PR "
+                 "first\", not a proven conflict.", "",
                  "| PR | Author | PR | Author | How they collide | Where |", "|---|---|---|---|---|---|"]
         for c in sorted(collisions, key=lambda c: (c["kind"] != "call edge" or bool(c["shared_files"]), c["a"])):
             where = ", ".join(c["same"] or c["links"])

@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+from statistics import median
 import random
 import shutil
 import subprocess
@@ -98,9 +99,25 @@ def call(prompt: str) -> dict:
                 answer = json.loads(out.read_text(encoding="utf-8"))
             except json.JSONDecodeError:
                 answer = None
-        status = "ok" if answer is not None else ("error" if rc else "invalid_json")
+        if rc:
+            status = "error"  # a nonzero exit never counts, even if a file was written
+        elif answer is None or not valid(answer):
+            status = "invalid_json"
+        else:
+            status = "ok"
         return {"status": status, "answer": answer, "usage": usage, "seconds": round(secs, 1),
                 "tool_items": tools, "contaminated": bool(tools), "rc": rc}
+
+
+def valid(a) -> bool:
+    """Independent check of the output schema (the CLI is asked to enforce it, but we do not trust that)."""
+    if not isinstance(a, dict) or set(a) != {"files", "functions"}:
+        return False
+    if not isinstance(a["files"], list) or len(a["files"]) > 3 or not all(isinstance(x, str) for x in a["files"]):
+        return False
+    fs = a["functions"]
+    return isinstance(fs, list) and len(fs) <= 5 and all(
+        isinstance(f, dict) and set(f) == {"path", "name"} and all(isinstance(f[k], str) for k in f) for f in fs)
 
 
 def ctx_key(arm: str, share: float) -> str:
@@ -136,7 +153,10 @@ def run(split: str, store: str, arms: list[str], limit: int | None, share: float
         r = call(prompt)
         if r["status"] == "error":
             time.sleep(20)
+            first = r
             r = call(prompt)  # frozen policy: one retry on a process error, then it counts as a miss
+            r["first_attempt"] = first  # kept, so time and tokens of both attempts are reported
+            r["seconds_total"] = round(first.get("seconds", 0) + r.get("seconds", 0), 1)
         r.update({"instance_id": iid, "arm": arm, "model": MODEL, "effort": EFFORT})
         with lock:
             with res.open("a", encoding="utf-8") as fh:
@@ -149,9 +169,11 @@ def run(split: str, store: str, arms: list[str], limit: int | None, share: float
 
 
 def norm_path(p: str) -> str:
-    p = p.strip().replace("\\", "/").lstrip("./")
-    cut = p.find("django/")
-    return p[cut:] if cut > 0 else p
+    """Strict: only slashes, surrounding space and a leading ./ or / are normalized."""
+    p = p.strip().replace("\\", "/")
+    while p.startswith(("./", "/")):
+        p = p[2:] if p.startswith("./") else p[1:]
+    return p
 
 
 def mcnemar_exact(b: int, c: int) -> float:
@@ -168,12 +190,19 @@ def report(split: str, store: str) -> None:
     rtag = tag + RUN_SUFFIX
     gold = {json.loads(f.read_text())["instance_id"]: json.loads(f.read_text())
             for f in (L4 / f"gold_{tag}").glob("*.json")}
-    runs = {}
+    runs, dupes = {}, 0
     for l in (L4 / f"runs_{rtag}.jsonl").read_text(encoding="utf-8").splitlines():
         r = json.loads(l)
+        if (r["instance_id"], r["arm"]) in runs:
+            dupes += 1  # first record wins; duplicates are counted, never silently replace a result
+            continue
         runs[(r["instance_id"], r["arm"])] = r
     arms = [a for a in ARMS if any(k[1] == a for k in runs)]
-    ids = sorted(i for i in gold if all((i, a) in runs for a in arms))
+    ids = sorted(gold)  # every instance counts; a missing run is scored as a miss and reported
+    missing = {a: sum((i, a) not in runs for i in ids) for a in arms}
+    for i in ids:
+        for a in arms:
+            runs.setdefault((i, a), {"status": "missing", "answer": None, "usage": {}, "seconds": 0})
     eligible = [i for i in ids if any(s["kind"] == "function" for ss in gold[i]["gold_scopes"].values() for s in ss)]
 
     def scores(arm: str) -> dict[str, list[float]]:
@@ -201,15 +230,18 @@ def report(split: str, store: str) -> None:
           f"{'out tok':>8} {'median s':>8} {'bad':>4} {'tools':>5}")
     for a in arms:
         rs = [runs[(i, a)] for i in ids]
-        intok = sorted(r.get("usage", {}).get("input_tokens", 0) for r in rs)
-        outtok = sorted(r.get("usage", {}).get("output_tokens", 0) + r.get("usage", {}).get("reasoning_output_tokens", 0)
-                        for r in rs)
-        secs = sorted(r.get("seconds", 0) for r in rs)
+        u = lambda r, k: (r.get("usage") or {}).get(k, 0) + ((r.get("first_attempt") or {}).get("usage") or {}).get(k, 0)
         m = {k: (sum(v) / len(v) if v else 0.0) for k, v in S[a].items()}
-        m.update({"median_input_tokens": intok[len(intok) // 2], "median_output_tokens": outtok[len(outtok) // 2],
-                  "median_seconds": secs[len(secs) // 2], "failures": sum(r["status"] != "ok" for r in rs),
-                  "contaminated": sum(bool(r.get("contaminated")) for r in rs)})
+        m.update({
+            "median_input_tokens": median([u(r, "input_tokens") for r in rs]),
+            "median_cached_input_tokens": median([u(r, "cached_input_tokens") for r in rs]),
+            "median_output_tokens": median([u(r, "output_tokens") for r in rs]),
+            "median_reasoning_tokens": median([u(r, "reasoning_output_tokens") for r in rs]),
+            "median_seconds": median([r.get("seconds_total", r.get("seconds", 0)) for r in rs]),
+            "failures": sum(r["status"] != "ok" for r in rs), "missing": missing[a],
+            "contaminated": sum(bool(r.get("contaminated")) for r in rs)})
         summary["arms"][a] = m
+        summary["duplicates_ignored"] = dupes
         print(f"{a:11} {m['file@1']:7.3f} {m['file@3']:7.3f} {m['fn_recall@5']:8.3f} {m['fn_all@5']:8.3f} "
               f"{m['fn_any@5']:8.3f} {m['median_input_tokens']:8} {m['median_output_tokens']:8} "
               f"{m['median_seconds']:8} {m['failures']:4} {m['contaminated']:5}")
@@ -236,7 +268,9 @@ if __name__ == "__main__":
     ap.add_argument("--store", default="sqlite", choices=["sqlite", "hydradb"])
     ap.add_argument("--arms", default=",".join(ARMS))
     ap.add_argument("--limit", type=int)
-    ap.add_argument("--share", type=float, default=0.5, help="graph share frozen in PREREG_LAYER4.md")
+    frozen = L4 / "share.json"
+    ap.add_argument("--share", type=float, default=json.loads(frozen.read_text())["chosen"] if frozen.exists() else 0.5,
+                    help="graph share frozen in eval/layer4/share.json")
     ap.add_argument("--replication", action="store_true", help="declared second model: gpt-6.3-astra, effort high")
     a = ap.parse_args()
     if a.replication:

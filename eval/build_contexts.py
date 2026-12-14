@@ -40,7 +40,8 @@ from headsup.store import open_graph  # noqa: E402
 OUT = ROOT / "eval" / "layer4"
 EMB_CACHE = ROOT / "data" / "emb_cache"
 EMB_CACHE.mkdir(parents=True, exist_ok=True)
-SHARES = (0.33, 0.5, 0.67)  # graph share of the budget; one is chosen on dev and frozen before Lite inference
+SHARES = (0.33, 0.5, 0.67)  # candidate graph shares, built on dev only
+FROZEN_SHARE = json.loads((ROOT / "eval" / "layer4" / "share.json").read_text())["chosen"] if (ROOT / "eval" / "layer4" / "share.json").exists() else None
 ENC = tiktoken.get_encoding("o200k_base")
 BUDGET = 8000
 SKELETON_FILES = 3
@@ -99,18 +100,19 @@ class Corpus:
 
         self.wt, self.np = wt, np
         self.model = TextEmbedding("BAAI/bge-small-en-v1.5")
-        self.cache: dict[str, tuple] = {}  # blob -> (units, rendered texts, matrix, lines)
-        self.tok_cache: dict[str, list] = {}  # blob -> BM25 tokens per unit
+        self.cache: dict[tuple, tuple] = {}  # (path, blob) -> (units, rendered texts, matrix, lines)
+        self.tok_cache: dict[tuple, list] = {}  # (path, blob) -> BM25 tokens per unit
 
     def load(self, path: str, blob: str):
-        if blob not in self.cache:
+        ck = (path, blob)
+        if ck not in self.cache:
             text = (self.wt / path).read_text(encoding="utf-8", errors="replace")
             lines = text.splitlines()
             us = [u for u in units(path, text) if u.b >= u.a]
             texts = [render(u, lines) for u in us]
             if not texts:  # empty file, e.g. a blank __init__.py
-                self.cache[blob] = ([], [], self.np.zeros((0, 384), dtype="float32"), text)
-                return self.cache[blob]
+                self.cache[ck] = ([], [], self.np.zeros((0, 384), dtype="float32"), text)
+                return self.cache[ck]
             # bge-small reads at most 512 tokens per passage; the BM25 side sees the whole unit.
             # Disk cache keyed by blob + unit layout, shared by every split and rerun.
             key = hashlib.sha1((blob + "\n" + "|".join(t[:200] for t in texts)).encode()).hexdigest()
@@ -123,21 +125,21 @@ class Corpus:
                 tmp = cf.with_suffix(f".{os.getpid()}.tmp.npy")
                 self.np.save(tmp, m)
                 os.replace(tmp, cf)
-            self.cache[blob] = (us, texts, m, text)
-        return self.cache[blob]
+            self.cache[ck] = (us, texts, m, text)
+        return self.cache[ck]
 
     def build(self, blobs: dict[str, str]):
         self.cur_units, self.cur_texts, mats, self.cur_src, toks = [], [], [], {}, []
         self.by_path: dict[str, list[int]] = {}
         for p in sorted(blobs):
             us, texts, m, text = self.load(p, blobs[p])
-            if blobs[p] not in self.tok_cache:
-                self.tok_cache[blobs[p]] = [tokenize(t) for t in texts]
+            if (p, blobs[p]) not in self.tok_cache:
+                self.tok_cache[(p, blobs[p])] = [tokenize(t) for t in texts]
             start = len(self.cur_units)
             self.by_path[p] = list(range(start, start + len(us)))
             self.cur_units += us
             self.cur_texts += texts
-            toks += self.tok_cache[blobs[p]]
+            toks += self.tok_cache[(p, blobs[p])]
             mats.append(m)
             self.cur_src[p] = text
         self.cur_mat = self.np.vstack(mats)
@@ -217,8 +219,40 @@ def vector_fill(pk: Packer, corpus: Corpus, order: list[int]) -> None:
 
 
 # ---------------- graph anchors and edges ----------------
+VERB = {"CALLS": "calls", "CONSTRUCTS": "constructs", "EXTENDS": "extends"}
+
+
+def live_unit(cg: CodeGraph, corpus: Corpus, eid: str) -> int | None:
+    """The snapshot unit for a graph entity, or None when the entity does not exist in this checkout.
+
+    The graph is updated in place from commit to commit, so an entity is used only if the checked-out file
+    has a unit with the same qualified name at the entity's line (guards against retired declarations).
+    """
+    if eid.startswith("file:") or eid not in cg.span:
+        return None
+    path, qual = split_id(eid)[1], split_id(eid)[2]
+    if path not in corpus.cur_src:
+        return None
+    i = corpus.unit_at(path, cg.span[eid][0])
+    if i is None:
+        return None
+    uq = corpus.cur_units[i].qual.lower()
+    return i if (uq == qual or uq.endswith("." + qual) or qual.endswith("." + uq)) else None
+
+
+def entity_at(cg: CodeGraph, path: str, line: int) -> str | None:
+    best = None
+    for e in sorted(cg.by_file.get(path, ())):
+        if e.startswith(("file:", "class:")) or e not in cg.span:
+            continue
+        a, b = cg.span[e][0], cg.span[e][1]
+        if a <= line <= b and (best is None or (b - a) < (cg.span[best][1] - cg.span[best][0])):
+            best = e
+    return best
+
+
 async def anchors(cg: CodeGraph, corpus: Corpus, issue: str) -> list[tuple[int, str | None, str]]:
-    """(unit index, graph entity id or None, why) in priority order."""
+    """(unit index, graph entity id or None, why) in a deterministic priority order."""
     out, seen = [], set()
     files = set(corpus.cur_src)
     for m in FRAME.finditer(issue):
@@ -228,17 +262,14 @@ async def anchors(cg: CodeGraph, corpus: Corpus, issue: str) -> list[tuple[int, 
         if path in files:
             i = corpus.unit_at(path, line)
             if i is not None and i not in seen:
+                eid = entity_at(cg, path, line)
                 seen.add(i)
-                out.append((i, None, "traceback frame"))
+                out.append((i, eid if eid and live_unit(cg, corpus, eid) == i else None, "traceback frame"))
     seeds = await cg.seeds(issue, prose_names=True)
-    ordered = [k for k, s in seeds.ids.items() if s != "search"] + [k for k, s in seeds.ids.items() if s == "search"]
-    for eid in ordered:
-        if eid.startswith("file:") or eid not in cg.span:
-            continue
-        path = split_id(eid)[1]
-        if path not in files:
-            continue
-        i = corpus.unit_at(path, cg.span[eid][0])
+    named = sorted(k for k, src in seeds.ids.items() if src != "search")
+    searched = [k for k, src in seeds.ids.items() if src == "search"]  # kept in search rank order
+    for eid in named + searched:
+        i = live_unit(cg, corpus, eid)
         if i is None or i in seen:
             continue
         seen.add(i)
@@ -249,22 +280,26 @@ async def anchors(cg: CodeGraph, corpus: Corpus, issue: str) -> list[tuple[int, 
 EDGE_CACHE: dict[tuple[int, str], list] = {}
 
 
-async def edges_of(cg: CodeGraph, eid: str) -> list[tuple[str, str, str]]:
-    """(direction word, other entity id, edge type) for 1-hop CALLS/CONSTRUCTS/EXTENDS, both ways."""
+async def edges_of(cg: CodeGraph, corpus: Corpus, eid: str) -> list[tuple[str, str, str]]:
+    """(text, other entity id, type) for typed 1-hop CALLS/CONSTRUCTS/EXTENDS edges in both directions,
+    each rendered with its real type and direction, only to entities present in this checkout."""
     key = (id(cg), eid)
     if key in EDGE_CACHE:
         return EDGE_CACHE[key]
     out = []
-    for direction in ("in", "out"):
-        try:
-            res = await cg.g.neighbors(eid, depth=1, direction=direction, types=["CALLS", "CONSTRUCTS", "EXTENDS"],
-                                       limit=40)
-        except Exception:
+    try:
+        res = await cg.g.neighbors(eid, depth=1, direction="both", types=list(VERB), limit=80)
+        rels = res.relations
+    except Exception:
+        rels = []
+    for r in sorted(rels, key=lambda r: (r.type, r.from_entity, r.to_entity)):
+        if r.type not in VERB or eid not in (r.from_entity, r.to_entity):
             continue
-        for nb in res.neighbors:
-            other = nb.entity.id
-            if other in cg.span:
-                out.append((direction, other, ""))
+        other = r.to_entity if r.from_entity == eid else r.from_entity
+        if other == eid or live_unit(cg, corpus, other) is None:
+            continue
+        text = f"{cg.short(r.from_entity)} {VERB[r.type]} {cg.short(r.to_entity)}"
+        out.append((text, other, r.type))
     EDGE_CACHE[key] = out
     return out
 
@@ -280,33 +315,34 @@ async def build_graph_arm(cg: CodeGraph, corpus: Corpus, issue: str, anc, order:
             anchor_files.append(p)
     add_skeletons(pk, corpus, anchor_files)
     q_bm = corpus.bm25_scores(issue)
+    top = max(float(q_bm.max()) if len(q_bm) else 0.0, 1e-9)
     neighbour: dict[int, tuple[float, str]] = {}
-    n_edges = 0
+    info = {"anchors": len(anc), "anchors_shown": 0, "edges_shown": 0, "neighbours_shown": 0}
     for i, eid, why in anc:
-        extra = ""
+        extra, shown_edges = "", 0
         if with_edges and eid:
             lines = []
-            for direction, other, _ in await edges_of(cg, eid):
+            for text, other, _ in await edges_of(cg, corpus, eid):
                 op = split_id(other)[1]
                 a = cg.span[other][0]
-                rel = f"{cg.short(other)} calls {cg.short(eid)}" if direction == "in" else \
-                      f"{cg.short(eid)} calls {cg.short(other)}"
-                lines.append(f"  {rel}  ({op}:{a})")
-                j = corpus.unit_at(op, a)
+                lines.append(f"  {text}  ({op}:{a})")
+                j = live_unit(cg, corpus, other)
                 if j is not None and j not in neighbour:
                     cross = 1.0 if op != corpus.cur_units[i].path else 0.0
-                    neighbour[j] = (cross + float(q_bm[j]) / (1.0 + max(q_bm.max(), 1e-9)), rel)
-            n_edges += len(lines)
+                    neighbour[j] = (cross + float(q_bm[j]) / (1.0 + top), text)
             if lines:
-                shown = lines[:12]
+                shown_edges = min(len(lines), 12)
                 more = f"\n  ... {len(lines) - 12} more edges" if len(lines) > 12 else ""
-                extra = "## call graph\n" + "\n".join(shown) + more
-        add_unit(pk, corpus, i, extra=f"(why shown: {why})" + ("\n" + extra if extra else ""), limit=gcap)
+                extra = "## graph edges\n" + "\n".join(lines[:12]) + more
+        if add_unit(pk, corpus, i, extra=f"(why shown: {why})" + ("\n" + extra if extra else ""), limit=gcap):
+            info["anchors_shown"] += 1
+            info["edges_shown"] += shown_edges
     if with_edges:
         for j, (score, rel) in sorted(neighbour.items(), key=lambda kv: (-kv[1][0], kv[0])):
-            add_unit(pk, corpus, j, extra=f"(why shown: graph edge, {rel})", limit=gcap)
+            if add_unit(pk, corpus, j, extra=f"(why shown: graph edge, {rel})", limit=gcap):
+                info["neighbours_shown"] += 1
     vector_fill(pk, corpus, order)
-    return pk, {"anchors": len(anc), "edges": n_edges, "neighbour_candidates": len(neighbour)}
+    return pk, info
 
 
 def presence(pk: Packer, corpus: Corpus, gold: dict[str, list[dict]]) -> dict:
@@ -324,17 +360,20 @@ def presence(pk: Packer, corpus: Corpus, gold: dict[str, list[dict]]) -> dict:
             "gold_functions": fn_total, "gold_functions_present": fn_present, "tokens": pk.used}
 
 
-async def main(split: str, store: str, limit: int | None, budget: int, share: float) -> None:
+async def main(split: str, store: str, limit: int | None, budget: int, share: float, shard: str = "0/1") -> None:
     tag = f"{split}_{store}"
     in_dir, gold_dir = OUT / f"inputs_{tag}", OUT / f"gold_{tag}"
     in_dir.mkdir(parents=True, exist_ok=True)
     gold_dir.mkdir(parents=True, exist_ok=True)
-    wt = ROOT / "vendor" / f"ctx-wt-{split}"
+    k, n_sh = (int(x) for x in shard.split("/"))
+    sfx = "" if k == 0 else f"-s{k}"  # shard 0 keeps the original worktree and graph file
+    wt = ROOT / "vendor" / f"ctx-wt-{split}{sfx}"
     insts = sorted(instances(split), key=lambda r: (r["created_at"], r["instance_id"]))
     if limit:
         insts = insts[:limit]
+    insts = insts[k::n_sh]  # shards only split the work; every context is built the same way
     corpus = Corpus(wt)
-    g = open_graph(store, namespace=f"ctx_{split}", sqlite_file=f"ctx_{split}.sqlite")
+    g = open_graph(store, namespace=f"ctx_{split}", sqlite_file=f"ctx_{split}{sfx}.sqlite")
     try:
         for n, inst in enumerate(insts, 1):
             dest = in_dir / f"{inst['instance_id']}.json"
@@ -342,7 +381,15 @@ async def main(split: str, store: str, limit: int | None, budget: int, share: fl
                 continue
             t0 = time.perf_counter()
             blobs = checkout(inst["base_commit"], wt)
-            await g.code.index(str(wt), languages=["python"], ignore=IGNORE, limits={"files": 3000})
+            if store == "sqlite":
+                # One SQLite transaction per index run (SQLite joins an open transaction; the written graph is the
+                # same, only commits are grouped) and relaxed fsync for this rebuildable evaluation database.
+                await g.initialize()
+                g.store._conn.execute("PRAGMA synchronous = NORMAL")
+                async with g.store.transaction():
+                    await g.code.index(str(wt), languages=["python"], ignore=IGNORE, limits={"files": 3000})
+            else:
+                await g.code.index(str(wt), languages=["python"], ignore=IGNORE, limits={"files": 3000})
             t_index = time.perf_counter() - t0
             t = time.perf_counter()
             cg = CodeGraph(g)
@@ -371,7 +418,7 @@ async def main(split: str, store: str, limit: int | None, budget: int, share: fl
             packers = {"vector": pv}
             hinfo = {}
             t_graph = 0.0
-            for s in SHARES:
+            for s in (SHARES if split == "dev" or FROZEN_SHARE is None else (FROZEN_SHARE,)):
                 t = time.perf_counter()
                 ph, hinfo = await build_graph_arm(cg, corpus, issue, anc, order, budget, s, with_edges=True)
                 t_graph = time.perf_counter() - t
@@ -387,9 +434,8 @@ async def main(split: str, store: str, limit: int | None, budget: int, share: fl
                 "presence": pres, "graph_info": hinfo,
                 "seconds": {"index": round(t_index, 1), "vector": round(t_vec, 2), "graph": round(t_graph, 2)},
             }), encoding="utf-8")
-            pr = " ".join(f"{a}={v['gold_functions_present']}/{v['gold_functions']}" for a, v in pres.items()
-                          if a in ("vector", "headsup@0.5", "no_edges@0.5"))
-            print(f"{n}/{len(insts)} {inst['instance_id']} anchors={len(anc)} edges={hinfo.get('edges')} "
+            pr = " ".join(f"{a}={v['gold_functions_present']}/{v['gold_functions']}" for a, v in pres.items())
+            print(f"{n}/{len(insts)} {inst['instance_id']} anchors={len(anc)} edges_shown={hinfo.get('edges_shown')} "
                   f"gold-fn-present {pr} idx={t_index:.0f}s load={t_load:.0f}s build={t_build:.0f}s "
                   f"vec={t_vec:.0f}s graph={t_graph:.0f}s total={time.perf_counter() - t0:.0f}s", flush=True)
     finally:
@@ -403,5 +449,6 @@ if __name__ == "__main__":
     ap.add_argument("--limit", type=int)
     ap.add_argument("--budget", type=int, default=BUDGET)
     ap.add_argument("--graph-share", type=float, default=0.5)
+    ap.add_argument("--shard", default="0/1", help="k/n: build every n-th instance starting at k, own graph file")
     a = ap.parse_args()
-    asyncio.run(main(a.split, a.store, a.limit, a.budget, a.graph_share))
+    asyncio.run(main(a.split, a.store, a.limit, a.budget, a.graph_share, a.shard))
