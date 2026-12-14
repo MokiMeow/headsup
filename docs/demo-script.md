@@ -2,60 +2,75 @@
 
 ## Before recording
 
-Use the [prepared Django index and ingested changes](reproduce.md) on [HydraDB](hydradb.md). From the repo root, start `make ui STORE=hydradb`. In Claude Code, use the `headsup` stdio server running `.venv\Scripts\python.exe -m headsup.mcp_server` from the same directory. Set `HEADSUP_STORE=hydradb` and leave `HEADSUP_CHANGES` unset. Check that `preflight` appears in `/mcp`.
+Open the [README](../README.md) in Markdown preview at the Layer 6 table. Keep the [saved results](../eval/results/layer6_cceval.json) and the [SelfGraph PR report](live/hydra-db-selfgraph.md) handy. Use the table below for the opening shot if the README text is too small.
 
-Open each Change Radar link in a fresh Chrome tab. The page reads the hash on load. Verify the HydraDB badge. Have the [SelfGraph report](live/hydra-db-selfgraph.md) open in Markdown preview. Trim waits for startup and Claude Code's reply. Keep the actual briefing timer visible.
+Use the [prepared Django index and changes](reproduce.md) on [HydraDB](hydradb.md). From the repo root, start `make ui STORE=hydradb`. Open the Change Radar links below in fresh Chrome tabs. Check the HydraDB badge.
 
-## 0:00 to 0:15 | The failing call
+In Claude Code, use the `headsup` stdio server running `.venv\Scripts\python.exe -m headsup.mcp_server` from the repo root. Set `HEADSUP_STORE=hydradb` and leave `HEADSUP_CHANGES` unset. Check that `preflight` appears in `/mcp`. Trim startup waits and keep the briefing timer visible.
 
-**Screen** In PowerShell, show the saved blind run. Highlight `return strip_tags(html)[:n]`, then the error.
+## 0:00 to 0:15 | Layer 6 results
 
-```powershell
-Get-Content eval/layer2/runs.jsonl | ForEach-Object { ConvertFrom-Json -InputObject $_ } | Where-Object { $_.id -eq 'strip_tags__rename' -and $_.cond -eq 'blind' } | Format-List b_patch,solo_pass,merged_err
-```
+**Screen** Hold the table for 15 seconds. Highlight the vector and HeadsUp rows together. Keep the sample and model visible.
 
-**Say** "This text preview passed its test. Then I merged a scripted rename from our Django pilot. The old helper vanished. Git accepted the patch, but Python couldn't run it."
+**CrossCodeEval official Python test set** | Seeded sample of 400 tasks across 211 repos | `gpt-6.1-sol`
 
-## 0:15 to 0:35 | Start from the ticket
+| Context | Exact match |
+|---|---:|
+| None (current file only) | 0.268 |
+| Official vector RAG | 0.395 |
+| Graph only | 0.427 |
+| **HeadsUp (graph + vector)** | **0.490** |
 
-**Screen** Run the command. Highlight PR #20183, the file explanation and the unresolved name `text_preview`.
+**HeadsUp vs vector** | +9.5 points (95% CI +5.8 to +13.3) | 50 wins / 12 losses
 
-```powershell
-.venv\Scripts\python.exe -m headsup.cli brief "Add a text_preview(html, n) helper in django/utils/html.py, reusing strip_tags." --since 2025-09-01 --store hydradb
-```
+**Say** "HeadsUp raised exact match from 39.5% to 49.0% with the same model and token budget. The graph alone gained 3.3 points over vector. That wasn't statistically significant."
 
-**Say** "Here's the same task against historical Django PRs. This change edits the file I named. HeadsUp also tells me it couldn't find the new helper. The teams are simulated, and the dates come from base commits."
+## 0:15 to 0:35 | What goes into the prompt
 
-## 0:35 to 0:50 | Change Radar
+**Screen** Show the [frozen design](../eval/PREREG_CCEVAL.md#change-log). Highlight the graph share, then the vector snippets. Show the following captions in sequence.
+
+- Current file excluded from the index. Graph retrieval takes about 5 ms per question after indexing.
+- Exact McNemar p < 0.0001. Edit similarity +3.6 points (95% CI +2.1 to +5.2).
+- Scored on SQLite. HydraDB check in progress. Identical contexts on every task checked so far ([L6 parity n]).
+
+**Say** "We froze the design on 100 separate development tasks before any model call. HeadsUp reads the code before the cursor. It spends up to half the budget on definitions from other files and fills the rest with the top vector matches."
+
+## 0:35 to 0:50 | From a definition to a pull request
+
+**Screen** Show the [live SelfGraph snapshot](live/hydra-db-selfgraph.md). Highlight PR #1362 and PR #1439. Point to the authors, then trace `check_settings` to `as_input`. Caption the row with `31 overlapping pairs, 6 with a direct call and no shared source file`.
+
+**Say** "The same engine can tell me who's changing code I depend on. Here, check settings calls as input. Different files, different authors. I'd read both PRs before assuming anything breaks."
+
+## 0:50 to 1:05 | Change Radar
 
 **Screen** Show [the bulk_create ticket](http://127.0.0.1:8765/#task=Make%20QuerySet.bulk_create%28%29%20return%20primary%20keys%20on%20SQLite%20when%20update_conflicts%20is%20used.). Point to **Why** on PR #18450. Switch to [the admin ticket](http://127.0.0.1:8765/#task=Show%20a%20confirmation%20count%20on%20the%20admin%20delete_selected%20action%20page%20for%20inline%20formsets.). Trace the path on PR #19105.
 
-**Say** "Here the PR edits the exact method in my ticket. On this admin task, I can follow a path through the code instead. SelfGraph gets those relationships from the graph on HydraDB."
+**Say** "This pre-flight briefing follows the SelfGraph code graph in HydraDB. Here another team edited the method in my ticket. Here a call path explains why the change matters. Django teams are simulated."
 
-## 0:50 to 1:05 | Claude Code
+## 1:05 to 1:20 | Brief the agent
 
-**Screen** Paste this prompt into Claude Code. Expand the MCP tool result and select the `why it reaches your task` line.
+**Screen** Paste this prompt into Claude Code. Expand the MCP result. Highlight the reason for PR #20183 and the unresolved name `text_preview`.
 
 ```text
 Call the headsup MCP tool preflight with {"task":"Add a text_preview(html, n) helper in django/utils/html.py, reusing strip_tags.","since":"2025-09-01","max_items":5}. Show the result and stop. Do not edit files.
 ```
 
-**Say** "I can give my agent the same information before it edits anything. The read-only tool builds the briefing without a model call. With the graph loaded, that takes about one to four seconds."
+**Say** "My agent gets the same briefing before editing. HeadsUp found a change to the file I named. It couldn't find the new helper. The briefing itself needs no model call."
 
-## 1:05 to 1:20 | Real open PRs
+## 1:20 to 1:50 | STALE overlap and merge tests
 
-**Screen** Switch to `docs/live/hydra-db-selfgraph.md`. Show the snapshot revision and highlight the first row, #1439 and #1362. Point to both authors and the function names.
+**Screen** Open [Benchmarks](http://127.0.0.1:8765/#bench). Point to Layer 1 recall@5 and precision@5. Cut to the saved blind run below. Highlight `return strip_tags(html)[:n]` and the error. Show the Layer 2 pass counts.
 
-**Say** "On SelfGraph itself, these authors changed different files. Check settings calls as input. Six pairs had a connection across files like this. I'd read the other PR before assuming anything breaks."
+```powershell
+Get-Content eval/layer2/runs.jsonl | ForEach-Object { ConvertFrom-Json -InputObject $_ } | Where-Object { $_.id -eq 'strip_tags__rename' -and $_.cond -eq 'blind' } | Format-List b_patch,solo_pass,merged_err
+```
 
-## 1:20 to 1:50 | Results
+**Say** "Across 205 Django PRs, precision rose 8.7 points. Recall, our primary measure, rose 2.7 points. That was inconclusive. In the merge pilot this preview passed alone, then failed after a scripted rename. Without a briefing, none of the 12 tasks passed after merge. Ten passed with vector and nine with HeadsUp. The tickets named the helpers. We can't separate the methods here."
 
-**Screen** Open [Benchmarks](http://127.0.0.1:8765/#bench). Compare **Hybrid vector search** and **HeadsUp** under **Recall@5**, then **Precision@5**. Point at the confidence interval. Scroll to Layer 2 and trace **Passes after merge** down the column.
+## 1:50 to 2:00 | Where the graph didn't help
 
-**Say** "Across 205 Django PRs, our primary measure was recall. It rose 2.7 points, but the interval crosses zero. Precision rose 8.7 points. Turning off the graph walk preserved that gain. In the 12-task rename pilot, no blind run passed after merge. Ten passed with vector search and nine with HeadsUp. The tickets named the helpers. Either briefing helped here."
+**Screen** Show `Layers 4 and 5 | Bug localization | SWE-bench Lite Django and SelfGraph issues`. Add `Django issue alone finds the right file about 95% of the time`. Final runs are in progress. [L4/L5 final]
 
-## 1:50 to 2:00 | Close
+**Say** "The graph didn't beat vector at locating bugs. Django looks largely memorized. The gain we measured was in cross-file completion."
 
-**Screen** Return to the highlighted SelfGraph row. Overlay `make eval` and `docs/reproduce.md`. Stop the UI with Ctrl+C after recording.
-
-**Say** "I'd start by reading PR 1439. To check the evidence yourself, run make eval after setup. It flags incomplete results."
+Stop the UI with Ctrl+C after recording.

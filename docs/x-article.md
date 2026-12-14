@@ -1,54 +1,62 @@
-# The pull request I wanted to see before I started coding
+# Which code should a coding agent read before it finishes a line?
 
-At work, I can usually find the code I need. It's harder to find out who else has plans for it.
+On CrossCodeEval, my coding agent finished 39.5% of lines exactly right with the benchmark's own vector search. With HeadsUp, it got 49.0% right. I kept the same model and the same token budget for each task. I changed what went into that budget.
 
-Say I've been away for a few days. I pick up a ticket to add a text preview. There's already a helper called `strip_tags`. I read it, check its tests and ask my coding agent to reuse it. Somewhere else, a teammate has a pull request open to rename that helper.
+The part I'd keep from vector search is the top of the list. Further down, I'd trade a similar-looking piece of code for the definition of the object at the cursor.
 
-I want to hear about that rename while I can still change the plan by editing a sentence in the ticket.
+## What comes after the dot
 
-I built HeadsUp for that moment. I give it the same task I'd give my agent. It tells me which pull requests to read first and why.
+Imagine the line ends at `self.client.`. Earlier in the file, the code created that client from an imported class. I want to see the methods on that class. If it inherits the method I need, I want the parent class too.
 
-## The case that made me want a graph
+That's a question I already needed HeadsUp to answer for a different reason. What code does this change depend on across files?
 
-I ran HeadsUp read-only on SelfGraph's own repository. PR #1439 changed validation errors in `as_input`. A different author was editing `check_settings` in PR #1362. The patches had no source file in common.
+I built HeadsUp to warn me when another team changes something my ticket depends on. SelfGraph indexes the code, and HydraDB stores the graph alongside the pull requests. Follow a call to a helper and I can see who's editing it. Stop at the definition and I have something useful to put in a coding agent's prompt.
 
-But `check_settings` calls `as_input`. If I'm editing the caller, I want to check what happens when validation fails.
+## How I spent the token budget
 
-Vector search can find both changes if their descriptions sound alike. It might even find the function name in a diff. But a similarity score can't tell me which function calls the other. To answer that, I need to look up a relationship in the code.
+For [Layer 6](../eval/PREREG_CCEVAL.md), I took a seeded sample of 400 tasks across 211 repositories from the official CrossCodeEval Python test set. Each task asks the model to finish a line that depends on another file.
 
-I used SelfGraph to index the code and HydraDB to store the graph alongside the changes. Each PR gets a `Change` record linked to its author and the functions it edits. Now I can follow a call into another file and find the person working on it. If all I have is a shared file, the briefing says so.
+I removed the current file before indexing the repository. HeadsUp can read the code before the cursor in the prompt. It uses imports and clues about the object's type to look up definitions in the other files. Once the index is ready, that lookup takes about 5 ms per question.
 
-In that [SelfGraph snapshot](live/hydra-db-selfgraph.md), 30 of 32 open PRs edited indexed code. I found 31 overlapping pairs. Of those, 17 involved a direct call. In 6 of those pairs, a file check would have missed the connection entirely. Those 6 pairs covered 4 distinct edges.
+I tried different ways to divide the space on 100 separate development tasks. I checked how many names from each reference answer appeared in the retrieved code. I froze the design before building any test context or making any model call.
 
-I didn't merge those branches. I can't tell you how many would have broken. I can tell you exactly where I'd start reading.
+The official vector baseline uses the context CrossCodeEval released. I counted its tokens for each task. HeadsUp could spend up to half that budget on definitions. I filled the remaining space with the benchmark's highest-ranked snippets, in order.
 
-## I turned off the graph walk
+I gave `gpt-6.1-sol` the same instructions and the same code before the cursor each time. Here's how often its answer matched the reference line exactly.
 
-I wanted to know whether those extra connections actually helped me pick better PRs. I took 205 Django PRs from STALE-bench. For each one I hid its patch and used the title and description to rank the other 204. A hit meant the patches edited a common source file. I simulated teams from Django app names.
+| Context | Exact match |
+|---|---:|
+| Current file only | 0.268 |
+| Official vector RAG | 0.395 |
+| Graph only | 0.427 |
+| HeadsUp (graph + vector) | 0.490 |
 
-I compared against keyword search combined with dense embeddings. With that baseline, an average of 2.0 of the first 5 suggestions shared a file with the task. Adding the code graph brought that to 2.4. Precision rose by 8.7 points.
+On 50 tasks, HeadsUp got the line right and vector missed it. On 12, the reverse happened. That's a gain of **9.5 percentage points** (95% confidence interval +5.8 to +13.3, McNemar p < 0.0001). Edit similarity rose 3.6 points (95% CI +2.1 to +5.2).
 
-I'd picked recall@5 as the primary measure before running the test. It went up 2.7 points, with a 95% confidence interval from -0.8 to +6.1. I couldn't claim a win there.
+Graph alone was 3.3 points above vector. That difference wasn't statistically significant. The [results](../eval/results/layer6_cceval.json) support keeping the best vector matches and giving some of the remaining space to definitions.
 
-Then I turned off the walk and kept the code lookup. Recall was slightly better. Under my scoring rule a suggestion like PR #1439 counts as a miss. It edits the other file.
+I scored the SQLite run. I'm rebuilding the contexts on HydraDB. Every task checked so far produced identical text, byte for byte ([L6 parity n]).
 
-## What broke after the merge
+## The pull request I'd read first
 
-I tried 12 Django tasks with a scripted rename waiting to land. For the text preview, I renamed `strip_tags` to `remove_tags`. Without a warning, the agent wrote `return strip_tags(html)[:n]`. The test passed. After the merge, Python raised a `NameError`. HeadsUp caught that rename. It missed another one, `phone2numeric`, and the briefed agent hit the same error.
+Back to the other use for that graph. In a [live scan of SelfGraph's open pull requests](live/hydra-db-selfgraph.md), I found different authors editing `check_settings` in PR #1362 and `as_input` in PR #1439. They had no source file in common.
 
-Across the [pilot](../eval/RESULTS.md), no unbriefed run passed after merge. With the vector briefing, 10 of 12 passed. With HeadsUp, 9 passed. The tickets named the helpers, so text search had a good shot. I ran each condition once per task.
+But `check_settings` calls `as_input`. If I'm working on the caller, I'd read the change to validation errors in the other PR before deciding how to handle them.
 
-Django gave me another problem. On early SWE-bench Lite rows, the model found the right file about 95% of the time with the issue alone. That looks like memorization. It leaves little room for retrieval to help at the file level.
+HeadsUp found 31 overlapping pairs. In 6 pairs, a direct call linked changes that shared no source file. I didn't test those merges.
 
-So I'm checking the model's top 5 function guesses against the actual fixes. I'm repeating that test on SelfGraph's own issues, using code from before each fix.
+When I paste a ticket into Change Radar, the pre-flight briefing shows which other teams' changes reach my task. I can see the owner and follow the call path. It takes about 1 to 4 seconds with the graph loaded, without a model call.
 
-- [L4: HeadsUp vs vector function recall@5, 95% CI for difference] [L4 replication: same metrics for gpt-6.3-astra]
-- [L5: eligible count, HeadsUp vs vector function recall@5, 95% CI for difference]
+## A warning can help even when text search finds it
 
-## What it costs me
+In Layer 1, I ranked related PRs for 205 Django changes from STALE. A hit meant the patches shared a file. Adding the graph to hybrid search raised precision@5 by 8.7 points. Recall@5, my primary measure, rose 2.7 points. That gain was inconclusive. A cross-file call like the one above would earn no credit.
 
-With the graph loaded, a briefing takes about 1 to 4 seconds and makes no model call. Reading the changes takes longer. Median task time in the pilot went from 63 seconds blind to 200 with HeadsUp and 254 with vector search.
+In the Layer 2 merge pilot, I asked an agent to reuse `strip_tags` while a scripted change renamed it. The preview passed its test alone. After the merge, Python raised a `NameError`.
 
-I used a subscription for the model tests, so I track usage per question. [L4 cost: median tokens and seconds per question by arm] [L5 cost: median tokens and seconds per question by arm]
+Across 12 constructed tasks, no unbriefed run passed after merge. With a vector briefing, 10 passed. With HeadsUp, 9 passed. The tickets named the helpers, so text search could find them too. The pilot can't tell us which briefing works better.
 
-For PR #1362, I'd spend that time reading #1439 before deciding how to handle a validation error. That's the decision I built HeadsUp to help me make.
+## Where I'd skip the graph
+
+In Layers 4 and 5, the graph doesn't beat vector at locating bugs in SWE-bench Lite Django or SelfGraph's own issues. The issue alone gets the model to the right Django file about 95% of the time. That suggests substantial memorization. Final runs are still in progress. [L4/L5 final]
+
+I'd use the graph when I have a specific dependency to follow. Before I edit `check_settings`, show me who's changing `as_input`. When I reach that dot in the editor, show my agent the methods it can call.

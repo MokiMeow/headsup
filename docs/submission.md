@@ -1,37 +1,46 @@
 # HeadsUp | Prove It: the HydraDB Hackathon
 
-**Industry** | Developer tools for software teams that share a codebase.
+**HeadsUp raised exact match from 39.5% with official vector RAG to 49.0% on CrossCodeEval.** Layer 6 used a seeded sample of 400 tasks from the official Python test set across 211 repositories. We kept the model (`gpt-6.1-sol`), prompt and per-task token budget fixed.
 
-## The problem and the buyer
+## Layer 6 | Completing a line of code
 
-Your ticket says to reuse a helper. Another team has an open pull request that renames it. Your tests pass on your branch. After the merge, the first call fails.
+CrossCodeEval asks a coding agent to finish a line that depends on code in other files. We changed which parts of those files the agent could read.
 
-[Platform and developer experience leads](business.md) pay for CI and own the rollout of coding agents. They're the proposed buyers. The team plan would cost $25 per active developer per month. We haven't tested that price with customers.
+| Context | Exact match |
+|---|---:|
+| None (current file only) | 0.268 |
+| Official vector RAG | 0.395 |
+| Graph only | 0.427 |
+| **HeadsUp (graph + vector)** | **0.490** |
 
-## Before the first edit
+HeadsUp gained **9.5 percentage points** over vector (95% CI +5.8 to +13.3). It won 50 tasks and lost 12 on exact match (McNemar p < 0.0001). Edit similarity rose 3.6 points (95% CI +2.1 to +5.2). Graph alone gained 3.3 points over vector. That difference was not statistically significant.
 
-Paste a ticket into Change Radar or call [`preflight` over MCP](../headsup/mcp_server.py). HeadsUp lists open or recent changes worth reading, with the owner and the reason each one came up. The [CLI](../headsup/cli.py) and MCP tool can filter by date. A [Claude Code hook](../headsup/hook.py) can add the briefing automatically.
+We used the benchmark's vector context as released. HeadsUp spends up to half that token budget on definitions from the graph. The highest-ranked vector snippets fill the rest in their original order. This tests whether definitions help more than lower-ranked snippets.
 
-On [SelfGraph's own open PRs](live/hydra-db-selfgraph.md), PR #1439 changed `as_input`. PR #1362 changed `check_settings`, which calls it. The authors edited different files. Across 32 open PRs, HeadsUp found 31 overlapping pairs. In 6 pairs a direct call connected changes with no shared source file. These are leads for review. We didn't merge the PRs or test for breakage.
+We [froze the design](../eval/PREREG_CCEVAL.md#change-log) on 100 separate development tasks before building test contexts or calling the model. SelfGraph never indexes the current file. [Graph retrieval](../eval/cceval_ctx.py) takes about 5 ms per question after indexing.
 
-## How HydraDB and SelfGraph fit
+The [scored run](../eval/results/layer6_cceval.json) used SQLite. The HydraDB parity check is in progress. Both stores produced byte-identical contexts on every task checked so far ([L6 parity n]).
 
-SelfGraph's [`code.index()`](../scripts/index_django.py) builds the code graph. [`HydraDBStore`](../headsup/store.py) keeps that graph and PR history together on a shared node. SQLite is the local option.
+## One dependency graph, two jobs
 
-[Ingestion](../scripts/ingest_changes.py) calls `insert.text` with the PR text, explicit facts and `event_time`. Each `Change` links to files and declarations through `TOUCHES` and to a team through `OWNED_BY`. Django teams are simulated from app paths. The date comes from the base commit and approximates when work began. We don't know the merge date.
+HeadsUp asks which code a change depends on across files. SelfGraph indexes the code. [HydraDB](hydradb.md) stores the graph alongside dated pull requests (PRs).
 
-[HeadsUp](../headsup/codegraph.py) resolves names in the ticket and searches for matching entities. `neighbors` follows `CALLS`, `CONSTRUCTS` and `EXTENDS` in both directions. [`find_path`](../headsup/brief.py) explains connections. The briefing labels file and text matches separately. The CLI's `impact` command uses `code.impact` to list callers.
+For a coding agent, HeadsUp reads the code before the cursor. It follows imports and inheritance to find the methods an object can call. For a developer starting a ticket, it follows those connections to changes by other teams. Each PR links to the functions it edits through `TOUCHES` and to its team through `OWNED_BY`.
 
-## Benchmark results
+Paste a ticket into Change Radar or call [`preflight` over MCP](../headsup/mcp_server.py). The briefing names the owner of each open or recent change and shows the call path when available. It labels file and text matches separately. With the graph loaded, it takes about 1 to 4 seconds without a model call.
 
-- **[Layer 1](../eval/PREREG.md), file overlap.** On 205 Django PRs, adding the graph to hybrid search raised recall@5 from 28.9% to 31.6%. The primary gain was inconclusive (95% CI for the difference, -0.8 to +6.1 points). Precision@5 rose from 39.4% to 48.1% (+5.0 to +12.3 points). Turning off the walk preserved the gain. These are the [original results](../eval/RESULTS.md), before a case-matching fix.
-- **[Layer 2](../eval/PREREG_LAYER2.md), merge tests.** On 12 constructed Django renames, 0 of 12 passed after merge without a briefing, 10 with hybrid search and 9 with HeadsUp. One run per condition per task. This pilot can't distinguish the retrieval methods.
-- **[Layer 3](../eval/PREREG_SWEBENCH.md), file retrieval without an LLM.** Both methods found the correct file in the top 5 on 21 of 29 [saved issues](../eval/results/swebench_sqlite_per_instance.jsonl). Only 29 of 114 are available.
-- **[Layer 4](../eval/PREREG_LAYER4.md), SWE-bench Lite.** On early rows the model picked the right Django file about 95% of the time from the issue alone. That suggests memorization. On 102 eligible issues, gpt-6.1-sol gets up to 8,000 tokens of code from either method. We check how many changed functions appear in its top 5 guesses. [L4: HeadsUp vs vector function recall@5, 95% CI for difference] [L4 replication: same metrics for gpt-6.3-astra]
-- **[Layer 5](../eval/PREREG_SGLOC.md), SelfGraph issues.** Same test on pre-fix code using issue text only as the query. [L5: eligible count, HeadsUp vs vector function recall@5, 95% CI for difference]
+## What the briefing finds
 
-## Cost and replay
+In a [live scan of SelfGraph](live/hydra-db-selfgraph.md), PR #1362 changed `check_settings`. It calls `as_input`, which PR #1439 changed in a different file. Of 31 overlapping pairs, 6 had a direct call and no shared source file. These are leads for review. We didn't test those merges.
 
-With the graph loaded, a briefing takes about 1 to 4 seconds and makes no LLM call. The model tests used a subscription with no per-question bill. [L4 cost: median tokens and seconds per question by arm] [L5 cost: median tokens and seconds per question by arm]
+**Layer 1.** On 205 STALE Django PRs, adding the graph to hybrid search raised precision@5 by 8.7 points. The primary measure, recall@5, rose 2.7 points (95% CI -0.8 to +6.1). That result was inconclusive. We scored shared files and simulated teams from Django app paths.
 
-After setup, [`make eval`](reproduce.md) replays saved Layers 1 to 4 without new model calls. It exits nonzero for incomplete coverage.
+**Layer 2.** In the STALE merge pilot, 0 of 12 constructed tasks passed after merge without a briefing. Vector passed 10 and HeadsUp passed 9. The tickets named the helpers. The pilot can't distinguish the methods.
+
+## Where the graph didn't help
+
+In Layers 4 and 5, the graph doesn't beat vector at locating bugs on SWE-bench Lite Django or SelfGraph's own issues. The issue alone identifies the right Django file about 95% of the time. That suggests the model has memorized much of Django. Final runs are in progress. [L4/L5 final]
+
+## Who would use it
+
+[Platform teams](business.md) rolling out coding agents could use the same dependency graph to brief developers before an edit and supply definitions while the agent writes code. After setup, `python eval/run_cceval.py report` rebuilds the [Layer 6 results](../eval/results/layer6_cceval.json) from saved runs.

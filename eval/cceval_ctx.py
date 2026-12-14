@@ -375,10 +375,12 @@ def proxy(gt: str, ctx: str) -> float | None:
     return sum(1 for t in ids if re.search(r"\b" + re.escape(t) + r"\b", ctx)) / len(ids)
 
 
-async def main(part: str) -> None:
+async def main(part: str, store: str = "sqlite", limit: int | None = None) -> None:
     tasks = load_tasks()
     ids = json.loads((DATA / ("dev100.json" if part == "dev" else "test400.json")).read_text(encoding="utf-8"))
-    out_dir = OUT / f"ctx_{part}"
+    if limit:
+        ids = ids[:limit]
+    out_dir = OUT / (f"ctx_{part}" + ("" if store == "sqlite" else f"_{store}"))
     out_dir.mkdir(parents=True, exist_ok=True)
     by_repo: dict[str, list[str]] = {}
     for t in ids:
@@ -388,7 +390,8 @@ async def main(part: str) -> None:
     for name in sorted(by_repo):
         repo = REPOS / name
         sha = name.rsplit("-", 1)[1]
-        g = open_graph("sqlite", namespace="cceval", sqlite_file=f"cceval_db/{name}.sqlite")
+        ns = "cc_" + re.sub(r"[^a-z0-9]", "_", name.lower())
+        g = open_graph(store, namespace=ns if store != "sqlite" else "cceval", sqlite_file=f"cceval_db/{name}.sqlite")
         try:
             for tid in by_repo[name]:
                 dest = out_dir / (tid.replace("/", "__") + ".json")
@@ -402,8 +405,11 @@ async def main(part: str) -> None:
                 if cur.exists():
                     cur.unlink()  # the current file is never indexed
                 await g.initialize()
-                g.store._conn.execute("PRAGMA synchronous = NORMAL")
-                async with g.store.transaction():
+                if store == "sqlite":
+                    g.store._conn.execute("PRAGMA synchronous = NORMAL")
+                    async with g.store.transaction():
+                        await g.code.index(str(repo), languages=["python"], limits={"files": 3000})
+                else:
                     await g.code.index(str(repo), languages=["python"], limits={"files": 3000})
                 t_idx = time.perf_counter() - t0
                 cg = CodeGraph(g)
@@ -433,4 +439,7 @@ async def main(part: str) -> None:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--part", choices=["dev", "test"], required=True)
-    asyncio.run(main(ap.parse_args().part))
+    ap.add_argument("--store", choices=["sqlite", "hydradb"], default="sqlite")
+    ap.add_argument("--limit", type=int)
+    a = ap.parse_args()
+    asyncio.run(main(a.part, a.store, a.limit))
