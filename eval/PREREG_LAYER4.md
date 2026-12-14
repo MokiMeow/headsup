@@ -68,3 +68,6 @@ Contexts are built on SQLite for speed, then the graph arms are rebuilt on Hydra
   gpt-6.3-astra at reasoning effort high reads the same frozen contexts for the `vector` and `headsup` arms,
   same prompt, schema, isolation and failure policy. Its result is reported next to the primary, whatever
   it shows. The primary model, metric and decision rule above do not change.
+
+- 2026-12-14 19:40 IST: dev stopped at 20 of 40 instances (time). Rule applied by eval/choose_share.py: gold-function presence vector 0.758, headsup 0.767 / 0.783 / 0.808 at shares 0.33 / 0.5 / 0.67. **Frozen share: 0.67.**
+
