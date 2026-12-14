@@ -1,12 +1,70 @@
 # Cost and latency from saved runs
 
-For Layers 1 to 5, each timing or token cell shows **median / p90**. The p90 is the observation at rank ceil(0.90 x n), counting from one. A smaller n in a cell counts only questions with that measurement. Recorded zeros can reflect rounding.
+Each cell shows **median / p90**. The p90 is the observation at rank ceil(0.90 x n), counting from one. A smaller n in a cell counts only questions with that measurement. Recorded zeros can reflect rounding.
 
 Question counts describe this snapshot, including partial runs. Input tokens include cached tokens. Retry totals include both attempts when recorded. Seconds per question use the saved run timer. Retrieval is shown separately. The logs contain no dollar charges.
 
 ## Layer 1
 
 The summaries give retrieval p50 in milliseconds, converted here to seconds. The per-query files contain scores only. A p95 cannot supply a p90. Hybrid, HeadsUp, its control and the oracle use untimed placeholders.
+
+### black_sqlite
+
+Source `eval/results/layer1_black_sqlite.json`
+
+| Arm | Questions | Input tokens | Output tokens | Seconds/question | Retrieval seconds |
+|---|---:|---:|---:|---:|---:|
+| popularity | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
+| bm25 | 250 | not recorded | not recorded | not recorded | 0.0301 / not recorded |
+| dense | 250 | not recorded | not recorded | not recorded | 0.0001 / not recorded |
+| hybrid | 250 | not recorded | not recorded | not recorded | not recorded |
+| grep | 250 | not recorded | not recorded | not recorded | 0.0067 / not recorded |
+| graph | 250 | not recorded | not recorded | not recorded | 0.0104 / not recorded |
+| graph_control | 250 | not recorded | not recorded | not recorded | 0.0066 / not recorded |
+| headsup | 250 | not recorded | not recorded | not recorded | not recorded |
+| headsup_control | 250 | not recorded | not recorded | not recorded | not recorded |
+| oracle | 250 | not recorded | not recorded | not recorded | not recorded |
+
+### black_sqlite_abl
+
+Source `eval/results/layer1_black_sqlite_abl.json`
+
+| Arm | Questions | Input tokens | Output tokens | Seconds/question | Retrieval seconds |
+|---|---:|---:|---:|---:|---:|
+| popularity | 250 | not recorded | not recorded | not recorded | 0.0001 / not recorded |
+| bm25 | 250 | not recorded | not recorded | not recorded | 0.0847 / not recorded |
+| dense | 250 | not recorded | not recorded | not recorded | 0.0003 / not recorded |
+| hybrid | 250 | not recorded | not recorded | not recorded | not recorded |
+| grep | 250 | not recorded | not recorded | not recorded | 0.0134 / not recorded |
+| graph | 250 | not recorded | not recorded | not recorded | 0.0307 / not recorded |
+| graph_control | 250 | not recorded | not recorded | not recorded | 0.0174 / not recorded |
+| headsup | 250 | not recorded | not recorded | not recorded | not recorded |
+| v2_pop | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
+| v2_flat | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
+| v2_flatpop | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
+| v2_flat_control | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
+| headsup_control | 250 | not recorded | not recorded | not recorded | not recorded |
+| oracle | 250 | not recorded | not recorded | not recorded | not recorded |
+
+### black_sqlite_heldout
+
+Source `eval/results/layer1_black_sqlite_heldout.json`
+
+| Arm | Questions | Input tokens | Output tokens | Seconds/question | Retrieval seconds |
+|---|---:|---:|---:|---:|---:|
+| popularity | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
+| bm25 | 250 | not recorded | not recorded | not recorded | 0.032 / not recorded |
+| dense | 250 | not recorded | not recorded | not recorded | 0.0001 / not recorded |
+| hybrid | 250 | not recorded | not recorded | not recorded | not recorded |
+| grep | 250 | not recorded | not recorded | not recorded | 0.007 / not recorded |
+| graph | 250 | not recorded | not recorded | not recorded | 0.0112 / not recorded |
+| graph_control | 250 | not recorded | not recorded | not recorded | 0.0069 / not recorded |
+| headsup | 250 | not recorded | not recorded | not recorded | not recorded |
+| v2_pop | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
+| v2_flat | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
+| v2_flatpop | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
+| headsup_control | 250 | not recorded | not recorded | not recorded | not recorded |
+| oracle | 250 | not recorded | not recorded | not recorded | not recorded |
 
 ### hydradb_v2fix
 
@@ -25,6 +83,126 @@ Source `eval/results/layer1_hydradb_v2fix.json`
 | headsup_control | 205 | not recorded | not recorded | not recorded | not recorded |
 | oracle | 205 | not recorded | not recorded | not recorded | not recorded |
 
+### pydantic_sqlite_abl
+
+Source `eval/results/layer1_pydantic_sqlite_abl.json`
+
+| Arm | Questions | Input tokens | Output tokens | Seconds/question | Retrieval seconds |
+|---|---:|---:|---:|---:|---:|
+| popularity | 250 | not recorded | not recorded | not recorded | 0.0001 / not recorded |
+| bm25 | 250 | not recorded | not recorded | not recorded | 0.089 / not recorded |
+| dense | 250 | not recorded | not recorded | not recorded | 0.0004 / not recorded |
+| hybrid | 250 | not recorded | not recorded | not recorded | not recorded |
+| grep | 250 | not recorded | not recorded | not recorded | 0.0242 / not recorded |
+| graph | 250 | not recorded | not recorded | not recorded | 0.0958 / not recorded |
+| graph_control | 250 | not recorded | not recorded | not recorded | 0.0523 / not recorded |
+| headsup | 250 | not recorded | not recorded | not recorded | not recorded |
+| v2_pop | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
+| v2_flat | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
+| v2_flatpop | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
+| v2_flat_control | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
+| headsup_control | 250 | not recorded | not recorded | not recorded | not recorded |
+| oracle | 250 | not recorded | not recorded | not recorded | not recorded |
+
+### pydantic_sqlite_heldout
+
+Source `eval/results/layer1_pydantic_sqlite_heldout.json`
+
+| Arm | Questions | Input tokens | Output tokens | Seconds/question | Retrieval seconds |
+|---|---:|---:|---:|---:|---:|
+| popularity | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
+| bm25 | 250 | not recorded | not recorded | not recorded | 0.035 / not recorded |
+| dense | 250 | not recorded | not recorded | not recorded | 0.0002 / not recorded |
+| hybrid | 250 | not recorded | not recorded | not recorded | not recorded |
+| grep | 250 | not recorded | not recorded | not recorded | 0.0096 / not recorded |
+| graph | 250 | not recorded | not recorded | not recorded | 0.0511 / not recorded |
+| graph_control | 250 | not recorded | not recorded | not recorded | 0.0274 / not recorded |
+| headsup | 250 | not recorded | not recorded | not recorded | not recorded |
+| v2_pop | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
+| v2_flat | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
+| v2_flatpop | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
+| headsup_control | 250 | not recorded | not recorded | not recorded | not recorded |
+| oracle | 250 | not recorded | not recorded | not recorded | not recorded |
+
+### pytest_sqlite
+
+Source `eval/results/layer1_pytest_sqlite.json`
+
+| Arm | Questions | Input tokens | Output tokens | Seconds/question | Retrieval seconds |
+|---|---:|---:|---:|---:|---:|
+| popularity | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
+| bm25 | 250 | not recorded | not recorded | not recorded | 0.0289 / not recorded |
+| dense | 250 | not recorded | not recorded | not recorded | 0.0002 / not recorded |
+| hybrid | 250 | not recorded | not recorded | not recorded | not recorded |
+| grep | 250 | not recorded | not recorded | not recorded | 0.0056 / not recorded |
+| graph | 250 | not recorded | not recorded | not recorded | 0.0478 / not recorded |
+| graph_control | 250 | not recorded | not recorded | not recorded | 0.0359 / not recorded |
+| headsup | 250 | not recorded | not recorded | not recorded | not recorded |
+| headsup_control | 250 | not recorded | not recorded | not recorded | not recorded |
+| oracle | 250 | not recorded | not recorded | not recorded | not recorded |
+
+### pytest_sqlite_abl
+
+Source `eval/results/layer1_pytest_sqlite_abl.json`
+
+| Arm | Questions | Input tokens | Output tokens | Seconds/question | Retrieval seconds |
+|---|---:|---:|---:|---:|---:|
+| popularity | 250 | not recorded | not recorded | not recorded | 0.0001 / not recorded |
+| bm25 | 250 | not recorded | not recorded | not recorded | 0.0693 / not recorded |
+| dense | 250 | not recorded | not recorded | not recorded | 0.0003 / not recorded |
+| hybrid | 250 | not recorded | not recorded | not recorded | not recorded |
+| grep | 250 | not recorded | not recorded | not recorded | 0.0114 / not recorded |
+| graph | 250 | not recorded | not recorded | not recorded | 0.0764 / not recorded |
+| graph_control | 250 | not recorded | not recorded | not recorded | 0.0349 / not recorded |
+| headsup | 250 | not recorded | not recorded | not recorded | not recorded |
+| v2_pop | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
+| v2_flat | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
+| v2_flatpop | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
+| v2_flat_control | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
+| headsup_control | 250 | not recorded | not recorded | not recorded | not recorded |
+| oracle | 250 | not recorded | not recorded | not recorded | not recorded |
+
+### pytest_sqlite_v2dev
+
+Source `eval/results/layer1_pytest_sqlite_v2dev.json`
+
+| Arm | Questions | Input tokens | Output tokens | Seconds/question | Retrieval seconds |
+|---|---:|---:|---:|---:|---:|
+| popularity | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
+| bm25 | 250 | not recorded | not recorded | not recorded | 0.0291 / not recorded |
+| dense | 250 | not recorded | not recorded | not recorded | 0.0002 / not recorded |
+| hybrid | 250 | not recorded | not recorded | not recorded | not recorded |
+| grep | 250 | not recorded | not recorded | not recorded | 0.0055 / not recorded |
+| graph | 250 | not recorded | not recorded | not recorded | 0.0284 / not recorded |
+| graph_control | 250 | not recorded | not recorded | not recorded | 0.0138 / not recorded |
+| headsup | 250 | not recorded | not recorded | not recorded | not recorded |
+| v2_pop | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
+| v2_flat | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
+| v2_flatpop | 250 | not recorded | not recorded | not recorded | 0 / not recorded |
+| headsup_control | 250 | not recorded | not recorded | not recorded | not recorded |
+| oracle | 250 | not recorded | not recorded | not recorded | not recorded |
+
+### sentry_sqlite_heldout
+
+Source `eval/results/layer1_sentry_sqlite_heldout.json`
+
+| Arm | Questions | Input tokens | Output tokens | Seconds/question | Retrieval seconds |
+|---|---:|---:|---:|---:|---:|
+| popularity | 184 | not recorded | not recorded | not recorded | 0 / not recorded |
+| bm25 | 184 | not recorded | not recorded | not recorded | 0.0326 / not recorded |
+| dense | 184 | not recorded | not recorded | not recorded | 0.0001 / not recorded |
+| hybrid | 184 | not recorded | not recorded | not recorded | not recorded |
+| grep | 184 | not recorded | not recorded | not recorded | 0.0028 / not recorded |
+| graph | 184 | not recorded | not recorded | not recorded | 0.292 / not recorded |
+| graph_control | 184 | not recorded | not recorded | not recorded | 0.1975 / not recorded |
+| headsup | 184 | not recorded | not recorded | not recorded | not recorded |
+| v2_pop | 184 | not recorded | not recorded | not recorded | 0 / not recorded |
+| v2_flat | 184 | not recorded | not recorded | not recorded | 0 / not recorded |
+| v2_flatpop | 184 | not recorded | not recorded | not recorded | 0 / not recorded |
+| v2_flat_control | 184 | not recorded | not recorded | not recorded | 0 / not recorded |
+| headsup_control | 184 | not recorded | not recorded | not recorded | not recorded |
+| oracle | 184 | not recorded | not recorded | not recorded | not recorded |
+
 ### sqlite
 
 Source `eval/results/layer1_sqlite.json`
@@ -39,6 +217,47 @@ Source `eval/results/layer1_sqlite.json`
 | graph | 205 | not recorded | not recorded | not recorded | 0.1797 / not recorded |
 | graph_control | 205 | not recorded | not recorded | not recorded | 0.1558 / not recorded |
 | headsup | 205 | not recorded | not recorded | not recorded | not recorded |
+| headsup_control | 205 | not recorded | not recorded | not recorded | not recorded |
+| oracle | 205 | not recorded | not recorded | not recorded | not recorded |
+
+### sqlite_abl
+
+Source `eval/results/layer1_sqlite_abl.json`
+
+| Arm | Questions | Input tokens | Output tokens | Seconds/question | Retrieval seconds |
+|---|---:|---:|---:|---:|---:|
+| popularity | 205 | not recorded | not recorded | not recorded | 0.0001 / not recorded |
+| bm25 | 205 | not recorded | not recorded | not recorded | 0.0366 / not recorded |
+| dense | 205 | not recorded | not recorded | not recorded | 0.0002 / not recorded |
+| hybrid | 205 | not recorded | not recorded | not recorded | not recorded |
+| grep | 205 | not recorded | not recorded | not recorded | 0.0032 / not recorded |
+| graph | 205 | not recorded | not recorded | not recorded | 0.1324 / not recorded |
+| graph_control | 205 | not recorded | not recorded | not recorded | 0.0549 / not recorded |
+| headsup | 205 | not recorded | not recorded | not recorded | not recorded |
+| v2_pop | 205 | not recorded | not recorded | not recorded | 0 / not recorded |
+| v2_flat | 205 | not recorded | not recorded | not recorded | 0 / not recorded |
+| v2_flatpop | 205 | not recorded | not recorded | not recorded | 0 / not recorded |
+| v2_flat_control | 205 | not recorded | not recorded | not recorded | 0 / not recorded |
+| headsup_control | 205 | not recorded | not recorded | not recorded | not recorded |
+| oracle | 205 | not recorded | not recorded | not recorded | not recorded |
+
+### sqlite_v2dev
+
+Source `eval/results/layer1_sqlite_v2dev.json`
+
+| Arm | Questions | Input tokens | Output tokens | Seconds/question | Retrieval seconds |
+|---|---:|---:|---:|---:|---:|
+| popularity | 205 | not recorded | not recorded | not recorded | 0 / not recorded |
+| bm25 | 205 | not recorded | not recorded | not recorded | 0.0195 / not recorded |
+| dense | 205 | not recorded | not recorded | not recorded | 0.0001 / not recorded |
+| hybrid | 205 | not recorded | not recorded | not recorded | not recorded |
+| grep | 205 | not recorded | not recorded | not recorded | 0.0022 / not recorded |
+| graph | 205 | not recorded | not recorded | not recorded | 0.0643 / not recorded |
+| graph_control | 205 | not recorded | not recorded | not recorded | 0.0292 / not recorded |
+| headsup | 205 | not recorded | not recorded | not recorded | not recorded |
+| v2_pop | 205 | not recorded | not recorded | not recorded | 0 / not recorded |
+| v2_flat | 205 | not recorded | not recorded | not recorded | 0 / not recorded |
+| v2_flatpop | 205 | not recorded | not recorded | not recorded | 0 / not recorded |
 | headsup_control | 205 | not recorded | not recorded | not recorded | not recorded |
 | oracle | 205 | not recorded | not recorded | not recorded | not recorded |
 
@@ -128,10 +347,10 @@ Source `eval/layer4/runs_lite_sqlite.jsonl`
 
 | Arm | Questions | Input tokens | Output tokens | Seconds/question | Retrieval seconds |
 |---|---:|---:|---:|---:|---:|
-| vector (gpt-6.1-sol) | 62 | 29164 / 29710 | 48 / 117 | 6.2 / 8.2 | 0.495 / 1.52 |
-| headsup (gpt-6.1-sol) | 62 | 29145 / 29757 | 50 / 103 | 6.2 / 11 | 0.03 / 0.07 |
-| no_edges (gpt-6.1-sol) | 62 | 29171 / 29739 | 48 / 113 | 6.55 / 10.4 | not recorded |
-| issue_only (gpt-6.1-sol) | 62 | 21217.5 / 21749 | 90.5 / 182 | 7.1 / 10.2 | not recorded |
+| vector (gpt-6.1-sol) | 114 | 29164 / 29661 | 47 / 142 | 6.4 / 10.5 | 0.625 / 1.54 |
+| headsup (gpt-6.1-sol) | 114 | 29149 / 29628 | 48 / 109 | 6.7 / 10.8 | 0.045 / 0.12 |
+| no_edges (gpt-6.1-sol) | 114 | 29165 / 29660 | 47.5 / 151 | 6.85 / 11.4 | not recorded |
+| issue_only (gpt-6.1-sol) | 114 | 21223.5 / 21692 | 84.5 / 228 | 7.35 / 11.7 | not recorded |
 
 ### Layer 4, lite (astra)
 
@@ -139,8 +358,8 @@ Source `eval/layer4/runs_lite_sqlite_astra.jsonl`
 
 | Arm | Questions | Input tokens | Output tokens | Seconds/question | Retrieval seconds |
 |---|---:|---:|---:|---:|---:|
-| headsup (gpt-6.3-astra) | 62 | 28214 / 28820 | 67 / 165 | 7 / 18.6 | 0.03 / 0.07 |
-| vector (gpt-6.3-astra) | 62 | 28235.5 / 28785 | 64.5 / 157 | 7.7 / 16 | 0.495 / 1.52 |
+| headsup (gpt-6.3-astra) | 114 | 28225 / 28724 | 65 / 264 | 7 / 18.6 | 0.045 / 0.12 |
+| vector (gpt-6.3-astra) | 114 | 28234.5 / 28727 | 61 / 209 | 7.45 / 16.4 | 0.625 / 1.54 |
 
 ### Layer 5, sgloc
 
@@ -148,25 +367,21 @@ Source `eval/layer4/runs_sgloc_sqlite.jsonl`
 
 | Arm | Questions | Input tokens | Output tokens | Seconds/question | Retrieval seconds |
 |---|---:|---:|---:|---:|---:|
-| headsup (gpt-6.1-sol) | 147 | 29686 / 30313 | 87 / 168 | 7.1 / 9.8 | 0.04 / 0.09 |
-| vector (gpt-6.1-sol) | 147 | 29705 / 30348 | 83 / 163 | 7.2 / 10.4 | 0.22 / 0.37 |
-| no_edges (gpt-6.1-sol) | 147 | 29702 / 30341 | 87 / 163 | 6.8 / 10.1 | not recorded |
-| issue_only (gpt-6.1-sol) | 147 | 21733 / 22394 | 105 / 206 | 7.3 / 11.2 | not recorded |
+| headsup (gpt-6.1-sol) | 386 | 29596 / 30139 | 119.5 / 196 | 7.7 / 10.6 | 0.06 / 0.18 |
+| vector (gpt-6.1-sol) | 386 | 29614.5 / 30152 | 113.5 / 194 | 7.8 / 10.7 | 0.27 / 0.42 |
+| no_edges (gpt-6.1-sol) | 386 | 29597 / 30130 | 114 / 196 | 7.5 / 10.7 | not recorded |
+| issue_only (gpt-6.1-sol) | 386 | 21648 / 22176 | 120.5 / 224 | 8 / 11.6 | not recorded |
+
+## layer6_cceval
+
+Source `eval/results/layer6_cceval.json`
+
+| Arm | Questions | Input tokens | Output tokens | Seconds/question | Retrieval seconds |
+|---|---:|---:|---:|---:|---:|
+| vector | not recorded | 22042 / not recorded | not recorded | 6.3 / not recorded | not recorded |
+| headsup | not recorded | 22048 / not recorded | not recorded | 5.9 / not recorded | not recorded |
+| none | not recorded | 21356 / not recorded | not recorded | 6.4 / not recorded | not recorded |
+| graph_only | not recorded | 21802 / not recorded | not recorded | 6.2 / not recorded | not recorded |
+| headsup_noedges | not recorded | 22042 / not recorded | not recorded | 13.3 / not recorded | not recorded |
 
 Refresh this snapshot with `python scripts/cost_table.py`.
-
-## Layer 6
-
-The [saved report](../eval/results/layer6_cceval.json) uses the higher middle value for each median across 400 tasks. The last column averages the two middle input counts from the [run log](../eval/layer6/runs_test.jsonl). We assume no dollar prices.
-
-| Arm | Report median input tokens | Report median seconds | Median input tokens from log |
-|---|---:|---:|---:|
-| `vector` | 22,042 | 6.3 | 22,041.5 |
-| `headsup` | 22,048 | 5.9 | 22,044.5 |
-| `none` | 21,356 | 6.4 | 21,350.5 |
-| `graph_only` | 21,802 | 6.2 | 21,800.5 |
-| `headsup_noedges` | 22,042 | 13.3 | 22,039.5 |
-
-HeadsUp caps cross-file context at the vector context's token count on each task. The table counts the whole input.
-
-Graph-context construction on SQLite took 4 ms at the median and 13 ms at p95. This excludes loading declarations and vector retrieval. On the 50 parity tasks, HydraDB retrieval took 18.5 ms at the median and 131 ms at p95. On this laptop, indexing a repository snapshot took a median of about 1 s on SQLite and about 59 s on HydraDB.
