@@ -142,11 +142,26 @@ def edit_sim(a: str, b: str) -> float:
         return 100 * difflib.SequenceMatcher(None, a, b).ratio()
 
 
+def strip_comment(line: str) -> str:
+    """Drop a trailing # comment (tokenizer-aware, so '#' inside strings stays), as the official scorer does."""
+    import io
+    import tokenize
+    try:
+        toks = list(tokenize.generate_tokens(io.StringIO(line).readline))
+    except (tokenize.TokenError, IndentationError, SyntaxError):
+        return line.strip()
+    for t in toks:
+        if t.type == tokenize.COMMENT:
+            return line[:t.start[1]].rstrip()
+    return line.strip()
+
+
 def score(pred: str, gt: str) -> dict:
     p, g = first_line(pred).strip(), gt.strip()
+    off = float(strip_comment(p) == strip_comment(g))
     pid = [t for t in IDENT.findall(p) if t not in SKIP]
     gid = [t for t in IDENT.findall(g) if t not in SKIP]
-    return {"em": float(p == g), "es": edit_sim(p, g), "id_em": float(pid == gid)}
+    return {"em": float(p == g), "es": edit_sim(p, g), "id_em": float(pid == gid), "em_nocomment": off}
 
 
 def boot(a: list[float], b: list[float], n: int = 10000) -> tuple[float, float, float]:
@@ -205,12 +220,30 @@ def report() -> None:
             res["tests"][f"{a} vs {b}"] = {"n": len(ts), "em_a": sum(ea) / len(ea), "em_b": sum(eb) / len(eb),
                                            "em_diff": d, "em_ci": [lo, hi], "wins": bb, "losses": cc,
                                            "mcnemar_p": L4.mcnemar_exact(bb, cc), "es_diff": ds, "es_ci": [slo, shi]}
+    # Sensitivity analyses (not the primary test): official-style comment removal, and test tasks whose
+    # repository never appears in dev100 (the design set).
+    dev_repos = {tasks[t]["meta"]["repository"] for t in json.loads((DATA / "dev100.json").read_text(encoding="utf-8"))}
+    disjoint = [t for t in ids if tasks[t]["meta"]["repository"] not in dev_repos]
+    sens = {}
+    for name, ts, key in (("comments removed (official style)", ids, "em_nocomment"),
+                          ("repo-disjoint from dev", disjoint, "em")):
+        ts = [t for t in ts if (t, "headsup") in rows and (t, "vector") in rows]
+        ea = [x[key] for x in em_rows("headsup", ts)]
+        eb = [x[key] for x in em_rows("vector", ts)]
+        d, lo, hi = boot(ea, eb)
+        sens[name] = {"n": len(ts), "headsup": sum(ea) / len(ea), "vector": sum(eb) / len(eb), "diff": d,
+                      "ci": [lo, hi], "wins": sum(x > y for x, y in zip(ea, eb)),
+                      "losses": sum(x < y for x, y in zip(ea, eb))}
+    res["sensitivity"] = sens
     (ROOT / "eval" / "results").mkdir(exist_ok=True)
     (ROOT / "eval" / "results" / "layer6_cceval.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
     print(f"tasks {len(ids)} (duplicates ignored {dup})")
     for a, v in res["arms"].items():
         print(f"  {a:11} n={v['n']} EM {v['em']:.3f}  ES {v['es']:.1f}  idEM {v['id_em']:.3f}  failed {v['failed']} "
               f"contaminated {v['contaminated']}  median {v['median_seconds']}s {v['median_input_tokens']} tok")
+    for k, v in res["sensitivity"].items():
+        print(f"  sensitivity {k}: n={v['n']} headsup {v['headsup']:.3f} vector {v['vector']:.3f} "
+              f"diff {v['diff']:+.3f} [{v['ci'][0]:+.3f}, {v['ci'][1]:+.3f}] W/L {v['wins']}/{v['losses']}")
     for k, v in res["tests"].items():
         print(f"  {k:24} n={v['n']} {v['em_a']:.3f} vs {v['em_b']:.3f} EM {v['em_diff']:+.3f} [{v['em_ci'][0]:+.3f}, {v['em_ci'][1]:+.3f}] "
               f"W/L {v['wins']}/{v['losses']} p={v['mcnemar_p']:.4f}  ES {v['es_diff']:+.1f} "

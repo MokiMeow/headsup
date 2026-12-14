@@ -66,8 +66,8 @@ Statistics are paired bootstrap, 10,000 resamples, plus exact McNemar.
 [CrossCodeEval](https://github.com/amazon-science/cceval) (NeurIPS 2023) asks a model to finish a line of
 code that depends on definitions in other files of the repository. It ships its own vector retrieval
 (OpenAI embeddings), which we use exactly as released. 400 Python test tasks (seeded sample, 211 repos),
-gpt-6.1-sol, identical prompt, and **the HeadsUp context gets exactly the same o200k token count as the
-official vector context, task by task**.
+gpt-6.1-sol, identical prompt, and **the HeadsUp context is capped at the official vector context's o200k
+token count, task by task** (equal on 100 tasks, a few tokens smaller on the rest).
 
 | Context | Exact match | Edit similarity | Identifier match | Median input tokens | Median seconds |
 |---|---|---|---|---|---|
@@ -83,6 +83,8 @@ official vector context, task by task**.
   classes via `EXTENDS`). The other half is the official vector context's top chunks. Graph-chosen
   declarations beat the vector retriever's lower-ranked half (HeadsUp vs graph only: +6.2, CI +2.5 to +10.0).
   Graph alone is already above vector (+3.3) but not significantly (CI -1.0 to +7.5).
+- Robustness: with official-style comment removal the gain is the same (+9.5, CI +5.8 to +13.3); on the 272 test
+  tasks from repositories never seen during design it is +8.1 (CI +3.7 to +12.5, 31 wins / 9 losses).
 - Graph retrieval takes about 5 ms per question after indexing (median index 0.5 s per repo on SQLite).
 - Design was fixed on 100 separate dev tasks with a retrieval proxy and committed before any test task was
   built or any LLM call was made (`eval/PREREG_CCEVAL.md`, change log). The current file is never indexed.

@@ -134,5 +134,31 @@
     4.037608943624845
    ]
   }
+ },
+ "sensitivity": {
+  "comments removed (official style)": {
+   "n": 400,
+   "headsup": 0.4975,
+   "vector": 0.4025,
+   "diff": 0.095,
+   "ci": [
+    0.0575,
+    0.1325
+   ],
+   "wins": 50,
+   "losses": 12
+  },
+  "repo-disjoint from dev": {
+   "n": 272,
+   "headsup": 0.4963235294117647,
+   "vector": 0.41544117647058826,
+   "diff": 0.08088235294117647,
+   "ci": [
+    0.03676470588235294,
+    0.125
+   ],
+   "wins": 31,
+   "losses": 9
+  }
  }
 }

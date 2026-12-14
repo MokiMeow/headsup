@@ -46,7 +46,7 @@ cross-file context. Used only to design the graph context on dev.
 Results are reported whatever they show. No task is dropped after scoring.
 
 ## Change log
-- 2026-12-14 22:05 IST, **design frozen on dev100, before any test context or any LLM call**:
+- 2026-12-14 21:03 IST (commit 5484ba7; an earlier draft of this entry said 22:05, which was wrong), **design frozen on dev100, before any test context or any LLM call**:
   - Dev fixes to the graph context (general, not per task): render a module outline when the cursor follows a
     module; use the prompt's known type for `self.x.`; never exceed the token budget.
   - Dev retrieval proxy (mean share of ground-truth identifiers present): official vector 0.441, graph only
@@ -58,3 +58,8 @@ Results are reported whatever they show. No task is dropped after scoring.
   - Primary test unchanged: EM, `headsup` vs `vector`, paired bootstrap and exact McNemar.
   - Because `headsup` reuses the vector arm's top chunks, the comparison measures whether graph-chosen
     definitions are worth more than the vector retriever's lowest-ranked half of the budget.
+- 2026-12-14 23:50 IST, after the scored run, **sensitivity analyses added to the report (not the primary
+  test)**: official-style comment removal before exact match; and the 272 test tasks whose repository never
+  appears in dev100 (52 repositories are shared between dev and test, because tasks were sampled, not repos).
+  Clarification: the HeadsUp context is capped at the vector context's token count; it is equal on 100 of 400
+  tasks and smaller on the rest (packing stops at the last whole line that fits).
