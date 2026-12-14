@@ -120,8 +120,35 @@ def parity() -> None:
           "parity: contexts not present locally (make eval-fresh-l6 builds them); summary checked only")
 
 
+def manifest() -> None:
+    """Checks that need no third-party code: the committed hash manifest of every Layer 6 context."""
+    m = read(RES / "layer6_context_manifest.json")
+    for d in ("ctx_dev", "ctx_test", "ctx_test_noedges"):
+        over = [t for t, r in m[d].items() if r["tokens"] > r["budget"]]
+        check(f"layer6 {d}: every context within its token budget ({len(m[d])})", not over, str(over[:3]))
+    check("layer6 manifest: 400 test, 400 no-edges, 100 dev, 50 HydraDB", [len(m[d]) for d in
+          ("ctx_test", "ctx_test_noedges", "ctx_dev", "ctx_test_hydradb")] == [400, 400, 100, 50])
+    for t, r in m["ctx_test_hydradb"].items():
+        for fld in ("graph_only", "headsup"):
+            check(f"manifest parity {t} {fld}: HydraDB context hash equals SQLite", r[fld] == m["ctx_test"][t][fld])
+    p = read(RES / "layer6_hydradb_parity.json")
+    for r in p["tasks"]:
+        t = r["task"].replace("/", "__")
+        check(f"parity record {t} matches manifest", r["sha256_headsup_sqlite"] == m["ctx_test"][t]["headsup"])
+    local = 0
+    for d, rows in m.items():
+        for t, r in rows.items():
+            f = ROOT / "eval" / "layer6" / d / f"{t}.json"
+            if f.exists():
+                c = read(f)
+                local += 1
+                check(f"local {d}/{t} matches manifest", all(hashlib.sha256(c[k].encode("utf-8")).hexdigest() == r[k]
+                                                              for k in ("graph_only", "headsup")))
+    print(f"manifest: {local} local context files checked" if local else "manifest: no local contexts; hashes checked")
+
+
 def main() -> int:
-    for step in (l1_tables, v2_selection, walk_ablation, ui_facts, speed, upstream, parity):
+    for step in (l1_tables, v2_selection, walk_ablation, ui_facts, speed, upstream, parity, manifest):
         try:
             step()
         except FileNotFoundError as e:
