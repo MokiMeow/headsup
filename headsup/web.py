@@ -48,7 +48,7 @@ def to_json(b: Briefing, store: str) -> dict:
 
 def load_results() -> dict:
     out: dict = {}
-    for name in ("layer1_sqlite", "layer1_sqlite_v2fix", "layer1_hydradb"):
+    for name in ("layer1_sqlite", "layer1_sqlite_v2fix", "layer1_hydradb", "layer6_cceval"):
         p = ROOT / "eval" / "results" / f"{name}.json"
         if p.exists():
             out[name] = json.loads(p.read_text(encoding="utf-8"))

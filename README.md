@@ -1,4 +1,4 @@
-# HeadsUp
+﻿# HeadsUp
 
 **Know what other teams changed before you change it.**
 
@@ -73,7 +73,7 @@ token count, task by task** (equal on 100 tasks, a few tokens smaller on the res
 |---|---|---|---|---|---|
 | none (in-file only) | 0.268 | 74.9 | 0.312 | 21,356 | 6.4 |
 | official vector RAG | 0.395 | 80.7 | 0.438 | 22,042 | 6.3 |
-| graph only | 0.427 | 82.0 | 0.470 | 21,802 | 6.2 |
+| graph only | 0.428 | 82.0 | 0.470 | 21,802 | 6.2 |
 | **HeadsUp (graph + vector)** | **0.490** | **84.4** | **0.535** | 22,048 | 5.9 |
 
 - **HeadsUp vs official vector: +9.5 exact-match points (95% CI +5.8 to +13.3), 50 wins and 12 losses,

@@ -214,6 +214,19 @@ async function loadBench() {
   const v = $("#view-bench");
   if (!res) { v.innerHTML = '<div class="empty">No benchmark results found.</div>'; return; }
   let h = "";
+  const l6 = res.layer6_cceval;
+  if (l6 && l6.arms) {
+    h += `<h3>Headline: CrossCodeEval official test set, same LLM, graph RAG vs the official vector RAG</h3>
+      <p class="lede">400 Python tasks: finish a line that depends on code in other files. Same model (gpt-6.1-sol), same prompt, and the HeadsUp context is capped at the official vector context's token count, task by task. Design frozen on 100 separate dev tasks before any test call.</p>
+      <table><tr><th>Context</th><th>Exact match</th><th>Edit similarity</th><th>Median input tokens</th><th>Median seconds</th></tr>`;
+    for (const [k, label] of [["none","None (in-file only)"],["vector","Official vector RAG"],["graph_only","Graph only"],["headsup","HeadsUp (graph + vector)"]]) {
+      const a = l6.arms[k]; if (!a) continue;
+      h += `<tr class="${k === "headsup" ? "ours" : ""}"><td>${label}</td><td>${pct(a.em)}</td><td>${a.es.toFixed(1)}</td><td>${a.median_input_tokens.toLocaleString()}</td><td>${a.median_seconds}</td></tr>`;
+    }
+    h += `</table>`;
+    const c = l6.tests && l6.tests["headsup vs vector"];
+    if (c) h += `<p class="lede">HeadsUp vs official vector RAG: ${c.em_diff >= 0 ? "+" : ""}${pct(c.em_diff)} exact-match points (95% CI ${pct(c.em_ci[0])} to ${pct(c.em_ci[1])}), ${c.wins} wins and ${c.losses} losses, McNemar p ${c.mcnemar_p < 0.0001 ? "< 0.0001" : "= " + c.mcnemar_p.toFixed(4)}.</p>`;
+  }
   const l1 = res.layer1_sqlite;
   if (l1 && l1.arms) {
     h += `<h3>Layer 1: which other PRs touch the same code? (STALE-bench, 205 Django PRs)</h3>

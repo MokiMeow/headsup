@@ -1,81 +1,77 @@
-# HeadsUp for platform engineering leads
+# HeadsUp go-to-market plan
 
-HeadsUp is for the platform engineering lead at an organization with **50 to 500 developers** using
-AI coding agents in a shared monorepo or across tightly coupled services. Start with two teams that
-recently had to redo work because both changed the same dependency.
+HeadsUp gives coding agents the definitions they need and warns developers before they edit code another team is changing.
 
-One team changes the errors a validator returns. Another team asks an agent to update a caller in a
-different file. Both pull requests can merge cleanly. The reviewer needs to know which other change
-to read and who owns it while there is still time to agree on the error contract.
+**First buyer.** Target a platform or developer productivity lead at a company with 50 to 500 developers using AI coding agents in a monorepo or tightly coupled services. Start with teams already paying for Copilot, Cursor or Claude Code seats. Look for recent rework where one team changed a shared function while another updated its caller.
 
-HeadsUp uses SelfGraph to connect the task to a function, then follows calls to related changes.
-The agent briefing lists related pull requests and their authors when available. Teams can share a graph on
-HydraDB. A hosted coding agent sees any briefing text passed to it.
+## Why now
 
-**Why now.** Agents started over 40% of GitHub PRs in September 2026, up from 17% in March, and in 40% of
-repositories with agent PRs two agent PRs are open at the same time. Heavy AI adoption doubles merged PRs while
-review time rises 91%. Every one of those parallel changes is a chance for one owner's edit to break another's.
-Sources and the price band buyers already pay for adjacent tools ($20 to $60 per developer per month):
-[`market-evidence.md`](market-evidence.md).
+The [market evidence](market-evidence.md) points to more work arriving at review together.
 
-**The same graph makes the buyer's agents better, measurably.** On the official CrossCodeEval test set,
-feeding an agent the cross-file definitions HeadsUp's graph resolves raised exact-match code completion from
-39.5% (the benchmark's own vector RAG) to 49.0%, same model and token budget
-([Layer 6](../README.md)). So the seat a platform lead buys does two jobs: warn before a cross-team collision,
-and give every agent in the org better context. That second job is what Unblocked ($29 to $35 per seat) and
-Sourcegraph (from $16K a year) already sell.
+- Agents started over 40% of pull requests (PRs) in September 2026, according to a GitHub Octoverse search snippet.
+- In a study of agent PRs, 40.2% of repositories had agent PRs open together. Of the cross-agent pairs replayed, 41.7% had textual conflicts. That rate says nothing about how often clean merges break.
+- Faros reported 91% longer review time among heavy AI adopters.
 
-## What the evidence supports
+## Two jobs per seat
 
-In the [SelfGraph snapshot](live/hydra-db-selfgraph.md), HeadsUp flagged 31 overlapping pairs
-among 32 open pull requests. Six pairs shared no source file. For example, PR #1439 changed
-`as_input` while #1362 and #1455 changed its caller, `check_settings`. The snapshot cannot tell
-us whether those authors belonged to different teams or found an alert useful.
+**Give the agent better context.** In [Layer 6](../README.md#results), we replaced half the vector search context with definitions from the graph. On 400 Python tasks from CrossCodeEval, exact match rose from 39.5% to 49.0%. That is **9.5 percentage points**, or about 24% more correct completions at the same token budget with the same model. Graph retrieval took about 5 ms after indexing. The [saved results](../eval/results/layer6_cceval.json) report token counts, so we cannot compare dollar charges.
 
-[STALE](https://arxiv.org/abs/2609.25396) reported breakage in 97% of blind runs on constructed
-Django tasks. The corresponding pattern was rare in mined PR pairs (1 in 834). In our
-[12-task pilot](../eval/RESULTS.md#layer-2-pilot-results), zero blind merges passed, nine passed
-with HeadsUp and ten with a vector briefing. Both briefings left one silent break.
+**Warn teams before changes collide.** In a [live SelfGraph scan](live/hydra-db-selfgraph.md), 32 open PRs yielded 31 overlapping pairs. Six shared no source file. Only a call edge connected them, as when one PR changed `as_input` and another changed its caller `check_settings`. The scan established neither team boundaries nor breakage.
 
-[Atlassian's 2025 developer survey](https://www.atlassian.com/blog/bitbucket/developer-experience-report-2025)
-identifies finding information as a major source of lost time.
-[DORA 2025](https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report)
-reports an association between AI adoption and delivery instability. Neither study measures time
-saved by HeadsUp.
+On constructed [STALE tasks](../README.md#the-problem), [Layer 2](../README.md#results) recorded 0/12 passing merges without a briefing, 9/12 with HeadsUp and 10/12 with a vector briefing. Both helped. STALE found interference in only 1 of 834 runs on mined PR pairs.
+
+## How we reach the buyer
+
+Offer a free tier for open source repositories and an open-source core built on SelfGraph and HydraDB. Use the SelfGraph example to invite one platform lead to run a read-only scan. Ask the owners of a shared dependency to check the matches together.
+
+The lead configures the [MCP server and Claude Code hook](../README.md#how-it-uses-selfgraph-and-hydradb) centrally. The rollout goal is zero installation for agent users. A planned GitHub App would comment on overlapping PRs so reviewers can see the call path and rate the warning. Offer the paid pilot where both teams recognize a recurring problem.
+
+## Price and break-even
+
+Propose **$25 per developer per month**, with self-hosted HydraDB for regulated teams. The [comparables table](market-evidence.md) lists Unblocked at $29 to $35 and Port at $30 to $48. Use $40 for Graphite Team as a planning assumption. The table confirms Graphite's $20 to $40 range only.
+
+**Monthly assumptions for 100 developers.** Each tries 10 cross-file completions per workday over 20 days. Assume a 5-point accuracy gain on their code and one minute saved per extra correct completion. Separately, assume one avoided cross-team rework event per quarter worth 24 engineer-hours. Exclude any fixes already counted under completions.
+
+| Monthly value at assumed loaded labor rates | $60/hour | $120/hour |
+|---|---:|---:|
+| Context, 1,000 extra correct completions | $1,000 | $2,000 |
+| Warnings, 8 hours of rework avoided | $480 | $960 |
+| Total time value | $1,480 | $2,960 |
+| Subscription | $2,500 | $2,500 |
+| Balance before overhead | -$1,020 | +$460 |
+| Break-even minutes per developer per month | 25 | 12.5 |
+
+Only the higher rate covers seats in this scenario. Deduct alert review time and hosting before buying. Include setup and the pilot fee in the first-year decision. A useful warning alone earns no credit for avoided rework.
+
+## Competition
+
+[Local evidence](market-evidence.md) identifies Rosentic as the closest alternative for cross-branch checks. Unknown means the sources do not establish the capability. Code search alone does not establish that a warning follows calls.
+
+| Product | Warns before work starts | Follows calls across files | Cross-team ownership | Since I was away | Public completion benchmark gain |
+|---|---|---|---|---|---|
+| HeadsUp | Yes | Yes | With team mapping | `--since` | CrossCodeEval +9.5 points |
+| Rosentic | Unknown | Unknown | Unknown | Unknown | Unknown |
+| Atlassian Rovo | Unknown | Unknown | Unknown | Unknown | Unknown |
+| Sourcegraph | Unknown | Unknown | Unknown | Unknown | Unknown |
+| Unblocked | Unknown | Unknown | Unknown | Unknown | Unknown |
+| Graphite | Unknown | Unknown | Unknown | Unknown | Unknown |
+| CodeRabbit | Unknown | Unknown | Unknown | Unknown | Unknown |
 
 ## Paid pilot
 
-**$2,000 fixed for 4 weeks**, covering two teams and up to 50 developers. The offer includes
-read-only setup on one shared codebase, weekly reviews of flagged pairs and a final decision report.
-The platform lead supplies the team roster and picks the shared dependency. We record each alert
-with its timestamp, the two PR links and the code path that connects them.
+**Proposed terms and targets.** Charge $2,000 for 4 weeks with two teams on one shared repository. The lead confirms ownership and fixes the test set before setup. Review results weekly.
 
-The **success metric** counts distinct cross-team overlaps that HeadsUp flags before either PR merges
-and reviewers rate useful. The proposed pass mark is five in four weeks. Count a pair once, only
-when a reviewer names an action the alert prompted, such as adding a compatibility test or agreeing
-on merge order. Report every dismissed and unrated pair alongside the count. Neither earns credit.
+- **Warnings.** Require at least 5 distinct cross-team pairs flagged before either PR merges and rated useful by reviewers. Record timestamps and the action taken, such as adding a compatibility test. Report dismissed and unrated pairs too.
+- **Accuracy.** Require at least a 5-point exact-match gain on held-out cross-file completions from the buyer's repo. Replay each task with vector search alone and with HeadsUp. Match Layer 6's model controls, prompt and token cap. Exclude the current file from the index. Report paired wins and losses.
 
-Each week, reviewers estimate rework avoided and log minutes spent checking all alerts. Divide the
-difference by the number of participating developers. If the pilot misses the pass mark or average
-weekly time saved falls below break-even, stop before expanding access.
+If both targets pass and documented time savings cover costs, offer seats to the pilot teams. Otherwise deliver the findings and close the pilot without a subscription.
 
-## Break-even
+## Risks
 
-**Pricing assumptions** include the monthly prices below, loaded engineer costs of $60 or $120
-per hour, 52 weeks and 12 billed months per year. Each minute saved after review time is valued
-at loaded cost. These thresholds cover the subscription alone. Add setup, hosting and the pilot
-fee when calculating the full first-year cost.
+- **Atlassian bundling.** Compare against the buyer's existing tools before asking for another seat fee.
+- **Alert fatigue.** Deduplicate pairs and mute paths reviewers repeatedly dismiss.
+- **Privacy.** Self-host the graph. Keep briefings out of unapproved hosted agents.
 
-| Assumed price per developer per month | Minutes saved per developer per week at $60/hour | At $120/hour | Cost of one prevented incident needed to cover a year at 100 seats |
-|---:|---:|---:|---:|
-| $13 | 3 | 1.5 | $15,600 |
-| $26 | 6 | 3 | $31,200 |
-| $39 | 9 | 4.5 | $46,800 |
+## What we have not proven yet
 
-Weekly minutes = monthly price × 12 × 60 ÷ (52 × hourly cost).
-
-**Incident-only assumptions** are 100 paid seats, one prevented incident per year and zero credit
-for routine time savings. The last column equals 100 × 12 × monthly price. For example, assume
-an incident takes 150 engineer-hours to resolve. Labor would cost $9,000 at $60/hour or $18,000
-at $120/hour. Only the latter covers the lowest annual price. Use the buyer's incident records
-for this estimate. A useful alert alone cannot establish that an incident was prevented.
+No customer has paid for HeadsUp. The pilot tests whether a lead will pay and whether the gains justify renewing.
