@@ -34,6 +34,7 @@ try {
     } else {
         $exe = if ($Target -in 'data', 'verify') { $Python } else { $venv }
         Invoke-HeadsUpPython $exe -B scripts/fetch_data.py $Target.ToLowerInvariant() --store $Store.ToLowerInvariant() --shards $Shards
+        if ($Target -eq 'eval') { Invoke-HeadsUpPython $venv -B scripts/verify_results.py }
     }
 } finally {
     Pop-Location

@@ -154,5 +154,44 @@
    "wins": 74,
    "losses": 26
   }
+ },
+ "sentry (held-out)": {
+  "queries": 184,
+  "recall@5": {
+   "arm": 0.3785,
+   "base": 0.3727,
+   "diff": 0.59,
+   "lo": -2.16,
+   "hi": 3.24,
+   "wins": 39,
+   "losses": 23
+  },
+  "precision@5": {
+   "arm": 0.4261,
+   "base": 0.4043,
+   "diff": 2.17,
+   "lo": 0.0,
+   "hi": 4.35,
+   "wins": 39,
+   "losses": 23
+  },
+  "ndcg@10": {
+   "arm": 0.553,
+   "base": 0.5271,
+   "diff": 2.59,
+   "lo": -0.1,
+   "hi": 5.15,
+   "wins": 86,
+   "losses": 36
+  },
+  "mrr": {
+   "arm": 0.6728,
+   "base": 0.6491,
+   "diff": 2.37,
+   "lo": -1.69,
+   "hi": 6.34,
+   "wins": 35,
+   "losses": 18
+  }
  }
 }

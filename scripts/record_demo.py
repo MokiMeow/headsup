@@ -86,7 +86,7 @@ def main() -> None:
         scroll(700)
         cap("Change overlap on Django: precision +8.7 and nDCG +8.2 over hybrid vector search, both significant.", 5000)
         scroll(450)
-        cap("Then on repos the design never saw: significant gains in recall, precision and nDCG on each one.", 5500)
+        cap("Held-out repos: significant gains on pydantic and black; on Sentry's monorepo, same direction, not significant.", 5500)
         scroll(380)
         cap("Briefings 40x faster with identical output. The same fixes make SelfGraph's own search 26x faster.", 5500)
         scroll(900, 40, 3000)

@@ -1,0 +1,243 @@
+{
+  "store": "sqlite",
+  "dataset": "sentry",
+  "n_queries": 184,
+  "arms": {
+    "popularity": {
+      "recall@5": 0.0647,
+      "precision@5": 0.1957,
+      "mrr": 0.2927,
+      "ndcg@10": 0.2065,
+      "stale_recall@5": 0.0,
+      "p50_ms": 0.0,
+      "p95_ms": 0.0,
+      "recall@5[body]": 0.0647,
+      "recall@5[title_only]": null,
+      "recall@5[mentions_code]": 0.0725,
+      "recall@5[no_code_mention]": 0.0463
+    },
+    "bm25": {
+      "recall@5": 0.3522,
+      "precision@5": 0.4011,
+      "mrr": 0.623,
+      "ndcg@10": 0.5016,
+      "stale_recall@5": 0.0,
+      "p50_ms": 32.6,
+      "p95_ms": 39.4,
+      "recall@5[body]": 0.3522,
+      "recall@5[title_only]": null,
+      "recall@5[mentions_code]": 0.3413,
+      "recall@5[no_code_mention]": 0.3779
+    },
+    "dense": {
+      "recall@5": 0.3475,
+      "precision@5": 0.375,
+      "mrr": 0.6243,
+      "ndcg@10": 0.5045,
+      "stale_recall@5": 0.0,
+      "p50_ms": 0.1,
+      "p95_ms": 0.1,
+      "recall@5[body]": 0.3475,
+      "recall@5[title_only]": null,
+      "recall@5[mentions_code]": 0.3367,
+      "recall@5[no_code_mention]": 0.3728
+    },
+    "hybrid": {
+      "recall@5": 0.3727,
+      "precision@5": 0.4043,
+      "mrr": 0.6491,
+      "ndcg@10": 0.5271,
+      "stale_recall@5": 0.0,
+      "p50_ms": 0.0,
+      "p95_ms": 0.0,
+      "recall@5[body]": 0.3727,
+      "recall@5[title_only]": null,
+      "recall@5[mentions_code]": 0.3602,
+      "recall@5[no_code_mention]": 0.4019
+    },
+    "grep": {
+      "recall@5": 0.1495,
+      "precision@5": 0.2109,
+      "mrr": 0.3561,
+      "ndcg@10": 0.2458,
+      "stale_recall@5": 0.0,
+      "p50_ms": 2.8,
+      "p95_ms": 17.0,
+      "recall@5[body]": 0.1495,
+      "recall@5[title_only]": null,
+      "recall@5[mentions_code]": 0.2065,
+      "recall@5[no_code_mention]": 0.0159
+    },
+    "graph": {
+      "recall@5": 0.3371,
+      "precision@5": 0.3554,
+      "mrr": 0.5153,
+      "ndcg@10": 0.4528,
+      "stale_recall@5": 0.0,
+      "p50_ms": 292.0,
+      "p95_ms": 708.6,
+      "recall@5[body]": 0.3371,
+      "recall@5[title_only]": null,
+      "recall@5[mentions_code]": 0.3167,
+      "recall@5[no_code_mention]": 0.385
+    },
+    "graph_control": {
+      "recall@5": 0.3307,
+      "precision@5": 0.3565,
+      "mrr": 0.504,
+      "ndcg@10": 0.4289,
+      "stale_recall@5": 0.0,
+      "p50_ms": 197.5,
+      "p95_ms": 572.0,
+      "recall@5[body]": 0.3307,
+      "recall@5[title_only]": null,
+      "recall@5[mentions_code]": 0.3168,
+      "recall@5[no_code_mention]": 0.3634
+    },
+    "headsup": {
+      "recall@5": 0.3716,
+      "precision@5": 0.4228,
+      "mrr": 0.6702,
+      "ndcg@10": 0.5376,
+      "stale_recall@5": 0.0,
+      "p50_ms": 0.0,
+      "p95_ms": 0.0,
+      "recall@5[body]": 0.3716,
+      "recall@5[title_only]": null,
+      "recall@5[mentions_code]": 0.3554,
+      "recall@5[no_code_mention]": 0.4096
+    },
+    "v2_pop": {
+      "recall@5": 0.2856,
+      "precision@5": 0.412,
+      "mrr": 0.5532,
+      "ndcg@10": 0.4879,
+      "stale_recall@5": 0.0,
+      "p50_ms": 0.0,
+      "p95_ms": 0.0,
+      "recall@5[body]": 0.2856,
+      "recall@5[title_only]": null,
+      "recall@5[mentions_code]": 0.2642,
+      "recall@5[no_code_mention]": 0.3359
+    },
+    "v2_flat": {
+      "recall@5": 0.3785,
+      "precision@5": 0.4261,
+      "mrr": 0.6728,
+      "ndcg@10": 0.553,
+      "stale_recall@5": 0.0,
+      "p50_ms": 0.0,
+      "p95_ms": 0.0,
+      "recall@5[body]": 0.3785,
+      "recall@5[title_only]": null,
+      "recall@5[mentions_code]": 0.3595,
+      "recall@5[no_code_mention]": 0.4232
+    },
+    "v2_flatpop": {
+      "recall@5": 0.3716,
+      "precision@5": 0.4609,
+      "mrr": 0.6275,
+      "ndcg@10": 0.5472,
+      "stale_recall@5": 0.0,
+      "p50_ms": 0.0,
+      "p95_ms": 0.0,
+      "recall@5[body]": 0.3716,
+      "recall@5[title_only]": null,
+      "recall@5[mentions_code]": 0.3517,
+      "recall@5[no_code_mention]": 0.4184
+    },
+    "v2_flat_control": {
+      "recall@5": 0.3543,
+      "precision@5": 0.3989,
+      "mrr": 0.6533,
+      "ndcg@10": 0.5336,
+      "stale_recall@5": 0.0,
+      "p50_ms": 0.0,
+      "p95_ms": 0.0,
+      "recall@5[body]": 0.3543,
+      "recall@5[title_only]": null,
+      "recall@5[mentions_code]": 0.3338,
+      "recall@5[no_code_mention]": 0.4023
+    },
+    "headsup_control": {
+      "recall@5": 0.3449,
+      "precision@5": 0.3891,
+      "mrr": 0.6449,
+      "ndcg@10": 0.5025,
+      "stale_recall@5": 0.0,
+      "p50_ms": 0.0,
+      "p95_ms": 0.0,
+      "recall@5[body]": 0.3449,
+      "recall@5[title_only]": null,
+      "recall@5[mentions_code]": 0.3292,
+      "recall@5[no_code_mention]": 0.3818
+    },
+    "oracle": {
+      "recall@5": 0.544,
+      "precision@5": 0.6337,
+      "mrr": 0.8098,
+      "ndcg@10": 0.8098,
+      "stale_recall@5": 0.0,
+      "p50_ms": 0.0,
+      "p95_ms": 0.0,
+      "recall@5[body]": 0.544,
+      "recall@5[title_only]": null,
+      "recall@5[mentions_code]": 0.4995,
+      "recall@5[no_code_mention]": 0.6485
+    }
+  },
+  "notes": {
+    "dense_embed_seconds": 71.8,
+    "candidate_files_with_no_named_entity": 56,
+    "candidate_files_total": 500
+  },
+  "comparisons": {
+    "headsup_vs_hybrid": {
+      "mean_diff": -0.0010915748623433184,
+      "ci95_low": -0.03192770616801808,
+      "ci95_high": 0.028060181544123743,
+      "wins": 42,
+      "ties": 113,
+      "losses": 29
+    },
+    "headsup_vs_headsup_control": {
+      "mean_diff": 0.026682666420553218,
+      "ci95_low": 0.009224370418841119,
+      "ci95_high": 0.04653422998181325,
+      "wins": 24,
+      "ties": 147,
+      "losses": 13
+    },
+    "graph_vs_graph_control": {
+      "mean_diff": 0.006358504884636912,
+      "ci95_low": -0.01318347841859184,
+      "ci95_high": 0.027621270331572786,
+      "wins": 25,
+      "ties": 131,
+      "losses": 28
+    },
+    "graph_vs_bm25": {
+      "mean_diff": -0.015124804671221397,
+      "ci95_low": -0.055397785818555846,
+      "ci95_high": 0.024822680125013222,
+      "wins": 29,
+      "ties": 100,
+      "losses": 55
+    }
+  },
+  "seeds": {
+    "queries_with_no_seed": 0,
+    "unresolved_identifiers": 598,
+    "seed_sources": {
+      "name": 213,
+      "search": 1797,
+      "qualified": 4,
+      "path": 2,
+      "dotted": 4
+    }
+  },
+  "strata_counts": {
+    "body": 184,
+    "mentions_code": 129
+  }
+}

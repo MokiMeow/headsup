@@ -22,8 +22,14 @@ data verify:
 
 # eval replays saved runs. layer5 and layer6 replay just that report.
 # Only eval-fresh (Layers 1 to 4) and eval-fresh-l6 request inference.
-index eval layer5 layer6 eval-fresh eval-fresh-l6 live ui:
+index layer5 layer6 eval-fresh eval-fresh-l6 live ui:
 	"$(PY)" -B scripts/fetch_data.py $@
+
+# eval = the original replay driver, then every later result (replications, held-out, ablation, speed, parity)
+# recomputed from committed raw files; non-zero exit if any published number differs.
+eval:
+	"$(PY)" -B scripts/fetch_data.py eval
+	"$(PY)" -B scripts/verify_results.py
 
 # HydraDB vs SQLite on the frozen 50-task Layer 6 subset. parity builds missing contexts (HydraDB node required);
 # parity-check only compares. Both exit non-zero on any mismatch.

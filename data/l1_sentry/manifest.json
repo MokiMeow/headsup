@@ -1,0 +1,18 @@
+{
+ "repo": "getsentry/sentry",
+ "snapshot_sha": "e1091a0d311808ae04b0beb741ee6a4b834e3b23",
+ "listed_merged": 600,
+ "eligible": 184,
+ "selected": 184,
+ "authors": 51,
+ "oldest_merged": "2026-12-04T19:17:03Z",
+ "newest_merged": "2026-12-14T19:37:21Z",
+ "empty_source_diffs": 0,
+ "prs_sha256": "618b1573d5990e5e6b35b5623db4d68d7425a62bdf9a62d876d53ae9ced49bb5",
+ "fetch_seconds": 63.7,
+ "patches_committed": false,
+ "index_seconds": 4526.1,
+ "index": {
+  "ignored": 71
+ }
+}

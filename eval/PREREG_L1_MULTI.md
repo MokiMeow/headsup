@@ -56,3 +56,7 @@ metadata hashes and the manifest are committed; `scripts/fetch_l1_repo.py --repo
   hurts in places. v2's gain over hybrid comes from the code graph's entities (task text mapped onto real functions,
   classes and files), not from following call edges. v2_flat stays the reported configuration; no new variant is
   selected from this.
+- Sentry deviation: only 184 of the 600 most recently merged PRs met the source rule (non-bot, edits non-test Python
+  under src/sentry/), so the Sentry set has 184 PRs, not 250. All 184 were used; nothing else changed.
+- Sentry result (held-out, scored once): v2_flat minus hybrid, recall@5 +0.6 (-2.2 to +3.2), precision@5 +2.2
+  (+0.0 to +4.3), nDCG@10 +2.6 (-0.1 to +5.2), MRR +2.4 (-1.7 to +6.3). Same direction, not clearly significant.
