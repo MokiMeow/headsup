@@ -12,7 +12,7 @@ SHARDS ?= 2
 export STORE SHARDS
 export PYTHONUTF8 := 1
 
-.PHONY: setup data index eval eval-fresh verify live ui
+.PHONY: setup data index eval layer5 layer6 eval-fresh verify live ui
 setup: data
 	"$(PYTHON)" -m venv .venv
 	"$(PY)" -m pip install -e "vendor/selfgraph[code,mcp]" rank_bm25 fastembed numpy tiktoken pyarrow asgiref sqlparse
@@ -20,6 +20,7 @@ setup: data
 data verify:
 	"$(PYTHON)" -B scripts/fetch_data.py $@
 
-# eval-fresh takes hours and uses the Codex CLI with a ChatGPT login.
-index eval eval-fresh live ui:
+# eval replays saved runs. layer5 and layer6 replay just that report.
+# Only eval-fresh requests fresh inference (Layers 1 to 4).
+index eval layer5 layer6 eval-fresh live ui:
 	"$(PY)" -B scripts/fetch_data.py $@

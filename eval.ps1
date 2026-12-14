@@ -1,6 +1,7 @@
 # PowerShell 5.1 equivalent of the Makefile. See docs/reproduce.md.
 param(
-    [ValidateSet('setup', 'data', 'index', 'eval', 'eval-fresh', 'verify', 'live', 'ui')]
+    # eval, layer5 and layer6 replay saved runs. Only eval-fresh requests inference.
+    [ValidateSet('setup', 'data', 'index', 'eval', 'layer5', 'layer6', 'eval-fresh', 'verify', 'live', 'ui')]
     [string]$Target = 'eval',
     [ValidateSet('sqlite', 'hydradb')]
     [string]$Store = 'sqlite',

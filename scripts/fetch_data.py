@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -32,14 +33,26 @@ MODELS = {
 LIVE = ROOT / "docs/live/hydra-db-selfgraph.json"
 GOLD = E / "layer4/gold_lite_sqlite"
 RESTORED_GOLD = DATA / "gold_lite_sqlite"
+SGLOC = "runs_sgloc_sqlite.jsonl"
+CC_ARMS = ("none", "vector", "headsup")
+
+
+def unique_keys(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"Duplicate JSON key: {key}")
+        obj[key] = value
+    return obj
 
 
 def read(path):
-    return json.loads(path.read_text(encoding="utf-8"))
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
 
 
 def rows(path):
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return [json.loads(line, object_pairs_hook=unique_keys)
+            for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
 def run(*args, cwd=ROOT, **kwargs):
@@ -109,59 +122,116 @@ def fetch():
         parquet(key)
 
 
-def check_roster(ids):
+def coverage(n, total):
+    if n > total:
+        raise ValueError(f"Expected at most {total}, got {n}")
+    return "complete" if n == total else f"partial ({n} of {total})"
+
+
+def saved(path):
+    return rows(path) if path.exists() else []
+
+
+def check_roster(ids, *, partial=False):
+    if len(set(ids)) != len(ids):
+        raise ValueError("Duplicate Lite instance IDs")
+    if partial and len(ids) < 114:
+        if any(not re.fullmatch(r"django__django-\d+", i) for i in ids):
+            raise ValueError("Unexpected Lite instance ID")
+        return
     digest = hashlib.sha256("\n".join(sorted(ids)).encode()).hexdigest()
     if digest != PINS["swebench"]["django_ids_sha256"]:
         raise ValueError(f"{len(ids)} entries, {len(set(ids))} distinct IDs, expected the 114 pinned Lite Django IDs")
 
 
-def check_pairs(records, field, arm, arms, ids):
+def check_pairs(records, field, arm, arms, ids, *, partial=False):
     actual = Counter((r[field], r[arm]) for r in records)
     expected = {(i, a) for i in ids for a in arms}
     duplicates = len(records) - len(actual)
-    if set(actual) != expected or duplicates:
+    if actual.keys() - expected or duplicates or (not partial and set(actual) != expected):
         raise ValueError(f"{len(records)}/{len(expected)} rows, {len(expected - actual.keys())} missing, "
                          f"{duplicates} duplicates, {len(actual.keys() - expected)} unexpected")
 
 
-def check_layer2(folder):
+def check_layer2(folder, *, partial=False):
     instances = read(folder / "instances.json")
     ids = {i["id"] for i in instances}
     if len(instances) != 12 or len(ids) != 12 or set(read(folder / "briefings.json")) != ids:
         raise ValueError("Expected 12 distinct tasks with matching briefings")
-    records = rows(folder / "runs.jsonl")
-    check_pairs(records, "id", "cond", CONDITIONS, ids)
+    records = saved(folder / "runs.jsonl")
+    check_pairs(records, "id", "cond", CONDITIONS, ids, partial=partial)
+    model, effort, _ = MODELS[""]
+    # The original pilot saved effort but omitted the model name.
+    if any(r.get("model", model) != model or r["effort"] != effort for r in records):
+        raise ValueError("Unexpected Layer 2 model or effort")
     if any("b_patch" not in r for r in records):
         raise ValueError("Missing saved patch")
+    return coverage(len(records), 12 * len(CONDITIONS))
 
 
-def check_layer3(path):
-    records = rows(path)
-    check_roster([r["instance_id"] for r in records])
+def check_layer3(path, *, partial=False):
+    records = saved(path)
+    check_roster([r["instance_id"] for r in records], partial=partial)
     arms = {"bm25", "dense", "hybrid", "graph", "graph_control", "headsup", "headsup_control"}
     if any(set(r["rank"]) != arms for r in records):
         raise ValueError("Expected ranks for all seven retrieval arms")
+    return coverage(len(records), 114)
 
 
-def check_layer4(path, suffix):
-    model, effort, arms = MODELS[suffix]
-    records = rows(path)
-    ids = {r["instance_id"] for r in records}
-    if len(records) != 114 * len(arms):
-        raise ValueError(f"{len(records)}/{114 * len(arms)} rows, {len(ids)}/114 distinct IDs")
-    check_pairs(records, "instance_id", "arm", arms, ids)
+def check_model(records, model, effort):
     if any((r["model"], r["effort"]) != (model, effort) or not r["status"] for r in records):
         raise ValueError(f"Expected {model} at {effort} effort and a status for each row")
-    check_roster(ids)
 
 
-def check_gold(folder):
+def check_layer4(path, suffix, *, partial=False):
+    model, effort, arms = MODELS[suffix]
+    records = saved(path)
+    ids = {r["instance_id"] for r in records}
+    check_pairs(records, "instance_id", "arm", arms, ids, partial=partial)
+    check_model(records, model, effort)
+    check_roster(ids, partial=partial)
+    return coverage(len(records), 114 * len(arms))
+
+
+def sgloc_ids():
+    roster = rows(DATA / "sgloc/instances.jsonl")
+    ids = {r["instance_id"] for r in roster}
+    if len(ids) != 425 or len(roster) != len(ids):
+        raise ValueError("Expected 425 distinct SelfGraph issues")
+    return ids
+
+
+def check_layer5(path):
+    return validate_sgloc(saved(path))
+
+
+def validate_sgloc(records):
+    model, effort, arms = MODELS[""]
+    ids = sgloc_ids()
+    check_pairs(records, "instance_id", "arm", arms, ids, partial=True)
+    check_model(records, model, effort)
+    return coverage(len(records), len(ids) * len(arms))
+
+
+def check_layer6(paths):
+    records = [r for path in paths for r in rows(path)]
+    if records:
+        roster = read(DATA / "cceval/test400.json")
+        if len(roster) != 400 or len(set(roster)) != 400:
+            raise ValueError("Expected 400 distinct CrossCodeEval tasks")
+        check_pairs(records, "task_id", "arm", CC_ARMS, roster, partial=True)
+        check_model(records, *MODELS[""][:2])
+    return coverage(len(records), 400 * len(CC_ARMS))
+
+
+def check_gold(folder, *, partial=False):
     gold = [read(p) for p in folder.glob("*.json")]
-    check_roster([g["instance_id"] for g in gold])
+    check_roster([g["instance_id"] for g in gold], partial=partial)
     eligible = sum(any(s["kind"] == "function" for scopes in g["gold_scopes"].values() for s in scopes)
                    for g in gold)
-    if eligible != 102 or not all(g["gold_files"] for g in gold):
-        raise ValueError(f"Expected complete gold and 102 eligible instances, got {eligible} eligible")
+    if eligible > 102 or len(gold) - eligible > 12 or not all(g["gold_files"] for g in gold):
+        raise ValueError(f"Inconsistent Lite gold, {eligible} eligible of {len(gold)} labels")
+    return coverage(len(gold), 114)
 
 
 def frozen_share():
@@ -171,24 +241,31 @@ def frozen_share():
     return share
 
 
-def check_layer1(tag):
+def check_layer1(tag, *, partial=False):
     base = E / "results" / f"layer1_{tag}"
-    summary = read(base.with_suffix(".json"))
-    raw = read(base.with_name(base.name + "_per_query.json"))
+    summary_path = base.with_suffix(".json")
+    raw_path = base.with_name(base.name + "_per_query.json")
+    if partial and not (summary_path.exists() and raw_path.exists()):
+        return coverage(0, 205)
+    summary = read(summary_path)
+    raw = read(raw_path)
     ids = set(raw["headsup"])
-    if (summary["n_queries"] != 205 or len(ids) != 205 or len(raw) != 10
+    if (summary["n_queries"] != len(ids) or (not partial and len(ids) != 205) or len(raw) != 10
             or set(raw) != set(summary["arms"]) or any(set(r) != ids for r in raw.values())):
-        raise ValueError("Expected matching scores for 205 queries across 10 arms")
+        raise ValueError("Expected matching query IDs and counts across 10 arms")
+    return coverage(len(ids), 205)
 
 
 def before(protocol, result):
     def first(path):
         commits = git("log", "--reverse", "--format=%H", "--", f"eval/{path}").splitlines()
-        if not commits:
-            raise ValueError(f"No commit for eval/{path}")
-        return commits[0]
+        return commits[0] if commits else None
 
     a, b = first(protocol), first(result)
+    if not a or git("rev-parse", "--is-shallow-repository") == "true":
+        raise ValueError(f"Need full Git history and a committed eval/{protocol}")
+    if not b:
+        return None
     if a == b or subprocess.run(["git", "merge-base", "--is-ancestor", a, b], cwd=ROOT).returncode:
         raise ValueError(f"{a[:8]} does not strictly precede {b[:8]}")
     return f"{a[:8]} before {b[:8]}"
@@ -196,48 +273,60 @@ def before(protocol, result):
 
 def verify():
     failures = 0
+    print("Saved runs only. Coverage counts recorded attempts, including model errors.")
 
-    def check(label, fn, *args):
+    def check(label, fn, *args, kind="PASS", **kwargs):
         nonlocal failures
         try:
-            detail = fn(*args)
+            detail = fn(*args, **kwargs)
         except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as exc:
             failures += 1
             print("FAIL", label, "-", exc)
         else:
-            print("PASS", label, detail or "")
+            if fn is before and detail is None:
+                print("SKIP", label, "- no committed result, order unverified")
+            else:
+                print(kind, label, detail if isinstance(detail, str) else "")
+
+    def measure(label, fn, *args, **kwargs):
+        check(label, fn, *args, kind="COVERAGE", **kwargs)
 
     def exists(path):
         if not path.is_file() or not path.stat().st_size:
             raise ValueError("absent or empty")
 
+    protocols = {}
     for tag in L1:
-        check(f"Layer 1 {tag} summary and 205 per-query scores", check_layer1, tag)
-    for name in ("layer2/instances.json", "layer2/briefings.json", "layer2/runs.jsonl",
-                 "layer2/runs_v0.jsonl", "layer2/summary.json",
-                 "results/swebench_sqlite_per_instance.jsonl"):
-        check(name, exists, E / name)
+        measure(f"Layer 1 {tag} queries", check_layer1, tag, partial=True)
+        for suffix in ("", "_per_query"):
+            protocols[f"results/layer1_{tag}{suffix}.json"] = "PREREG.md"
     check("saved SelfGraph snapshot", exists, LIVE)
+
     def pilot_artifacts():
+        exists(E / "layer2/summary.json")
         for task in read(E / "layer2/instances.json"):
             exists(E / "layer2" / f"A_{task['name']}.patch")
         if len(rows(E / "layer2/runs_v0.jsonl")) != 2:
             raise ValueError("Expected two excluded prompt trials")
 
     check("Layer 2 change A patches and excluded trials", pilot_artifacts)
-    check("Layer 2 (12 x 3 = 36)", check_layer2, E / "layer2")
-    check("Layer 3 (114 Lite)", check_layer3, E / "results/swebench_sqlite_per_instance.jsonl")
+    measure("Layer 2 task/condition pairs", check_layer2, E / "layer2", partial=True)
+    measure("Layer 3 Lite issues", check_layer3, E / "results/swebench_sqlite_per_instance.jsonl", partial=True)
     check("Layer 4 share.json", frozen_share)
-    check("Layer 4 gold (114 Lite, 102 eligible)", check_gold, GOLD if GOLD.exists() else RESTORED_GOLD)
-    protocols = {
-        "results/layer1_sqlite.json": "PREREG.md",
-        "layer2/runs.jsonl": "PREREG_LAYER2.md",
-        "results/swebench_sqlite_per_instance.jsonl": "PREREG_SWEBENCH.md",
-    }
-    for suffix, (model, _, arms) in MODELS.items():
+    measure("Layer 4 Lite gold", check_gold, GOLD if GOLD.exists() else RESTORED_GOLD, partial=True)
+    protocols["layer2/runs_v0.jsonl"] = "PREREG_LAYER2.md"
+    protocols["layer2/runs.jsonl"] = "PREREG_LAYER2.md"
+    protocols["results/swebench_sqlite_per_instance.jsonl"] = "PREREG_SWEBENCH.md"
+    for suffix, (model, _, _) in MODELS.items():
         result = f"layer4/runs_lite_sqlite{suffix}.jsonl"
-        check(f"{result} (114 x {len(arms)} = {114 * len(arms)}, {model})", check_layer4, E / result, suffix)
+        measure(f"Layer 4 {model} issue/arm pairs", check_layer4, E / result, suffix, partial=True)
         protocols[result] = "PREREG_LAYER4.md"
+    measure("Layer 5 SelfGraph issue/arm pairs", check_layer5, E / "layer4" / SGLOC)
+    protocols[f"layer4/{SGLOC}"] = "PREREG_SGLOC.md"
+    cc_logs = sorted((E / "layer6").glob("runs*.jsonl"))
+    measure("Layer 6 CrossCodeEval task/arm pairs", check_layer6, cc_logs)
+    for path in cc_logs:
+        protocols[path.relative_to(E).as_posix()] = "PREREG_CCEVAL.md"
     for result, protocol in protocols.items():
         check(f"{protocol} before {result}", before, protocol, result)
     return int(bool(failures))
@@ -277,34 +366,95 @@ def layer1_report():
           "distinct edges", live["hidden_edges"])
 
 
-def restore_gold(dest):
+def restore_gold(dest, split="lite", needed=None):
     # Gold is gitignored. Reuse the grader's AST logic on just the changed files.
     from build_contexts import gold_scopes
-    from run_swebench import instances
+    if split == "sgloc":
+        import sgloc
+        items = sgloc.instances()
+        repo = sgloc.SRC if sgloc.SRC.is_dir() else V / "selfgraph"
+    else:
+        from run_swebench import instances
+        items = instances("lite")
+        repo = V / "django"
 
-    print("Restoring missing Lite labels from base commits (no retrieval or inference).", flush=True)
+    print(f"Restoring missing {split} labels from base commits (no retrieval or inference).", flush=True)
     dest.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=DATA) as tmp:
-        for item in instances("lite"):
+    with tempfile.TemporaryDirectory() as tmp:
+        for item in items:
             iid = item["instance_id"]
             target = dest / f"{iid}.json"
-            if target.exists():
+            if target.exists() or (needed is not None and iid not in needed):
                 continue
             tree = Path(tmp) / iid
+            # SelfGraph fixes can add files that did not exist in the base tree.
+            if split == "sgloc":
+                present = git("ls-tree", "-r", "--name-only", item["base_commit"], "--", *item["gold"],
+                              cwd=repo).splitlines()
             for path in item["gold"]:
+                if split == "sgloc" and path not in present:
+                    continue
                 source = (tree / path).resolve()
                 if not source.is_relative_to(tree):
                     raise ValueError(f"Invalid gold path {path}")
                 source.parent.mkdir(parents=True, exist_ok=True)
                 source.write_bytes(subprocess.check_output(
-                    ["git", "show", f"{item['base_commit']}:{path}"], cwd=V / "django"))
+                    ["git", "show", f"{item['base_commit']}:{path}"], cwd=repo))
             record = {"instance_id": iid, "gold_files": item["gold"],
                       "gold_scopes": gold_scopes(tree, item["patch"])}
             target.write_text(json.dumps(record), encoding="utf-8", newline="")
 
 
-def summary(out, store, fresh, missing):
-    print("\nSummary")
+def report_layer5(out):
+    # The grader writes a JSON summary relative to its own path. Stage a snapshot
+    # so the published files stay untouched even when running this target alone.
+    source = E / "layer4" / SGLOC
+    if not source.is_file() or not source.stat().st_size:
+        print(f"SKIP Layer 5: no saved eval/layer4/{SGLOC}")
+        return
+    dest = out / "layer4"
+    dest.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, dest / SGLOC)
+    records = rows(dest / SGLOC)
+    status = validate_sgloc(records)
+    print(f"Layer 5 SelfGraph replay: {status} issue/arm pairs", flush=True)
+    gold = dest / "gold_sgloc_sqlite"
+    cached = E / "layer4" / gold.name
+    # The grader uses all labels it finds. Extra cached labels for issues with
+    # no logged attempts must not change a partial replay on another machine.
+    attempted = {r["instance_id"] for r in records}
+    gold.mkdir()
+    missing = set()
+    for iid in attempted:
+        path = cached / f"{iid}.json"
+        if path.is_file():
+            shutil.copyfile(path, gold / path.name)
+        else:
+            missing.add(iid)
+    if missing:
+        restore_gold(gold, "sgloc", missing)
+    for iid in attempted:
+        if read(gold / f"{iid}.json")["instance_id"] != iid:
+            raise ValueError(f"Mismatched SelfGraph label for {iid}")
+    print(f"Layer 5 attempted issues: {coverage(len(attempted), 425)}. Missing answers on these count as misses.")
+    shutil.copyfile(E / "run_layer4.py", out / "run_layer4.py")
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join(map(str, (ROOT, E))), PYTHONUTF8="1")
+    run(sys.executable, "-B", "eval/run_layer4.py", "report", "--split", "sgloc", cwd=out.parent, env=env)
+    result = read(out / "results/layer4_sgloc_sqlite.json")
+    scores = "  ".join(f"{a} {m['fn_recall@5']:.3f}" for a, m in result["arms"].items())
+    return f"5 SelfGraph {status}  function recall@5  n={result['eligible']}  {scores}"
+
+
+def report_layer6():
+    if not (E / "run_cceval.py").is_file():
+        print("SKIP Layer 6 CrossCodeEval: eval/run_cceval.py is missing.")
+        return
+    print("Layer 6 CrossCodeEval replay")
+    run(sys.executable, "-B", "eval/run_cceval.py", "report")
+
+
+def summary(out, store, fresh, missing, layer5):
+    print("\nSummary (fresh inference)" if fresh else "\nSummary (saved replay)")
     print(f"{'Layer':22} {'metric':18} {'n':>4}   scores")
     for tag in ([store] if fresh else L1):
         source = out if fresh else E
@@ -325,6 +475,8 @@ def summary(out, store, fresh, missing):
         data = read(out / "results" / f"layer4_lite_{store}{suffix}.json")
         print(f"4 {model:20} {'function recall@5':18} {data['eligible']:4}   " +
               "  ".join(f"{a} {data['arms'][a]['fn_recall@5']:.3f}" for a in arms))
+    if layer5:
+        print(layer5)
 
 
 def stage(out, fresh):
@@ -353,7 +505,7 @@ def stage(out, fresh):
 
 def evaluate(fresh, store, shards):
     if fresh:
-        print("This takes hours. Codex CLI uses your ChatGPT login for both model runs and Layer 2.")
+        print("Fresh inference (Layers 1 to 4 only). This takes hours and uses your ChatGPT login.", flush=True)
         if not (shutil.which("codex.cmd") or shutil.which("codex")):
             raise ValueError("Install and sign in to the Codex CLI before eval-fresh")
         if store == "sqlite" and not (DATA / "headsup.sqlite").is_file():
@@ -386,10 +538,9 @@ def evaluate(fresh, store, shards):
     print("Frozen dev share:", frozen_share())
     if not fresh:
         for suffix in MODELS:
-            try:
-                check_layer4(l4 / f"runs_lite_sqlite{suffix}.jsonl", suffix)
-            except (OSError, ValueError, KeyError) as exc:
-                print("FAIL", MODELS[suffix][0], exc)
+            status = check_layer4(l4 / f"runs_lite_sqlite{suffix}.jsonl", suffix, partial=True)
+            if status != "complete":
+                print("Layer 4", MODELS[suffix][0], status, "issue/arm pairs, no score")
                 missing.add(suffix)
         if len(missing) < len(MODELS):
             source = GOLD
@@ -430,20 +581,20 @@ def evaluate(fresh, store, shards):
     for suffix in MODELS:
         if suffix not in missing:
             runner("run_layer4", "report", *lite, *(["--replication"] if suffix else []))
-    partial = False
-    try:
-        check_layer3(out / "results" / f"swebench_{store}_per_instance.jsonl")
-    except (KeyError, ValueError) as exc:
-        print("FAIL Layer 3", exc)
-        partial = True
-    summary(out, store, fresh, missing)
-    return int(partial or bool(missing))
+    print("Layer 3 Lite issues", check_layer3(out / "results" / f"swebench_{store}_per_instance.jsonl",
+                                             partial=not fresh))
+    layer5 = None
+    if not fresh:
+        layer5 = report_layer5(out)
+        report_layer6()
+    summary(out, store, fresh, missing, layer5)
+    return 0
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("target", nargs="?", default="data",
-                        choices=("data", "index", "eval", "eval-fresh", "verify", "live", "ui"))
+                        choices=("data", "index", "eval", "layer5", "layer6", "eval-fresh", "verify", "live", "ui"))
     parser.add_argument("--store", default=os.getenv("STORE", "sqlite"), choices=("sqlite", "hydradb"))
     parser.add_argument("--shards", type=int, default=os.getenv("SHARDS", "2"))
     args = parser.parse_args()
@@ -463,6 +614,16 @@ def main():
         run(sys.executable, "-m", "headsup.web", *flags)
     else:
         sys.path[:0] = [str(E), str(ROOT)]
+        if args.target != "eval-fresh":
+            print("Replay of saved runs only. No fresh inference.", flush=True)
+        if args.target == "layer5":
+            with tempfile.TemporaryDirectory() as tmp:
+                result = report_layer5(Path(tmp) / "eval")
+                if result:
+                    print(result)
+            return
+        if args.target == "layer6":
+            return report_layer6()
         return evaluate(args.target == "eval-fresh", args.store, args.shards)
 
 

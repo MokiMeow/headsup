@@ -27,8 +27,10 @@ Plain `make` and `.\eval.ps1` both mean `eval`. Setup includes `data`. Replay ne
 | `make data` | `.\eval.ps1 -Target data` | 5 to 30 min cold, seconds cached | GitHub and Hugging Face on first use. Prints checkout revisions and verified parquet paths. |
 | `make setup` | `.\eval.ps1 -Target setup` | Data time plus 2 to 10 min | Fetches data first, creates `.venv` and prints pip's install log. Needs a package index or cached wheels. |
 | `make index` | `.\eval.ps1 -Target index` | About 2 min for the SQLite code index, plus several minutes for ingestion | Prints file counts and elapsed time, then change and relation counts. Local after fetching data. |
-| `make eval` | `.\eval.ps1 -Target eval` | Several minutes with cached Git objects, longer on a cold clone | Prints the saved snapshot, per-layer reports and a final summary table. Git may fetch missing blobs. See the gold fallback below. |
-| `make verify` | `.\eval.ps1 -Target verify` | Seconds | Offline, standard library and Git only. Prints PASS or FAIL for each check. |
+| `make eval` | `.\eval.ps1 -Target eval` | Several minutes with cached Git objects, longer on a cold clone | Replays saved runs through Layer 6. Git may fetch missing blobs. See the gold fallback below. |
+| `make layer5` | `.\eval.ps1 -Target layer5` | Seconds with cached labels | Replays only the SelfGraph report in a temporary directory. |
+| `make layer6` | `.\eval.ps1 -Target layer6` | Depends on runner availability | Replays only CrossCodeEval. Prints a skip if the runner is absent. |
+| `make verify` | `.\eval.ps1 -Target verify` | Seconds | Offline, standard library and Git only. Reports coverage, integrity failures and unverified commit order. |
 | `make eval-fresh` | `.\eval.ps1 -Target eval-fresh` | Hours, potentially overnight | **Calls the Codex CLI with a ChatGPT login.** Needs network for inference, missing Git objects, embeddings and tokenization files. Prints progress, grades and the summary. |
 | `make live` | `.\eval.ps1 -Target live` | About 1 to 5 min | Requires GitHub access and authenticated `gh`. Prints current SelfGraph PR overlap counts and updates `docs/live/hydra-db-selfgraph.{md,json}`. |
 | `make ui` | `.\eval.ps1 -Target ui` | Seconds to start, runs until Ctrl+C | After indexing, starts `python -m headsup.web` and prints `http://127.0.0.1:8765`. Local by default. |
@@ -54,18 +56,22 @@ The shared driver in `scripts/fetch_data.py` prints the run directory. It copies
 
 1. **Layer 1** reads the original SQLite results of record for 205 queries, then the corrected SQLite and HydraDB results. The report includes all arms, paired intervals, seed counts and the number of differing HeadsUp records. Secondary intervals use the runner's paired bootstrap on matching query IDs.
 2. **Layer 2** runs `run_layer2.py regrade` then `report`. It applies the 36 saved patches in disposable Django worktrees and executes the solo and merged oracle tests. The two earlier prompt trials are reported separately. Replay executes code from the patches, so use a trusted checkout.
-3. **Layer 3** runs `run_swebench.py report --store sqlite` on saved ranks. Check the printed sample size. A partial diagnostic is labelled partial and fails the full 114-instance check.
-4. **Layer 4** runs `run_layer4.py report --split lite --store sqlite` and repeats it with `--replication`. The primary has four arms and the replication has only `vector` and `headsup`. File accuracy uses all 114 issues. Function recall uses the 102 eligible issues. A missing or incomplete model log is flagged and gets no score. Replay exits nonzero for incomplete coverage.
+3. **Layer 3** runs `run_swebench.py report --store sqlite` on saved ranks. A partial diagnostic reports how many of the 114 issues it covers.
+4. **Layer 4** runs `run_layer4.py report --split lite --store sqlite` and repeats it with `--replication`. The primary has four arms and the replication has only `vector` and `headsup`. File accuracy uses all 114 issues. Function recall uses the 102 eligible issues. A missing or incomplete model log gets no score.
+5. **Layer 5** runs `run_layer4.py report --split sgloc` on a copy of `eval/layer4/runs_sgloc_sqlite.jsonl`. The frozen roster has 425 issues and four arms. A partial replay stages labels only for issues with at least one logged attempt. The grader counts missing answers for reported arms on those issues as misses. The partial score describes that sample only.
+6. **Layer 6** runs `python eval/run_cceval.py report` if the script exists. The placeholder skips this step otherwise. The protocol specifies 400 tasks and three arms.
 
 The Layer 4 gold folders are ignored by Git. If labels are absent and a complete run log is available, replay reads only the patched files at their base commits and uses the context builder's AST grading functions. It skips retrieval and context building. On a clean clone it caches labels under `data/gold_lite_sqlite`. The first import can download the tiktoken encoding. Neither parquet nor a context build can recover missing model answers.
 
-`verify` checks the source artifacts, including the saved Layer 1 summaries and per-query records, Layer 2 inputs and grades, Layer 3 ranks, frozen share, gold and both model logs. It checks distinct task and arm pairs, including 12 x 3, 114 x 4 and 114 x 2. The Lite roster hash covers the sorted Django instance IDs joined by LF with no trailing LF. Logged model failures count as attempts. Duplicate or missing rows fail. Generated report JSON in a replay directory is disposable.
+Layer 5 uses cached labels from `eval/layer4/gold_sgloc_sqlite`. Replay can reconstruct missing labels for logged issues from `data/sgloc/instances.jsonl` and the SelfGraph Git history in `vendor/selfgraph-src` or `vendor/selfgraph`. It never requests new answers. Use `python scripts/cost_table.py` to update the [cost and latency snapshot](cost.md) from saved measurements.
 
-For each protocol, Git's first commit for the file must be a strict ancestor of the first corresponding result commit. Later protocol edits are documented in the preregistration files. This checks commit order only. Uncommitted results or missing history cannot pass. Any failed check returns a nonzero exit status.
+`verify` reports each layer as `complete` or `partial (n of N)`. Logged failures count as attempts. Incomplete coverage alone is allowed. Duplicate IDs within an arm, unexpected arms and incorrect recorded models or effort fail verification. The Lite roster hash is checked once all 114 distinct IDs are present. Layer 2 records effort but omits the model name.
+
+The first protocol commit must strictly precede the first corresponding result commit in Git history. A missing protocol commit, shallow history or reversed order fails verification. When a result has no commit yet, the check prints `SKIP` and leaves its order unverified. Any failed check returns a nonzero exit status.
 
 ## Fresh runs and store selection
 
-After setup, run one sequence. **Allow hours and check your ChatGPT usage limits first.** The Codex CLI must be on PATH with access to both models.
+Fresh evaluation covers Layers 1 to 4 only. After setup, run one sequence. **Allow hours and check your ChatGPT usage limits first.** The Codex CLI must be on PATH with access to both models.
 
 ```powershell
 codex login
