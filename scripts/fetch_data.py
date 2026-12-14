@@ -555,6 +555,7 @@ def run_layer6(out, *, fresh=False):
     if fresh:
         stage_cc_repos(work, inputs)
         run(sys.executable, "-B", "eval/cceval_ctx.py", "--part", "test", cwd=work)
+        run(sys.executable, "-B", "eval/cceval_ctx.py", "--part", "test", "--no-edges", cwd=work)
         run(sys.executable, "-B", "eval/run_cceval.py", "run", "--arms", ",".join(CC_ARMS), cwd=work)
     else:
         shutil.copyfile(E / CC_RUNS, out / CC_RUNS)

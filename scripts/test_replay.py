@@ -148,8 +148,9 @@ class CrossCodeEvalTests(unittest.TestCase):
                     repos.assert_called_once_with(work, work / "data/cceval")
                     commands.extend([
                         call(py, "-B", "eval/cceval_ctx.py", "--part", "test", cwd=work),
+                        call(py, "-B", "eval/cceval_ctx.py", "--part", "test", "--no-edges", cwd=work),
                         call(py, "-B", "eval/run_cceval.py", "run", "--arms",
-                             "vector,headsup,none,graph_only", cwd=work),
+                             ",".join(driver.CC_ARMS), cwd=work),
                     ])
                 else:
                     repos.assert_not_called()

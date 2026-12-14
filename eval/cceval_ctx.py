@@ -222,6 +222,8 @@ def render_func(rs: Resolver, fn: str, repo: Path, cache: dict, body: int = 10) 
 
 
 def pack(frags: list[tuple[str, list[str]]], budget: int) -> str:
+    if ntok(HEAD) > budget:  # never hit in the scored runs (smallest budget is 194 tokens)
+        return ""
     text = HEAD
     for path, lines in frags:
         block = f"# the below code fragment can be found in:\n# {path}\n"
@@ -349,6 +351,8 @@ def vector_blocks(task: dict) -> list[str]:
 def hybrid(graph_text: str, task: dict, budget: int) -> str:
     """Graph definitions take up to GRAPH_SHARE of the budget; the official vector chunks, in released order,
     fill the rest. Same total budget as the vector arm."""
+    if ntok(HEAD) > budget:  # never hit in the scored runs (smallest budget is 194 tokens)
+        return ""
     out = ""
     for ln in graph_text.splitlines(keepends=True):
         if ntok(out + ln) > int(budget * GRAPH_SHARE):
@@ -387,7 +391,7 @@ async def main(part: str, store: str = "sqlite", limit: int | None = None, edges
         by_repo.setdefault(tasks[t]["meta"]["repository"], []).append(t)
     done = 0
     (ROOT / "data" / "cceval_db").mkdir(parents=True, exist_ok=True)
-    for name in sorted(by_repo):
+    for name in sorted(by_repo, reverse=os.environ.get("CC_REVERSE") == "1"):  # order only; output identical
         repo = REPOS / name
         sha = name.rsplit("-", 1)[1]
         ns = "cc_" + re.sub(r"[^a-z0-9]", "_", name.lower())
