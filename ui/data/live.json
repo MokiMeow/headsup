@@ -1,0 +1,1093 @@
+{
+"repo": "hydra-db/selfgraph",
+"head": "1fe4d9fdd03bce6c35c03c180c124b0e5a420a99",
+"open_prs": 32,
+"prs_with_code": 30,
+"collisions": [
+{
+"a": "PR #1546",
+"b": "PR #1450",
+"a_author": "@Vedant817",
+"b_author": "@Vaibhaav-Tiwari",
+"kind": "call edge",
+"shared_files": [],
+"same": [],
+"links": [
+"checked_cypher <-> build_parser"
+],
+"edges": [
+[
+"function:src/selfgraph/cli.py:build_parser",
+"function:src/selfgraph/runtime.py:checked_cypher"
+]
+]
+},
+{
+"a": "PR #1546",
+"b": "PR #824",
+"a_author": "@Vedant817",
+"b_author": "@jaywyawhare",
+"kind": "same function",
+"shared_files": [
+"src/selfgraph/runtime.py",
+"typescript/src/runtime.ts"
+],
+"same": [
+"cypherNotes"
+],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1545",
+"b": "PR #1499",
+"a_author": "@ygxio",
+"b_author": "@saurav-shakya",
+"kind": "same file",
+"shared_files": [
+"typescript/src/stores/hydradb.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1545",
+"b": "PR #1485",
+"a_author": "@ygxio",
+"b_author": "@cipoklean",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/stores/hydradb.py",
+"typescript/src/stores/hydradb.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1538",
+"b": "PR #1533",
+"a_author": "@Vedant817",
+"b_author": "@sahilahmed21",
+"kind": "same function",
+"shared_files": [
+"src/selfgraph/retrieval.py",
+"typescript/src/retrieval.ts"
+],
+"same": [
+"answerability",
+"answerability"
+],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1538",
+"b": "PR #1455",
+"a_author": "@Vedant817",
+"b_author": "@adityamishra-hydradb",
+"kind": "call edge",
+"shared_files": [],
+"same": [],
+"links": [
+"SelfGraph.checkAnswerable <-> buildParser"
+],
+"edges": [
+[
+"function:typescript/src/cli.ts:buildparser",
+"method:typescript/src/client.ts:selfgraph.checkanswerable"
+]
+]
+},
+{
+"a": "PR #1538",
+"b": "PR #1450",
+"a_author": "@Vedant817",
+"b_author": "@Vaibhaav-Tiwari",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/mcp/server.py",
+"typescript/src/mcp.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1538",
+"b": "PR #1362",
+"a_author": "@Vedant817",
+"b_author": "@Vedant817",
+"kind": "call edge",
+"shared_files": [
+"src/selfgraph/client.py"
+],
+"same": [],
+"links": [
+"SelfGraph.checkAnswerable <-> buildParser"
+],
+"edges": [
+[
+"function:typescript/src/cli.ts:buildparser",
+"method:typescript/src/client.ts:selfgraph.checkanswerable"
+]
+]
+},
+{
+"a": "PR #1533",
+"b": "PR #1455",
+"a_author": "@sahilahmed21",
+"b_author": "@adityamishra-hydradb",
+"kind": "call edge",
+"shared_files": [],
+"same": [],
+"links": [
+"checkCitations <-> buildParser"
+],
+"edges": [
+[
+"function:typescript/src/citations.ts:checkcitations",
+"function:typescript/src/cli.ts:buildparser"
+]
+]
+},
+{
+"a": "PR #1533",
+"b": "PR #1362",
+"a_author": "@sahilahmed21",
+"b_author": "@Vedant817",
+"kind": "call edge",
+"shared_files": [],
+"same": [],
+"links": [
+"checkCitations <-> buildParser"
+],
+"edges": [
+[
+"function:typescript/src/citations.ts:checkcitations",
+"function:typescript/src/cli.ts:buildparser"
+]
+]
+},
+{
+"a": "PR #1505",
+"b": "PR #1450",
+"a_author": "@PrathamS1",
+"b_author": "@Vaibhaav-Tiwari",
+"kind": "call edge",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
+],
+"same": [],
+"links": [
+"get_relation_current <-> version_as_of",
+"getRelationCurrent <-> versionAsOf"
+],
+"edges": [
+[
+"function:src/selfgraph/_ops.py:get_relation_current",
+"function:src/selfgraph/_ops.py:version_as_of"
+],
+[
+"function:typescript/src/ops.ts:getrelationcurrent",
+"function:typescript/src/ops.ts:versionasof"
+]
+]
+},
+{
+"a": "PR #1499",
+"b": "PR #1485",
+"a_author": "@saurav-shakya",
+"b_author": "@cipoklean",
+"kind": "same file",
+"shared_files": [
+"typescript/src/stores/hydradb.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1485",
+"b": "PR #1455",
+"a_author": "@cipoklean",
+"b_author": "@adityamishra-hydradb",
+"kind": "same function",
+"shared_files": [
+"src/selfgraph/stores/_local.py"
+],
+"same": [
+"ensure_node"
+],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1485",
+"b": "PR #1402",
+"a_author": "@cipoklean",
+"b_author": "@aijadugar",
+"kind": "same function",
+"shared_files": [
+"src/selfgraph/stores/_local.py",
+"typescript/src/stores/hydradb.ts"
+],
+"same": [
+"ensure_node",
+"LocalHydraDBStore.initialize"
+],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1479",
+"b": "PR #1457",
+"a_author": "@sumeethofficial-svg",
+"b_author": "@adityamishra-hydradb",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/errors.py",
+"typescript/src/errors.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1479",
+"b": "PR #1455",
+"a_author": "@sumeethofficial-svg",
+"b_author": "@adityamishra-hydradb",
+"kind": "same file",
+"shared_files": [
+"src/selfgraph/errors.py",
+"typescript/src/errors.ts"
+],
+"same": [],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1479",
+"b": "PR #1439",
+"a_author": "@sumeethofficial-svg",
+"b_author": "@Sarcastic-Soul",
+"kind": "call edge",
+"shared_files": [
+"src/selfgraph/_ops.py",
+"typescript/src/ops.ts"
+],
+"same": [],
+"links": [
+"update_entities <-> _validate_entity_identity"
+],
+"edges": [
+[
+"function:src/selfgraph/_ops.py:_validate_entity_identity",
+"function:src/selfgraph/_ops.py:update_entities"
+]
+]
+},
+{
+"a": "PR #1457",
+"b": "PR #1455",
+"a_author": "@adityamishra-hydradb",
+"b_author": "@adityamishra-hydradb",
+"kind": "same function",
+"shared_files": [
+"src/selfgraph/_install.py",
+"src/selfgraph/errors.py",
+"src/selfgraph/runtime.py",
+"typescript/src/errors.ts",
+"typescript/src/runtime.ts"
+],
+"same": [
+"_pip_command",
+"_local_store",
+"localStore"
+],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1457",
+"b": "PR #1362",
+"a_author": "@adityamishra-hydradb",
+"b_author": "@Vedant817",
+"kind": "same function",
+"shared_files": [
+"src/selfgraph/runtime.py",
+"typescript/src/runtime.ts"
+],
+"same": [
+"_local_store",
+"localStore"
+],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1457",
+"b": "PR #824",
+"a_author": "@adityamishra-hydradb",
+"b_author": "@jaywyawhare",
+"kind": "call edge",
+"shared_files": [
+"src/selfgraph/mcp/server.py",
+"src/selfgraph/runtime.py",
+"typescript/src/runtime.ts"
+],
+"same": [],
+"links": [
+"_local_store <-> _default_store_path",
+"_local_store <-> _require_store_file"
+],
+"edges": [
+[
+"function:src/selfgraph/runtime.py:_default_store_path",
+"function:src/selfgraph/runtime.py:_local_store"
+],
+[
+"function:src/selfgraph/runtime.py:_local_store",
+"function:src/selfgraph/runtime.py:_require_store_file"
+]
+]
+},
+{
+"a": "PR #1455",
+"b": "PR #1450",
+"a_author": "@adityamishra-hydradb",
+"b_author": "@Vaibhaav-Tiwari",
+"kind": "call edge",
+"shared_files": [
+"src/selfgraph/cli.py",
+"typescript/src/cli.ts"
+],
+"same": [],
+"links": [
+"_add_globals <-> build_parser",
+"main <-> build_parser",
+"migrate_graph <-> build_parser",
+"buildParser <-> relationCommands"
+],
+"edges": [
+[
+"function:src/selfgraph/cli.py:_add_globals",
+"function:src/selfgraph/cli.py:build_parser"
+],
+[
+"function:src/selfgraph/cli.py:build_parser",
+"function:src/selfgraph/cli.py:main"
+],
+[
+"function:src/selfgraph/cli.py:build_parser",
+"function:src/selfgraph/runtime.py:migrate_graph"
+],
+[
+"function:typescript/src/cli.ts:buildparser",
+"function:typescript/src/cli.ts:relationcommands"
+]
+]
+},
+{
+"a": "PR #1455",
+"b": "PR #1439",
+"a_author": "@adityamishra-hydradb",
+"b_author": "@Sarcastic-Soul",
+"kind": "call edge",
+"shared_files": [],
+"same": [],
+"links": [
+"check_settings <-> as_input"
+],
+"edges": [
+[
+"function:src/selfgraph/models.py:as_input",
+"function:src/selfgraph/runtime.py:check_settings"
+]
+]
+},
+{
+"a": "PR #1455",
+"b": "PR #1402",
+"a_author": "@adityamishra-hydradb",
+"b_author": "@aijadugar",
+"kind": "same function",
+"shared_files": [
+"src/selfgraph/runtime.py",
+"src/selfgraph/stores/_local.py",
+"typescript/src/cli.ts"
+],
+"same": [
+"migrate_graph",
+"_launch",
+"ensure_node"
+],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1455",
+"b": "PR #1362",
+"a_author": "@adityamishra-hydradb",
+"b_author": "@Vedant817",
+"kind": "same function",
+"shared_files": [
+"src/selfgraph/cli.py",
+"src/selfgraph/runtime.py",
+"typescript/src/cli.ts",
+"typescript/src/runtime.ts"
+],
+"same": [
+"_add_globals",
+"_local_store",
+"check_settings",
+"buildParser",
+"checkSettings",
+"localStore"
+],
+"links": [],
+"edges": []
+},
+{
+"a": "PR #1455",
+"b": "PR #824",
+"a_author": "@adityamishra-hydradb",
+"b_author": "@jaywyawhare",
+"kind": "call edge",
+"shared_files": [
+"src/selfgraph/cli.py",
+"src/selfgraph/runtime.py",
+"typescript/src/cli.ts",
+"typescript/src/runtime.ts"
+],
+"same": [],
+"links": [
+"_local_store <-> _default_store_path",
+"_local_store <-> _require_store_file",
+"check_settings <-> _require_server_uri",
+"migrate_graph <-> _default_store_path",
+"buildParser <-> SelfGraph.diff"
+],
+"edges": [
+[
+"function:src/selfgraph/runtime.py:_default_store_path",
+"function:src/selfgraph/runtime.py:_local_store"
+],
+[
+"function:src/selfgraph/runtime.py:_default_store_path",
+"function:src/selfgraph/runtime.py:migrate_graph"
+],
+[
+"function:src/selfgraph/runtime.py:_local_store",
+"function:src/selfgraph/runtime.py:_require_store_file"
+],
+[
+"function:src/selfgraph/runtime.py:_require_server_uri",
+"function:src/selfgraph/runtime.py:check_settings"
+],
+[
+"function:typescript/src/cli.ts:buildparser",
+"method:typescript/src/client.ts:selfgraph.diff"
+]
+]
+},
+{
+"a": "PR #1450",
+"b": "PR #1402",
+"a_author": "@Vaibhaav-Tiwari",
+"b_author": "@aijadugar",
+"kind": "call edge",
+"shared_files": [
+"typescript/src/cli.ts"
+],
+"same": [],
+"links": [
+"build_parser <-> migrate_graph"
+],
+"edges": [
+[
+"function:src/selfgraph/cli.py:build_parser",
+"function:src/selfgraph/runtime.py:migrate_graph"
+]
+]
+},
+{
+"a": "PR #1450",
+"b": "PR #1362",
+"a_author": "@Vaibhaav-Tiwari",
+"b_author": "@Vedant817",
+"kind": "call edge",
+"shared_files": [
+"src/selfgraph/cli.py",
+"typescript/src/cli.ts"
+],
+"same": [],
+"links": [
+"build_parser <-> _add_globals",
+"relationCommands <-> buildParser"
+],
+"edges": [
+[
+"function:src/selfgraph/cli.py:_add_globals",
+"function:src/selfgraph/cli.py:build_parser"
+],
+[
+"function:typescript/src/cli.ts:buildparser",
+"function:typescript/src/cli.ts:relationcommands"
+]
+]
+},
+{
+"a": "PR #1439",
+"b": "PR #1362",
+"a_author": "@Sarcastic-Soul",
+"b_author": "@Vedant817",
+"kind": "call edge",
+"shared_files": [],
+"same": [],
+"links": [
+"as_input <-> check_settings"
+],
+"edges": [
+[
+"function:src/selfgraph/models.py:as_input",
+"function:src/selfgraph/runtime.py:check_settings"
+]
+]
+},
+{
+"a": "PR #1402",
+"b": "PR #1362",
+"a_author": "@aijadugar",
+"b_author": "@Vedant817",
+"kind": "call edge",
+"shared_files": [
+"src/selfgraph/runtime.py",
+"typescript/src/cli.ts"
+],
+"same": [],
+"links": [
+"migrate_graph <-> _build_store",
+"migrate_graph <-> check_settings",
+"migrateGraph <-> buildParser",
+"migrateGraph <-> buildStore",
+"migrateGraph <-> checkSettings"
+],
+"edges": [
+[
+"function:src/selfgraph/runtime.py:_build_store",
+"function:src/selfgraph/runtime.py:migrate_graph"
+],
+[
+"function:src/selfgraph/runtime.py:check_settings",
+"function:src/selfgraph/runtime.py:migrate_graph"
+],
+[
+"function:typescript/src/cli.ts:buildparser",
+"function:typescript/src/cli.ts:migrategraph"
+],
+[
+"function:typescript/src/cli.ts:migrategraph",
+"function:typescript/src/runtime.ts:buildstore"
+],
+[
+"function:typescript/src/cli.ts:migrategraph",
+"function:typescript/src/runtime.ts:checksettings"
+]
+]
+},
+{
+"a": "PR #1402",
+"b": "PR #824",
+"a_author": "@aijadugar",
+"b_author": "@jaywyawhare",
+"kind": "call edge",
+"shared_files": [
+"src/selfgraph/runtime.py",
+"typescript/src/cli.ts"
+],
+"same": [],
+"links": [
+"migrate_graph <-> _default_store_path"
+],
+"edges": [
+[
+"function:src/selfgraph/runtime.py:_default_store_path",
+"function:src/selfgraph/runtime.py:migrate_graph"
+]
+]
+},
+{
+"a": "PR #1362",
+"b": "PR #824",
+"a_author": "@Vedant817",
+"b_author": "@jaywyawhare",
+"kind": "call edge",
+"shared_files": [
+"src/selfgraph/cli.py",
+"src/selfgraph/client.py",
+"src/selfgraph/runtime.py",
+"typescript/src/cli.ts",
+"typescript/src/runtime.ts"
+],
+"same": [],
+"links": [
+"_build_store <-> _default_store_path",
+"_build_store <-> _falkor_store",
+"_build_store <-> _require_store_file",
+"_local_store <-> _default_store_path",
+"_local_store <-> _require_store_file",
+"check_settings <-> _require_server_uri"
+],
+"edges": [
+[
+"function:src/selfgraph/runtime.py:_build_store",
+"function:src/selfgraph/runtime.py:_default_store_path"
+],
+[
+"function:src/selfgraph/runtime.py:_build_store",
+"function:src/selfgraph/runtime.py:_falkor_store"
+],
+[
+"function:src/selfgraph/runtime.py:_build_store",
+"function:src/selfgraph/runtime.py:_require_store_file"
+],
+[
+"function:src/selfgraph/runtime.py:_default_store_path",
+"function:src/selfgraph/runtime.py:_local_store"
+],
+[
+"function:src/selfgraph/runtime.py:_local_store",
+"function:src/selfgraph/runtime.py:_require_store_file"
+],
+[
+"function:src/selfgraph/runtime.py:_require_server_uri",
+"function:src/selfgraph/runtime.py:check_settings"
+],
+[
+"function:typescript/src/cli.ts:buildparser",
+"method:typescript/src/client.ts:selfgraph.diff"
+]
+]
+}
+],
+"hidden_collisions": 6,
+"hidden_edges": 4,
+"seconds": 63,
+"prs": {
+"PR #1551": {
+"title": "Read a value list with one seek per value and probe cleared columns by id on HydraDB",
+"author": "0xNexuz",
+"created": "2026-12-14",
+"entities": [
+"method:src/selfgraph/stores/hydradb.py:hydradbstore._upsert_nodes",
+"method:src/selfgraph/stores/hydradb.py:hydradbstore.match_nodes",
+"method:typescript/src/stores/hydradb.ts:hydradbstore.matchnodes",
+"method:typescript/src/stores/hydradb.ts:hydradbstore.upsertrows"
+]
+},
+"PR #1546": {
+"title": "Read Cypher note types from a store catalog instead of scanning",
+"author": "Vedant817",
+"created": "2026-12-14",
+"entities": [
+"file:src/selfgraph/stores/_cypher.py",
+"file:src/selfgraph/stores/kuzu.py",
+"file:src/selfgraph/stores/sqlite.py",
+"file:typescript/src/stores/kuzu.ts",
+"file:typescript/src/stores/sqlite.ts",
+"function:src/selfgraph/runtime.py:_cypher_notes",
+"function:src/selfgraph/runtime.py:checked_cypher",
+"function:typescript/src/runtime.ts:cyphernotes"
+]
+},
+"PR #1545": {
+"title": "Scope HydraDB drop counts to the requested namespace",
+"author": "ygxio",
+"created": "2026-12-14",
+"entities": [
+"file:src/selfgraph/protocols.py",
+"file:src/selfgraph/stores/hydradb.py",
+"file:typescript/src/protocols.ts",
+"file:typescript/src/stores/hydradb.ts",
+"function:src/selfgraph/_snapshot.py:drop_rows",
+"function:typescript/src/snapshot.ts:droprows"
+]
+},
+"PR #1539": {
+"title": "Fix the TypeError when a moved relation ties on date under supersede",
+"author": "PrathamS1",
+"created": "2026-12-14",
+"entities": [
+"method:src/selfgraph/_ops.py:contradictions.__init__"
+]
+},
+"PR #1538": {
+"title": "Bound check_answerable depth and terms; walk reach sets once per term",
+"author": "Vedant817",
+"created": "2026-12-14",
+"entities": [
+"file:typescript/src/mcp.ts",
+"function:src/selfgraph/mcp/server.py:check_answerable",
+"function:src/selfgraph/retrieval.py:_near",
+"function:src/selfgraph/retrieval.py:_reaches",
+"function:src/selfgraph/retrieval.py:answerability",
+"function:typescript/src/retrieval.ts:answerability",
+"function:typescript/src/retrieval.ts:reaches",
+"method:src/selfgraph/client.py:selfgraph.check_answerable",
+"method:typescript/src/client.ts:selfgraph.checkanswerable"
+]
+},
+"PR #1535": {
+"title": "Strip the possessive 's from names the regex extraction captures",
+"author": "0xNexuz",
+"created": "2026-12-14",
+"entities": [
+"function:src/selfgraph/extraction/basic.py:_regex_extract",
+"function:typescript/src/extraction/basic.ts:regexextract"
+]
+},
+"PR #1533": {
+"title": "Keep dates, times and phone numbers in order in check_citations and check_answerable",
+"author": "sahilahmed21",
+"created": "2026-12-14",
+"entities": [
+"function:src/selfgraph/citations.py:_terms",
+"function:src/selfgraph/citations.py:check_citations",
+"function:src/selfgraph/retrieval.py:_covers",
+"function:src/selfgraph/retrieval.py:_date_words",
+"function:src/selfgraph/retrieval.py:_names_match",
+"function:src/selfgraph/retrieval.py:answerability",
+"function:typescript/src/citations.ts:checkcitations",
+"function:typescript/src/citations.ts:terms",
+"function:typescript/src/retrieval.ts:answerability",
+"function:typescript/src/retrieval.ts:datewords"
+]
+},
+"PR #1526": {
+"title": "Stop a shared generic alias merging differently named entities",
+"author": "sahilahmed21",
+"created": "2026-12-14",
+"entities": [
+"file:typescript/src/ids.ts",
+"function:src/selfgraph/resolution.py:defaultresolver._scorer.score",
+"method:src/selfgraph/resolution.py:defaultresolver._scorer",
+"method:src/selfgraph/resolution.py:defaultresolver._similarity",
+"method:typescript/src/resolution.ts:defaultresolver.scorer",
+"method:typescript/src/resolution.ts:defaultresolver.similarity"
+]
+},
+"PR #1525": {
+"title": "fix: exclude scheduled decisions from readiness counts",
+"author": "wolf1276",
+"created": "2026-12-14",
+"entities": [
+"function:src/selfgraph/_maintenance.py:inspect",
+"function:typescript/src/maintenance.ts:inspect"
+]
+},
+"PR #1524": {
+"title": "fix: enforce cutoff visibility on navigation endpoints",
+"author": "wolf1276",
+"created": "2026-12-14",
+"entities": [
+"function:src/selfgraph/retrieval.py:_endpoint",
+"function:src/selfgraph/retrieval.py:_steps",
+"function:src/selfgraph/retrieval.py:find_path",
+"function:src/selfgraph/retrieval.py:neighbors",
+"function:typescript/src/retrieval.ts:findpath",
+"function:typescript/src/retrieval.ts:listneighbors"
+]
+},
+"PR #1505": {
+"title": "Count the sources known at known_at in relations.get",
+"author": "PrathamS1",
+"created": "2026-12-14",
+"entities": [
+"function:src/selfgraph/_ops.py:get_relation_current",
+"function:typescript/src/ops.ts:getrelationcurrent"
+]
+},
+"PR #1499": {
+"title": "Run both backend suites on HydraDB in CI and fix the tests that fail there",
+"author": "saurav-shakya",
+"created": "2026-12-14",
+"entities": [
+"file:typescript/src/stores/hydradb.ts"
+]
+},
+"PR #1490": {
+"title": "Run the server folder's npm without the variables npm sets",
+"author": "adityamishra-hydradb",
+"created": "2026-12-14",
+"entities": [
+"function:typescript/src/install.ts:npmcli",
+"function:typescript/src/install.ts:runnpm"
+]
+},
+"PR #1487": {
+"title": "Index Express route chains and router mount prefixes",
+"author": "debojyoti10CC",
+"created": "2026-12-14",
+"entities": [
+"function:src/selfgraph/code/_parse.py:_resolution",
+"function:src/selfgraph/code/_parse.py:_routes",
+"function:typescript/src/code/parse.ts:resolution",
+"function:typescript/src/code/parse.ts:routesof"
+]
+},
+"PR #1485": {
+"title": "Wait for local HydraDB node to accept writes before initialize returns",
+"author": "cipoklean",
+"created": "2026-12-14",
+"entities": [
+"file:src/selfgraph/stores/hydradb.py",
+"file:typescript/src/stores/hydradb.ts",
+"function:src/selfgraph/stores/_local.py:ensure_node",
+"method:src/selfgraph/stores/_local.py:localhydradbstore.initialize"
+]
+},
+"PR #1479": {
+"title": "Keep the old name as an alias on rename and warn on a taken name",
+"author": "sumeethofficial-svg",
+"created": "2026-12-14",
+"entities": [
+"file:src/selfgraph/errors.py",
+"file:typescript/src/errors.ts",
+"function:src/selfgraph/_ops.py:update_entities",
+"function:src/selfgraph/_ops.py:update_entity",
+"function:typescript/src/ops.ts:updateentities",
+"function:typescript/src/ops.ts:updateentity",
+"method:src/selfgraph/resources/entities.py:entities.update",
+"method:src/selfgraph/resources/entities.py:entities.update_many",
+"method:typescript/src/resources/entities.ts:entities.update",
+"method:typescript/src/resources/entities.ts:entities.updatemany"
+]
+},
+"PR #1457": {
+"title": "Make the upgrade from 0.3 work as the README says",
+"author": "adityamishra-hydradb",
+"created": "2026-12-14",
+"entities": [
+"file:src/selfgraph/errors.py",
+"file:typescript/src/errors.ts",
+"function:src/selfgraph/_install.py:_pip_command",
+"function:src/selfgraph/_install.py:_pip_text",
+"function:src/selfgraph/_install.py:install_llm",
+"function:src/selfgraph/_install.py:missing_server_packages",
+"function:src/selfgraph/_install.py:missing_store_package",
+"function:src/selfgraph/mcp/server.py:_server_class",
+"function:src/selfgraph/runtime.py:_local_store",
+"function:typescript/src/runtime.ts:localstore",
+"method:src/selfgraph/code/_index.py:code._index",
+"method:src/selfgraph/llm/base.py:_libraryembedder.embed",
+"method:src/selfgraph/llm/base.py:_unifiedllmclient.__init__",
+"method:src/selfgraph/llm/base.py:_unifiedllmclient._instructor",
+"method:src/selfgraph/stores/falkordb.py:falkordbstore.__init__",
+"method:src/selfgraph/stores/kuzu.py:kuzustore.__init__",
+"method:src/selfgraph/stores/pg_hydradb.py:pghydradbstore.initialize"
+]
+},
+"PR #1455": {
+"title": "Make the first tool call work on the default local store",
+"author": "adityamishra-hydradb",
+"created": "2026-12-14",
+"entities": [
+"file:src/selfgraph/errors.py",
+"file:typescript/src/errors.ts",
+"function:src/selfgraph/_install.py:_pip_command",
+"function:src/selfgraph/_install.py:plan_install",
+"function:src/selfgraph/_install.py:server_command",
+"function:src/selfgraph/cli.py:_add_globals",
+"function:src/selfgraph/cli.py:main",
+"function:src/selfgraph/runtime.py:_local_store",
+"function:src/selfgraph/runtime.py:check_settings",
+"function:src/selfgraph/runtime.py:migrate_graph",
+"function:src/selfgraph/stores/_local.py:_launch",
+"function:src/selfgraph/stores/_local.py:ensure_node",
+"function:typescript/src/cli.ts:buildparser",
+"function:typescript/src/cli.ts:givensettings.value",
+"function:typescript/src/install.ts:entrystore",
+"function:typescript/src/install.ts:hookblock",
+"function:typescript/src/install.ts:planinstall",
+"function:typescript/src/install.ts:planinstall.write",
+"function:typescript/src/install.ts:settledentry",
+"function:typescript/src/runtime.ts:checksettings",
+"function:typescript/src/runtime.ts:legacyfile",
+"function:typescript/src/runtime.ts:localstore"
+]
+},
+"PR #1450": {
+"title": "Add as_of and known_at to relations.list and relations.iterate",
+"author": "Vaibhaav-Tiwari",
+"created": "2026-12-13",
+"entities": [
+"file:typescript/src/mcp.ts",
+"function:src/selfgraph/_ops.py:version_as_of",
+"function:src/selfgraph/_ops.py:version_in",
+"function:src/selfgraph/cli.py:build_parser",
+"function:src/selfgraph/mcp/server.py:list_relations",
+"function:typescript/src/cli.ts:relationcommands",
+"function:typescript/src/ops.ts:versionasof",
+"method:src/selfgraph/resources/relations.py:relations.iterate",
+"method:src/selfgraph/resources/relations.py:relations.list",
+"method:typescript/src/resources/relations.ts:relations.list"
+]
+},
+"PR #1439": {
+"title": "Name the entity in insert.facts content validation errors",
+"author": "Sarcastic-Soul",
+"created": "2026-12-13",
+"entities": [
+"file:typescript/src/models.ts",
+"function:src/selfgraph/_ops.py:_canonical_refs",
+"function:src/selfgraph/_ops.py:_validate_entity_identity",
+"function:src/selfgraph/models.py:as_input",
+"function:typescript/src/ops.ts:canonicalrefs",
+"function:typescript/src/ops.ts:requiretracerefs"
+]
+},
+"PR #1430": {
+"title": "Page filtered entity lists by keyset instead of offset",
+"author": "Vedant817",
+"created": "2026-12-13",
+"entities": [
+"function:src/selfgraph/_ops.py:list_entities",
+"function:typescript/src/ops.ts:listentities"
+]
+},
+"PR #1429": {
+"title": "Batch source-count rewrites on source replacement",
+"author": "Vedant817",
+"created": "2026-12-13",
+"entities": [
+"function:src/selfgraph/_ops.py:_write_source_counts",
+"function:typescript/src/ops.ts:writesourcecounts"
+]
+},
+"PR #1428": {
+"title": "Page snapshot reads by keyset instead of offset",
+"author": "Vedant817",
+"created": "2026-12-13",
+"entities": [
+"function:src/selfgraph/_snapshot.py:snapshot_rows",
+"function:typescript/src/snapshot.ts:snapshotrows",
+"method:src/selfgraph/client.py:selfgraph.export_facts"
+]
+},
+"PR #1427": {
+"title": "Batch scheduled preference version reads",
+"author": "Vedant817",
+"created": "2026-12-13",
+"entities": [
+"function:src/selfgraph/_ops.py:schedule",
+"function:typescript/src/ops.ts:schedule"
+]
+},
+"PR #1426": {
+"title": "Batch SQLite edge endpoint probes and writes",
+"author": "Vedant817",
+"created": "2026-12-13",
+"entities": [
+"method:src/selfgraph/stores/sqlite.py:sqlitestore._write_edges",
+"method:typescript/src/stores/sqlite.ts:sqlitestore.createedges"
+]
+},
+"PR #1425": {
+"title": "Read each source version's chunks once when collecting passages",
+"author": "Vedant817",
+"created": "2026-12-13",
+"entities": [
+"function:src/selfgraph/retrieval.py:_collect_passages",
+"function:typescript/src/retrieval.ts:collectpassages",
+"function:typescript/src/retrieval.ts:collectpassages.byrank"
+]
+},
+"PR #1402": {
+"title": "Serialize local HydraDB node starts with a per-project lock (1/2)",
+"author": "aijadugar",
+"created": "2026-12-13",
+"entities": [
+"function:src/selfgraph/runtime.py:migrate_graph",
+"function:src/selfgraph/stores/_local.py:_launch",
+"function:src/selfgraph/stores/_local.py:ensure_node",
+"function:src/selfgraph/stores/_local.py:node_port",
+"function:src/selfgraph/stores/_local.py:start_command",
+"function:typescript/src/cli.ts:migrategraph",
+"function:typescript/src/stores/hydradb.ts:emptyedgefilter",
+"method:src/selfgraph/stores/_local.py:localhydradbstore.__init__",
+"method:src/selfgraph/stores/_local.py:localhydradbstore.initialize"
+]
+},
+"PR #1380": {
+"title": "Add changelog, upgrade guide, make targets and a store contract suite",
+"author": "jaywyawhare",
+"created": "2026-12-13",
+"entities": [
+"file:typescript/tsup.config.ts"
+]
+},
+"PR #1362": {
+"title": "Add a busy_timeout setting to the SQLite store",
+"author": "Vedant817",
+"created": "2026-12-13",
+"entities": [
+"file:src/selfgraph/client.py",
+"function:src/selfgraph/cli.py:_add_globals",
+"function:src/selfgraph/runtime.py:_build_store",
+"function:src/selfgraph/runtime.py:_local_store",
+"function:src/selfgraph/runtime.py:check_settings",
+"function:src/selfgraph/stores/sqlite.py:_connect",
+"function:src/selfgraph/stores/sqlite.py:_while_locked",
+"function:typescript/src/cli.ts:buildparser",
+"function:typescript/src/cli.ts:connectsettings",
+"function:typescript/src/runtime.ts:buildstore",
+"function:typescript/src/runtime.ts:checksettings",
+"function:typescript/src/runtime.ts:ignoredsettings",
+"function:typescript/src/runtime.ts:localstore",
+"function:typescript/src/stores/sqlite.ts:whilelocked",
+"method:src/selfgraph/stores/sqlite.py:sqlitestore.__init__",
+"method:src/selfgraph/stores/sqlite.py:sqlitestore._create_schema",
+"method:src/selfgraph/stores/sqlite.py:sqlitestore._pool",
+"method:src/selfgraph/stores/sqlite.py:sqlitestore._sqlite",
+"method:typescript/src/stores/sqlite.ts:sqlitestore.constructor",
+"method:typescript/src/stores/sqlite.ts:sqlitestore.retry",
+"method:typescript/src/stores/sqlite.ts:sqlitestore.sqlite"
+]
+},
+"PR #824": {
+"title": "Add opt-in usage telemetry",
+"author": "jaywyawhare",
+"created": "2026-12-08",
+"entities": [
+"file:src/selfgraph/mcp/server.py",
+"function:src/selfgraph/_tracing.py:traced_method.wrap.run",
+"function:src/selfgraph/cli.py:_sync_files",
+"function:src/selfgraph/client.py:_warn_unisolated",
+"function:src/selfgraph/client.py:release_store",
+"function:src/selfgraph/runtime.py:_default_store_path",
+"function:src/selfgraph/runtime.py:_falkor_store",
+"function:src/selfgraph/runtime.py:_require_server_uri",
+"function:src/selfgraph/runtime.py:_require_store_file",
+"function:typescript/src/access.ts:contradictiontier",
+"function:typescript/src/cli.ts:codestamps",
+"function:typescript/src/code/index.ts:strings",
+"function:typescript/src/insert.ts:insert.apply.sorted",
+"function:typescript/src/internal/tracing.ts:traced",
+"function:typescript/src/mcp.ts:cutdiff",
+"function:typescript/src/runtime.ts:cyphernotes",
+"function:typescript/src/runtime.ts:falkoraddress",
+"method:src/selfgraph/client.py:selfgraph.tiers",
+"method:typescript/src/client.ts:selfgraph.constructor",
+"method:typescript/src/client.ts:selfgraph.diff",
+"method:typescript/src/client.ts:selfgraph.fromenv",
+"method:typescript/src/insert.ts:insert.apply",
+"method:typescript/src/insert.ts:insert.tracedtext"
+]
+}
+},
+"store": "sqlite"
+}
