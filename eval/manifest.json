@@ -1,6 +1,19 @@
-﻿{
+{
     "hydradb":  "1b69fb6b2e35061d52400ba6b942c1020d800f3b",
     "stale_bench":  "f7bc831e4eff08b9652acd893553824636ae3985",
     "django_snapshot":  "83c9765f45e4622e4a5af3adcd92263a28b13624",
-    "selfgraph":  "02bf095e20319c4a325d65ba4d81d06a5478aeeb"
+    "selfgraph":  "02bf095e20319c4a325d65ba4d81d06a5478aeeb",
+    "swebench": {
+        "dataset": "princeton-nlp/SWE-bench_Lite",
+        "django_ids_sha256": "7782338b47bf19de0d2cb2709bfc076f9a245dabfa1d9003759edb7979f5a28a",
+        "revision": "6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2",
+        "file": "data/test-00000-of-00001.parquet",
+        "sha256": "7a21f37b8bc179c7db5beeb14e88ac538ba283455c776e6b2535bbfb6e3551b4"
+    },
+    "swebench_full": {
+        "dataset": "princeton-nlp/SWE-bench",
+        "revision": "e48e2bd1e9fecd5bbd641e9414ac59da9f2e69f6",
+        "file": "data/test-00000-of-00001.parquet",
+        "sha256": "db4f70ef735b3162c74801ddcdf8d7bae8d704193788c6d844f898c20b571cbb"
+    }
 }

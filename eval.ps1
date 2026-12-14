@@ -1,9 +1,34 @@
-# Windows equivalent of `make eval`. Usage: .\eval.ps1 [-Store hydradb|sqlite] [-Agents]
-param([string]$Store = "hydradb", [switch]$Agents)
-$ErrorActionPreference = "Stop"
-$env:PYTHONUTF8 = "1"
-$py = ".\.venv\Scripts\python.exe"
-& $py eval\run_layer1.py --store $Store
-if ($Agents) { & $py eval\run_layer2.py prepare --store $Store; & $py eval\run_layer2.py run }
-else { & $py eval\run_layer2.py regrade }
-& $py eval\run_layer2.py report
+# PowerShell 5.1 equivalent of the Makefile. See docs/reproduce.md.
+param(
+    [ValidateSet('setup', 'data', 'index', 'eval', 'eval-fresh', 'verify', 'live', 'ui')]
+    [string]$Target = 'eval',
+    [ValidateSet('sqlite', 'hydradb')]
+    [string]$Store = 'sqlite',
+    [ValidateRange(1, 114)]
+    [int]$Shards = 2,
+    [string]$Python = 'python'
+)
+$ErrorActionPreference = 'Stop'
+
+function Invoke-HeadsUpPython([string]$Interpreter) {
+    & $Interpreter @args
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+
+$previousUtf8 = $env:PYTHONUTF8
+Push-Location -LiteralPath $PSScriptRoot
+try {
+    $env:PYTHONUTF8 = '1'
+    $venv = '.\.venv\Scripts\python.exe'
+    if ($Target -eq 'setup') {
+        Invoke-HeadsUpPython $Python -B scripts/fetch_data.py data
+        Invoke-HeadsUpPython $Python -m venv .venv
+        Invoke-HeadsUpPython $venv -m pip install -e 'vendor/selfgraph[code,mcp]' rank_bm25 fastembed numpy tiktoken pyarrow asgiref sqlparse
+    } else {
+        $exe = if ($Target -in 'data', 'verify') { $Python } else { $venv }
+        Invoke-HeadsUpPython $exe -B scripts/fetch_data.py $Target.ToLowerInvariant() --store $Store.ToLowerInvariant() --shards $Shards
+    }
+} finally {
+    Pop-Location
+    $env:PYTHONUTF8 = $previousUtf8
+}

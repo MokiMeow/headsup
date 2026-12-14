@@ -1,0 +1,86 @@
+# Reproducing HeadsUp
+
+Run from the repo root with Git and Python 3.12 on PATH. Use a full Git checkout of HeadsUp so the history checks can see the first commits. No virtual environment activation is needed.
+
+## Replay the saved runs
+
+In Windows PowerShell 5.1, run each command separately.
+
+```powershell
+.\eval.ps1 -Target setup
+.\eval.ps1 -Target eval
+.\eval.ps1 -Target verify
+```
+
+With GNU Make, the equivalent commands are
+
+```sh
+make setup
+make eval
+make verify
+```
+
+Plain `make` and `.\eval.ps1` both mean `eval`. Setup includes `data`. Replay needs neither an index nor a model login. Use `-Python C:\path\to\python.exe` or `make setup PYTHON=python3` to select the bootstrap interpreter.
+
+| Make | PowerShell | Time estimate | Network and output |
+|---|---|---|---|
+| `make data` | `.\eval.ps1 -Target data` | 5 to 30 min cold, seconds cached | GitHub and Hugging Face on first use. Prints checkout revisions and verified parquet paths. |
+| `make setup` | `.\eval.ps1 -Target setup` | Data time plus 2 to 10 min | Fetches data first, creates `.venv` and prints pip's install log. Needs a package index or cached wheels. |
+| `make index` | `.\eval.ps1 -Target index` | About 2 min for the SQLite code index, plus several minutes for ingestion | Prints file counts and elapsed time, then change and relation counts. Local after fetching data. |
+| `make eval` | `.\eval.ps1 -Target eval` | Several minutes with cached Git objects, longer on a cold clone | Prints the saved snapshot, per-layer reports and a final summary table. Git may fetch missing blobs. See the gold fallback below. |
+| `make verify` | `.\eval.ps1 -Target verify` | Seconds | Offline, standard library and Git only. Prints PASS or FAIL for each check. |
+| `make eval-fresh` | `.\eval.ps1 -Target eval-fresh` | Hours, potentially overnight | **Calls the Codex CLI with a ChatGPT login.** Needs network for inference, missing Git objects, embeddings and tokenization files. Prints progress, grades and the summary. |
+| `make live` | `.\eval.ps1 -Target live` | About 1 to 5 min | Requires GitHub access and authenticated `gh`. Prints current SelfGraph PR overlap counts and updates `docs/live/hydra-db-selfgraph.{md,json}`. |
+| `make ui` | `.\eval.ps1 -Target ui` | Seconds to start, runs until Ctrl+C | After indexing, starts `python -m headsup.web` and prints `http://127.0.0.1:8765`. Local by default. |
+
+Only `eval-fresh` invokes an LLM. Times are estimates for a laptop. Cold downloads, disk speed and model availability can dominate. The live command refreshes its disposable checkout at `vendor/live-selfgraph`. It reads GitHub without posting. Open PRs change, so use the saved JSON for the historical counts.
+
+## Inputs
+
+`eval/manifest.json` pins SelfGraph, STALE-bench, HydraDB and the Django snapshot in `vendor/django-snap`. The separate `vendor/django` clone retains history for per-task base commits. It uses Git's blob filter, so later worktree creation can need network access. Setup installs the pinned local SelfGraph with the `code,mcp` extras, plus `rank_bm25 fastembed numpy tiktoken pyarrow asgiref sqlparse`. The last two are needed by Django's oracle tests. Pip dependencies are not locked.
+
+The fetcher downloads the official test shards at the manifest revisions and checks SHA-256 even on cache hits.
+
+| Hugging Face dataset | Local file |
+|---|---|
+| `princeton-nlp/SWE-bench_Lite` | `data/swebench/data/test-00000-of-00001.parquet` |
+| `princeton-nlp/SWE-bench` | `data/swebench_full/data/test-00000-of-00001.parquet` |
+
+The full test split supplies the disjoint development pool. Extra `test-*.parquet` files under `data/swebench_full` would change that pool, so data rejects them. For a checksum mismatch, move the affected file aside and rerun `data`.
+
+## What counts as a replay
+
+The shared driver in `scripts/fetch_data.py` prints the run directory. It copies the runners and required artifacts to `data/replay-*/eval`. The runners can rewrite grades and summary JSON there without changing the published logs. The final table shows each metric's denominator. Lower interference is better in Layer 2.
+
+1. **Layer 1** reads the original SQLite results of record for 205 queries, then the corrected SQLite and HydraDB results. The report includes all arms, paired intervals, seed counts and the number of differing HeadsUp records. Secondary intervals use the runner's paired bootstrap on matching query IDs.
+2. **Layer 2** runs `run_layer2.py regrade` then `report`. It applies the 36 saved patches in disposable Django worktrees and executes the solo and merged oracle tests. The two earlier prompt trials are reported separately. Replay executes code from the patches, so use a trusted checkout.
+3. **Layer 3** runs `run_swebench.py report --store sqlite` on saved ranks. Check the printed sample size. A partial diagnostic is labelled partial and fails the full 114-instance check.
+4. **Layer 4** runs `run_layer4.py report --split lite --store sqlite` and repeats it with `--replication`. The primary has four arms and the replication has only `vector` and `headsup`. File accuracy uses all 114 issues. Function recall uses the 102 eligible issues. A missing or incomplete model log is flagged and gets no score. Replay exits nonzero for incomplete coverage.
+
+The Layer 4 gold folders are ignored by Git. If labels are absent and a complete run log is available, replay reads only the patched files at their base commits and uses the context builder's AST grading functions. It skips retrieval and context building. On a clean clone it caches labels under `data/gold_lite_sqlite`. The first import can download the tiktoken encoding. Neither parquet nor a context build can recover missing model answers.
+
+`verify` checks the source artifacts, including the saved Layer 1 summaries and per-query records, Layer 2 inputs and grades, Layer 3 ranks, frozen share, gold and both model logs. It checks distinct task and arm pairs, including 12 x 3, 114 x 4 and 114 x 2. The Lite roster hash covers the sorted Django instance IDs joined by LF with no trailing LF. Logged model failures count as attempts. Duplicate or missing rows fail. Generated report JSON in a replay directory is disposable.
+
+For each protocol, Git's first commit for the file must be a strict ancestor of the first corresponding result commit. Later protocol edits are documented in the preregistration files. This checks commit order only. Uncommitted results or missing history cannot pass. Any failed check returns a nonzero exit status.
+
+## Fresh runs and store selection
+
+After setup, run one sequence. **Allow hours and check your ChatGPT usage limits first.** The Codex CLI must be on PATH with access to both models.
+
+```powershell
+codex login
+.\eval.ps1 -Target index
+.\eval.ps1 -Target eval-fresh -Shards 2
+```
+
+```sh
+codex login
+make index
+make eval-fresh SHARDS=2
+```
+
+Each invocation starts in a new `data/fresh-*` directory so the runners cannot skip calls based on published JSONL files. It reruns the current Layer 1 code and Layer 3 retrieval. It then builds Lite contexts in sequential shards (`--shard 0/2`, then `--shard 1/2` by default) using the share frozen in `eval/layer4/share.json`. The protocol stopped dev at 20 of 40 and chose 0.67. Repeating the choice on a different subset would change the experiment.
+
+Layer 4 schedules 456 primary calls (gpt-6.1-sol, low) and 228 replication calls (gpt-6.3-astra, high) on those same contexts, before retries. Layer 2 runs `prepare`, then `run` for 36 more calls (gpt-6.1-sol, low). The runners report fresh results at the end. Model outputs and timings can vary. The original Layer 1 code predates a case-matching fix, so use replay for that score of record. Fresh runs retain their scratch worktrees and generated files under the printed directory. Avoid concurrent runs against the same graph store.
+
+SQLite is the default. For HydraDB, first follow [the local node instructions](hydradb.md), then use `make index STORE=hydradb` or `.\eval.ps1 -Target index -Store hydradb`. Pass the same store option to `ui`, `live` or `eval-fresh` as needed. The saved SWE-bench runs use SQLite regardless of store selection. Replay shows both stores for Layer 1.
