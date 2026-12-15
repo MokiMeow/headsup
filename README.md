@@ -24,7 +24,14 @@ A code graph for teams that ship with AI agents. Built on [SelfGraph](https://gi
 > retrieval. Same contexts on HydraDB as on SQLite (50 of 50 byte-identical). Rerun: `make eval`.
 > Each judging criterion mapped to its evidence: [`docs/HACKATHON.md`](docs/HACKATHON.md).
 
-![HeadsUp overview](docs/img/ui-overview.png)
+[![Watch the HeadsUp launch film (2:40)](docs/img/film-poster.png)](https://headsup-graph.vercel.app/headsup-film.mp4)
+
+**Launch film, 2:40:** the problem, how the graph is built, a live briefing, the benchmark and how to rerun it. [Watch it](https://headsup-graph.vercel.app/headsup-film.mp4).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/ui-overview.png">
+  <img alt="HeadsUp overview (light and dark themes, switch in the top bar)" src="docs/img/ui-overview-light.png">
+</picture>
 
 ## In one minute
 
@@ -109,7 +116,10 @@ xychart-beta
   [`eval/results/layer6_context_manifest.json`](eval/results/layer6_context_manifest.json).
 - The UI's *Agent context* page shows all 62 tasks where the two contexts disagreed, side by side, not a curated few.
 
-![Agent context: every disagreement, side by side](docs/img/ui-context.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/ui-context.png">
+  <img alt="Agent context: every disagreement, side by side" src="docs/img/ui-context-light.png">
+</picture>
 
 ### Layer 1: which other PRs touch the code of my task? (no LLM)
 
@@ -197,7 +207,10 @@ closer look
 ([review](docs/live/hidden-pairs-review.md), [saved scan](docs/live/hydra-db-selfgraph.md)). The whole scan (fetch,
 index, ingest, compare) took 85 s.
 
-![Collision radar on SelfGraph's open PRs](docs/img/ui-radar.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/ui-radar.png">
+  <img alt="Collision radar on SelfGraph's open PRs" src="docs/img/ui-radar-light.png">
+</picture>
 
 ### Cost and latency per question
 
@@ -254,7 +267,10 @@ $ python -m headsup.cli brief "Add a text_preview(html, n) helper in django/util
 Not found in the code graph: text_preview
 ```
 
-![Pre-flight briefing with call paths](docs/img/ui-preflight.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/ui-preflight.png">
+  <img alt="Pre-flight briefing with call paths" src="docs/img/ui-preflight-light.png">
+</picture>
 
 Deeper: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (data flow, ranking, caches) and [`docs/hydradb.md`](docs/hydradb.md) (running on HydraDB).
 
