@@ -216,6 +216,13 @@ def benchmark():
     pub = F["published"]
     b += box(768, y + 14, 376, 52, CARD) + t(788, y + 37, "Published graph methods vs their own baselines", 11.5, 500, MUTED)
     b += t(788, y + 57, f"CodexGraph +{pub[0]['gain']} · RANGER +{pub[1]['gain']} to +{pub[3]['gain']}", 12.5, 600, INK, mono=True)
+    m2 = ROOT / "eval/results/layer6_cceval_gpt_63_astra.json"
+    if m2.exists():
+        R2 = json.loads(m2.read_text(encoding="utf-8")); T2 = R2["tests"]["headsup vs vector"]
+        y2 = y + 84
+        b += box(56, y2, 1088, 52, ACCS, ACC) + t(76, y2 + 32, "SECOND MODEL FAMILY", 11.5, 700, ACCT, ls=1.1)
+        b += t(250, y2 + 32, f"gpt-6.3-astra, same 400 tasks:  HeadsUp {pct(T2['em_a'])} vs vector {pct(T2['em_b'])}", 14, 600, INK)
+        b += t(1124, y2 + 32, f"+{pts(T2['em_diff'])}  ·  {T2['wins']}/{T2['losses']}  ·  p = {T2['mcnemar_p']:.1e}", 15, 700, ACCT, "end", mono=True)
     return frame("+9.5 points over the benchmark's own vector RAG", "CrossCodeEval Python, official test split. Same model, same prompt, same token budget for every arm.", b,
                  "Source: ui/data/facts.json (l6), rerun with `make eval`. Design frozen on 100 dev tasks before the test run. Published gains use different models: a range, not a ranking.")
 

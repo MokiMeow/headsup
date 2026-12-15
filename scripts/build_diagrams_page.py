@@ -29,7 +29,7 @@ SECTIONS = [
      f"On 400 official test tasks, HeadsUp (graph plus vector) gets {p1(L6['arms']['headsup']['em'])}% exact match against "
      f"{p1(L6['arms']['vector']['em'])}% for the official vector RAG: +{p1(T['em_diff'])} points, 95% CI +{p1(T['em_ci'][0])} to "
      f"+{p1(T['em_ci'][1])}, {T['wins']} wins and {T['losses']} losses, McNemar p = 1.2 &times; 10<sup>&minus;6</sup>. The gain holds with "
-     "comments stripped and on repositories never seen during design."),
+     "comments stripped, on repositories never seen during design, and on a second model family (gpt-6.3-astra: +9.3 points, 52 wins and 15 losses)."),
     ("merge-pilot", "The problem it was built for",
      "Twelve staged collisions: one team renames a helper while another team's agent edits code that calls it. Every patch passes "
      "alone. Without a briefing all twelve break after merge; with one, a single break remains. On this small pilot the vector "
@@ -51,7 +51,7 @@ SECTIONS = [
 CHIPS = [
     (f"+{p1(T['em_diff'])} pts", "exact match over official vector RAG"),
     (f"{T['wins']} / {T['losses']}", "tasks won / lost against it"),
-    ("p &lt; 0.0001", "paired McNemar test"),
+    ("2 models", "+9.5 and +9.3 on two model families"),
     ("same tokens", f"{L6['arms']['headsup']['median_input_tokens']:,.0f} vs {L6['arms']['vector']['median_input_tokens']:,.0f} median"),
     (f"{F['speed']['brief_after_ms']:.0f} ms", "per pre-flight briefing"),
     ("50 / 50", "HydraDB contexts identical to SQLite"),

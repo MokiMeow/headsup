@@ -26,6 +26,9 @@ A code graph for teams that ship with AI agents. Built on [SelfGraph](https://gi
 > at the vector context's token count per task. **HeadsUp 49.0% vs the benchmark's own vector RAG 39.5% exact match:
 > +9.5 points (95% CI +5.8 to +13.3), p < 0.0001**, about 22k input tokens and 6 s per question for both, 4 ms of graph
 > retrieval. Same contexts on HydraDB as on SQLite (50 of 50 byte-identical). Rerun: `make eval`.
+> **Holds on a second model family:** rerun with gpt-6.3-astra on the same 400 tasks, declared before running
+> ([`eval/PREREG_CCEVAL_MODEL2.md`](eval/PREREG_CCEVAL_MODEL2.md)): HeadsUp 51.5% vs vector 42.3%, **+9.3 points** (95% CI +5.5 to +13.3),
+> 52 wins vs 15 losses, p = 6.5 × 10⁻⁶.
 > **Cheaper per answer:** HeadsUp's answers use 23% fewer output tokens (median 27 vs 35), and the graph-only context
 > is 40% smaller than vector RAG's (383 vs 636 tokens on average) while scoring at least as well (42.8% vs 39.5%).
 > **Above published graph methods:** +9.5 points vs CodexGraph +6.7 and RANGER +6.8 to +8.5 over their own baselines.

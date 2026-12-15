@@ -43,6 +43,8 @@ No setup or running HydraDB node is needed.
 | Held-out generalization | v2 ranking chosen on Django and pytest, scored once on black, pydantic and Sentry ([`eval/PREREG_L1_MULTI.md`](../eval/PREREG_L1_MULTI.md)) |
 | Engineering depth | Briefings 39.9x faster with identical output ([`docs/speed.md`](speed.md)); two SelfGraph performance patches, 9.7x faster search, filed as [selfgraph#1631](https://github.com/hydra-db/selfgraph/issues/1631) and [#1632](https://github.com/hydra-db/selfgraph/issues/1632), approved by a maintainer, PRs [#1637](https://github.com/hydra-db/selfgraph/pull/1637) and [#1638](https://github.com/hydra-db/selfgraph/pull/1638) (Python and TypeScript) |
 
+Second model family: the same 400 tasks with gpt-6.3-astra give HeadsUp 51.5% vs vector 42.3%, +9.3 points (95% CI +5.5 to +13.3), 52 wins vs 15 losses, p = 6.5e-6 ([`eval/PREREG_CCEVAL_MODEL2.md`](../eval/PREREG_CCEVAL_MODEL2.md), [`eval/results/layer6_cceval_gpt_63_astra.json`](../eval/results/layer6_cceval_gpt_63_astra.json)).
+
 ## Go-to-market
 
 | Judges look for | Evidence |
