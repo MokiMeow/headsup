@@ -28,6 +28,8 @@ A code graph for teams that ship with AI agents. Built on [SelfGraph](https://gi
 
 **Launch film, 2:40:** the problem, how the graph is built, a live briefing, the benchmark and how to rerun it. [Watch it](https://headsup-graph.vercel.app/headsup-film.mp4).
 
+**Video:** [YouTube](https://youtu.be/5AU-7Cq3kxM) · [post on X](https://x.com/smohiths/status/2132705808849002718)
+
 **Write-up:** [the full article](https://headsup-graph.vercel.app/article) (also on [DEV](https://dev.to/mohith/a-code-graph-got-my-ai-agent-95-points-more-cross-file-code-right-it-started-with-12-broken-5314)), and the [thread on X](https://x.com/smohiths/status/2132703090390565000).
 
 <picture>

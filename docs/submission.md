@@ -52,3 +52,11 @@ In Layers 4 and 5 the graph ties vector at locating bugs. SWE-bench Lite Django,
 ## Works on any git repo
 
 `scripts/own_repo.py` turns each non-merge commit since `--since` and each unmerged local branch into a `Change` entity when it touches indexed code. On the author's [take-two repo](own/take-two.md), it indexed 69 files in 8.4 s. Each briefing took under 0.6 s and showed which commits last changed the relevant code. This single-author repo illustrates what changed while I was away. It does not test cross-team coordination.
+
+## Links
+
+- Video: https://youtu.be/5AU-7Cq3kxM
+- Live demo: https://headsup-graph.vercel.app
+- Article: https://headsup-graph.vercel.app/article (also on DEV: https://dev.to/mohith/a-code-graph-got-my-ai-agent-95-points-more-cross-file-code-right-it-started-with-12-broken-5314)
+- X thread: https://x.com/smohiths/status/2132703090390565000
+- SelfGraph PRs: https://github.com/hydra-db/selfgraph/pull/1637 and https://github.com/hydra-db/selfgraph/pull/1638
