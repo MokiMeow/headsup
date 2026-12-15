@@ -341,6 +341,9 @@ for every agent call (the +9.5) and fewer cross-team surprises. Buyer, pricing, 
 - The headline run used SQLite; HydraDB parity is shown on 50 of the 400 tasks, because HydraDB indexing took about
   59 s per repository on this laptop versus 1 s on SQLite.
 - No outside team has trialled it yet.
+- Two SelfGraph issues in `data/sgloc/instances.jsonl` (pr1480, pr1486) quoted fake example API tokens. They are
+  replaced with `<redacted-fake-token>` so the repository passes GitHub secret scanning. Saved Layer 5 results are
+  unchanged; a fresh rerun would see the redacted text for those 2 of 425 issues.
 
 ## License
 
