@@ -10,7 +10,7 @@ A code graph for teams that ship with AI agents. Built on [SelfGraph](https://gi
 [![Offline checks](https://github.com/MokiMeow/headsup/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-3776ab)
 ![License: MIT](https://img.shields.io/badge/license-MIT-black)
-![Tests: 53](https://img.shields.io/badge/tests-53%20passing-2ea44f)
+![Tests: 54](https://img.shields.io/badge/tests-54%20passing-2ea44f)
 ![make eval: passing](https://img.shields.io/badge/make%20eval-passing-2ea44f)
 
 **[Live interactive demo](https://headsup-graph.vercel.app)** · **[Watch the launch film (2:40)](https://headsup-graph.vercel.app/headsup-film.mp4)** · [Judging criteria, mapped to evidence](docs/HACKATHON.md) · [Results](#results) · [How it works](#how-it-works) · [Run it](#run-it) · [Reproduce every number](#reproduce-every-number) · [Repository map](#repository-map)
@@ -306,7 +306,7 @@ once a maintainer approves.
 
 ```bash
 make setup        # venv, pinned SelfGraph checkout, requirements.txt deps
-make test         # 53 offline unit tests, about 3 s
+make test         # 54 offline unit tests, about 3 s
 make eval         # replay saved runs and recheck the published numbers, no model calls
 make index        # index Django for live briefings
 python -m headsup.cli brief "your task" --since 2026-12-01 --store sqlite
@@ -351,10 +351,13 @@ with agent PRs, two are open at once, and cross-agent pairs conflict textually 4
 **Who first:** AI-native product companies with 50 to 500 developers, then enterprises with monorepos, regulated
 industries that need every change traced to an owner, large open-source projects and agencies working in client
 codebases. Teams already pay $20 to $60 per developer per month for adjacent tools (Graphite, CodeRabbit, Unblocked,
-Port, LinearB); DX sold to Atlassian for about $1B. HeadsUp: free self-hosted PR scans, a $10 per developer per month
-team plan for agent context, and a $2,000 four-week paid pilot that measures both gains on the buyer's own repository.
+Port, LinearB). DX sold to Atlassian for about $1B.
 
-Personas, segments, break-even and pilot terms: [`docs/business.md`](docs/business.md). Every market figure with its
+**Start with a $2,000 two-week paid pilot** to benchmark agent context on the buyer's own repository.
+The MCP server and PR scans are free to self-host under MIT. The proposed managed deployment costs $10 per
+developer per month for hosting, maintenance, per-repository evaluation and support.
+
+See [pilot terms and break-even](docs/business.md). Every market figure with its
 source: [`docs/market-evidence.md`](docs/market-evidence.md).
 
 ## Repository map
@@ -365,7 +368,7 @@ source: [`docs/market-evidence.md`](docs/market-evidence.md).
 | [`ui/`](ui) | The web UI: one `index.html`, every number read from [`ui/data/facts.json`](ui/data/facts.json), checked by `tests/test_ui_facts.py` |
 | [`eval/`](eval) | Benchmark runners (`run_cceval.py`, `run_layer1.py`, `run_layer2.py`, `run_layer4.py`, `run_swebench.py`), preregistrations (`PREREG*.md`), write-ups (`RESULTS*.md`) and raw results in [`eval/results/`](eval/results) |
 | [`scripts/`](scripts) | Data fetch and the `make` driver (`fetch_data.py`), the verifier (`verify_results.py`), parity, speed benches, live and own-repo scans, UI data export |
-| [`tests/`](tests) | 53 offline tests: scoring, briefing, context building, exact-speedup checks, snapshot invalidation, UI facts against raw results |
+| [`tests/`](tests) | 54 offline tests covering scoring, replay, briefing, context building, exact-speedup checks, snapshot invalidation and UI facts against raw results |
 | [`data/`](data) | Pinned task lists: CrossCodeEval dev/test splits, PR sets for black, pydantic, pytest, Sentry, SelfGraph issues |
 | [`docs/`](docs) | Architecture, HydraDB setup, speed, cost, business case, market evidence, upstream patches, live scans, judges' FAQ, submission text |
 | [`integrations/`](integrations) | Claude Code hook config |

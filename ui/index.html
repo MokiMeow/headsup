@@ -119,7 +119,10 @@
   .ask input { flex: 1; background: none; border: 0; outline: none; font-size: 15px; }
   .ask input::placeholder { color: var(--dim); }
   .ask kbd { font: 12px var(--mono); color: var(--dim); border: 1px solid var(--border2); border-radius: 4px; padding: 0 6px; }
-  .hero .row { display: flex; gap: 10px; justify-content: center; }
+  .hero .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  #replay-links:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; margin: 0 auto 16px; }
+  #replay-links a { color: var(--accent-text); font-size: 14px; padding: 6px 0; text-underline-offset: 4px; text-decoration-color: var(--accent-line); }
+  #replay-links a:hover { text-decoration-color: currentColor; }
   .kpi .lbl { display: flex; align-items: flex-start; gap: 8px; color: var(--muted); font-size: 14px; }
   .kpi .lbl .badge { margin-left: auto; }
   .kpi { display: flex; flex-direction: column; }
@@ -306,7 +309,12 @@
         <h2>Know what changed<br>before you <em>change it</em>.</h2>
         <p>Teams and AI agents edit one codebase at the same time. HeadsUp keeps a live code graph and tells you, before you start, whose recent or open change reaches your task, and gives your agent the definitions it actually needs.</p>
         <form class="ask" id="askform"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color:var(--dim)" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="ask" placeholder="Describe what you are about to change" autocomplete="off"><kbd>/</kbd><button class="btn primary" type="submit" style="white-space:nowrap;gap:0">Run<span class="hide-sm">&nbsp;pre-flight</span></button></form>
-        <div class="row"><button class="btn" data-go="radar">See live collisions</button><button class="btn" data-go="bench">Read the benchmarks</button></div>
+        <nav id="replay-links" aria-label="Demo links" hidden>
+          <a href="#context=project_cc_python%2F2793">Task 2793: a win</a>
+          <a href="#context=project_cc_python%2F1759">Task 1759: a loss</a>
+          <a href="https://github.com/MokiMeow/headsup#run-it" target="_blank" rel="noopener">Run it on your repo</a>
+        </nav>
+        <div class="row"><button class="btn" data-go="radar">Explore the PR scan</button><button class="btn" data-go="bench">Read the benchmarks</button></div>
       </div>
 
       <div class="grid k4" id="kpis"></div>
@@ -475,6 +483,7 @@ async function boot() {
   RESULTS = REPLAY && REPLAY.results;
   if (LIVE) { try { RESULTS = await (await fetch("/api/results")).json(); } catch {} }
   setExamples(); renderOverview(); renderContext(); renderRadar(); renderBench();
+  if (REPLAY && CC) $("#replay-links").hidden = false;
   route();
   if (EXAMPLES.length) getBrief(EXAMPLES[0]).then(renderActivity);
 }
