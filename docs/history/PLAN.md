@@ -1,3 +1,5 @@
+> Original build plan, kept for history. It was written before any run; the README and eval/ hold the results.
+
 # HeadsUp: build plan (draft for review)
 
 Working name: HeadsUp. Hackathon: HydraDB "Prove It" (ends 2026-12-15 03:30 UTC, submit by 01:30 UTC).

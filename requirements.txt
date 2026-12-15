@@ -1,0 +1,13 @@
+# Pinned versions used for every saved run (Python 3.12.10).
+# SelfGraph itself is installed from vendor/selfgraph by `make setup`
+# (pinned checkout from scripts/fetch_data.py): pip install -e "vendor/selfgraph[code,mcp]"
+asgiref==3.13.0
+fastembed==0.9.1
+mcp==2.3.0
+numpy==2.5.5
+pyarrow==26.0.1
+rank-bm25==0.2.2
+RapidFuzz==3.14.7
+sqlparse==0.6.1
+tiktoken==0.14.0
+pytest==9.2.0

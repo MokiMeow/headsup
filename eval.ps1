@@ -24,7 +24,7 @@ try {
     if ($Target -eq 'setup') {
         Invoke-HeadsUpPython $Python -B scripts/fetch_data.py data
         Invoke-HeadsUpPython $Python -m venv .venv
-        Invoke-HeadsUpPython $venv -m pip install -e 'vendor/selfgraph[code,mcp]' rank_bm25 fastembed numpy tiktoken pyarrow asgiref sqlparse rapidfuzz
+        Invoke-HeadsUpPython $venv -m pip install -e 'vendor/selfgraph[code,mcp]' -r requirements.txt
     } elseif ($Target -eq 'parity') {
         Invoke-HeadsUpPython $venv -B scripts/parity.py
     } elseif ($Target -eq 'parity-check') {

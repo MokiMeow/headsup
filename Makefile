@@ -15,7 +15,7 @@ export PYTHONUTF8 := 1
 .PHONY: setup data index eval layer5 layer6 eval-fresh eval-fresh-l6 verify live ui parity parity-check test
 setup: data
 	"$(PYTHON)" -m venv .venv
-	"$(PY)" -m pip install -e "vendor/selfgraph[code,mcp]" rank_bm25 fastembed numpy tiktoken pyarrow asgiref sqlparse rapidfuzz
+	"$(PY)" -m pip install -e "vendor/selfgraph[code,mcp]" -r requirements.txt
 
 data verify:
 	"$(PYTHON)" -B scripts/fetch_data.py $@
