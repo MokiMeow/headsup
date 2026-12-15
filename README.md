@@ -6,13 +6,14 @@
 
 A code graph for teams that ship with AI agents. Built on [SelfGraph](https://github.com/hydra-db/selfgraph) and [HydraDB](https://github.com/hydra-db/hydradb).
 
+[![Live demo](https://img.shields.io/badge/live%20demo-headsup--graph.vercel.app-black)](https://headsup-graph.vercel.app)
 [![Offline checks](https://github.com/MokiMeow/headsup/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-3776ab)
 ![License: MIT](https://img.shields.io/badge/license-MIT-black)
 ![Tests: 53](https://img.shields.io/badge/tests-53%20passing-2ea44f)
 ![make eval: passing](https://img.shields.io/badge/make%20eval-passing-2ea44f)
 
-[Judging criteria, mapped to evidence](docs/HACKATHON.md) · [Results](#results) · [How it works](#how-it-works) · [Run it](#run-it) · [Reproduce every number](#reproduce-every-number) · [Repository map](#repository-map)
+**[Live interactive demo](https://headsup-graph.vercel.app)** · [Judging criteria, mapped to evidence](docs/HACKATHON.md) · [Results](#results) · [How it works](#how-it-works) · [Run it](#run-it) · [Reproduce every number](#reproduce-every-number) · [Repository map](#repository-map)
 
 </div>
 
