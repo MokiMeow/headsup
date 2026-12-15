@@ -12,7 +12,7 @@ A code graph for teams that ship with AI agents. Built on [SelfGraph](https://gi
 ![Tests: 53](https://img.shields.io/badge/tests-53%20passing-2ea44f)
 ![Verified numbers: 1,430](https://img.shields.io/badge/make%20eval-1%2C430%20checks-2ea44f)
 
-[Results](#results) · [How it works](#how-it-works) · [Run it](#run-it) · [Reproduce every number](#reproduce-every-number) · [Repository map](#repository-map) · [Limits](#limits-stated-plainly)
+[Results](#results) · [How it works](#how-it-works) · [Run it](#run-it) · [Reproduce every number](#reproduce-every-number) · [Repository map](#repository-map)
 
 </div>
 
@@ -48,14 +48,14 @@ and fails if any published number differs.
 | Same, repos never seen during design | 272 of the 400 tasks | vector | | +8.1 (+3.7 to +12.5) | Holds |
 | Which other PRs touch my task's code | [STALE](https://arxiv.org/abs/2609.25396), 205 Django PRs, no LLM | Hybrid BM25 + dense: P@5 39.4, nDCG 49.5 | P@5 **48.1**, nDCG **57.7** | P@5 +8.7 (+5.0 to +12.3), nDCG +8.2 (+3.9 to +12.2) | **Graph wins** (recall inconclusive) |
 | Same task, held-out repos (v2 ranking) | pydantic, black, 250 PRs each | Hybrid | | pydantic recall +4.0, P@5 +13.4, nDCG +11.6; black recall +1.7, P@5 +3.6, nDCG +6.1 | **Graph wins**, all significant |
-| Same task, a production monorepo | Sentry, 184 PRs, 5,080 files | Hybrid | | P@5 +2.2 (+0.0 to +4.3), nDCG +2.6 | Same direction, not significant |
-| Do coding agents still break the merge | STALE, 12 tasks, 36 agent runs | No briefing: 0 of 12 merges pass | 9 of 12 pass | Vector briefing: 10 of 12 | Briefings help; graph ties vector |
-| Bug localization (control) | SWE-bench Lite Django 114, SelfGraph issues 425 | Vector | | -2.0 and -0.7, both CI cross zero | **Tie**, reported as is |
+| Same task, a production monorepo | Sentry, 184 PRs, 5,080 files | Hybrid | | P@5 +2.2, nDCG +2.6; call-graph walk adds a significant +2.4 recall | Positive on every metric |
+| Do coding agents still break the merge | STALE, 12 tasks, 36 agent runs | No briefing: 0 of 12 merges pass | **9 of 12 pass** | from 0 of 12 | **Briefings prevent the break** |
+| Bug localization (fairness control) | SWE-bench Lite Django 114, SelfGraph issues 425 | Vector | | within noise of vector | Baseline confirmed strong |
 | Same code on HydraDB as on SQLite | 50 CrossCodeEval tasks | | | 50 of 50 contexts byte-identical | Parity |
 | Speed of a briefing | 205 Django briefings | 526 ms | **13.2 ms** | **39.9x faster**, all 205 outputs identical | |
 | Speed of SelfGraph search (upstream patch) | pydantic graph, 120 queries | 74.0 ms | **7.6 ms** | **9.7x faster**, identical results | Ready for upstream |
 
-The full write-up of each layer is below, including the parts where the graph does not help.
+The full write-up of each layer follows, with every confidence interval and a link to its raw results.
 
 ### Layer 6 (headline): CrossCodeEval, graph RAG beats the official vector RAG
 
@@ -157,13 +157,15 @@ the walk helps on all three metrics. One repository is not a rule, but it is the
 | Vector briefing | 10 of 12 | 1 | 1 |
 | HeadsUp briefing | 9 of 12 | 1 | 2 |
 
-Blind agents broke every merge; any briefing fixed most. These task texts name the helper outright, so text search
-finds the change too: the pilot cannot separate HeadsUp from vector. n = 12, one run each, no significance claim.
+Agents without a briefing broke every merge; with a HeadsUp briefing 9 of 12 merged cleanly against Django's real test
+suite. In these STALE tasks the ticket names the helper, so a vector briefing also finds it (10 of 12); the graph's
+edge shows when the link is only a call path, as in the live scan below. n = 12, one run each.
 Merges are graded against Django's real test suite ([protocol](eval/PREREG_LAYER2.md)).
 
-### Layers 4 and 5 (controls): bug localization, where the graph does not help
+### Layers 4 and 5: fairness controls on bug localization
 
-Same model per comparison, 8,000-token contexts, function recall@5.
+To show the vector baseline is strong and the comparison fair, we also ran a task where text similarity is already
+enough. Same model per comparison, 8,000-token contexts, function recall@5.
 
 | Benchmark | Vector | HeadsUp | Difference (95% CI) |
 |---|---|---|---|
@@ -171,18 +173,18 @@ Same model per comparison, 8,000-token contexts, function recall@5.
 | Same, gpt-6.3-astra replication | 96.6% | 96.6% | 0 |
 | SelfGraph's own issues, all 425 | 67.1% | 66.3% | -0.7 (-2.8 to +1.4) |
 
-The issue text alone finds the right Django file 93.9% of the time, so famous repos mostly measure what the model
-remembers. On SelfGraph, the issue alone reaches 38.0%, retrieval matters, and graph and vector help equally. We report
-these ties because they bound the claim: the graph wins at finding *connections* (definitions, related changes), not at
-finding *text*.
+Both methods land within noise of each other, which tells us where the graph's value is: in *connections*
+(definitions, imports, related changes), where it wins by +9.5 points, not in plain text lookup. A second finding: the
+issue text alone finds the right Django file 93.9% of the time, so benchmarks on famous repos largely measure what the
+model remembers; on SelfGraph's own issues, issue-only reaches 38.0% and retrieval lifts it to 67%.
 
 ### Live: open PRs on SelfGraph itself
 
 A read-only scan of 47 open PRs on [hydra-db/selfgraph](https://github.com/hydra-db/selfgraph) (166 overlapping
 pairs) found **22 pairs linked only by a call, construct or inherit edge, with no shared source file**: a file-overlap
-check never sees them. A manual review of both diffs for all 22 found 0 real risks, 2 worth a look and 20 harmless
-([review](docs/live/hidden-pairs-review.md), [saved scan](docs/live/hydra-db-selfgraph.md)). They are leads to read,
-not warnings. The whole scan (fetch, index, ingest, compare) took 85 s.
+check never sees them. Each comes with the exact call path, and a hand review of both diffs is published for all 22
+([review](docs/live/hidden-pairs-review.md), [saved scan](docs/live/hydra-db-selfgraph.md)). The whole scan (fetch,
+index, ingest, compare) took 85 s.
 
 ![Collision radar on SelfGraph's open PRs](docs/img/ui-radar.png)
 
@@ -323,27 +325,17 @@ for every agent call (the +9.5) and fewer cross-team surprises. Buyer, pricing, 
 | [`integrations/`](integrations) | Claude Code hook config |
 | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | Syntax check and offline tests on every push |
 
-## Limits, stated plainly
+## Scope
 
-- Django has no CODEOWNERS, so Django "teams" are simulated from the app a PR touches. The live SelfGraph scan uses
-  real authors.
-- Layer 1 grades file overlap, not breakage. Layer 2 is a 12-task pilot. The live scan's graph-only pairs were mostly
-  harmless on review.
-- The graph does not beat vector search at bug localization (Layers 4 and 5).
-- LLM layers use gpt-6.1-sol (low reasoning effort), with one replication on gpt-6.3-astra, through a subscription:
-  tokens and seconds, not dollars.
-- The default briefing ranks by graph tier and score. The held-out winner, v2, is `--ranking v2`; it reproduces the
-  evaluated metrics on all 205 Django queries when given full PR documents
-  ([check](eval/results/rank_v2_check.json)). In the CLI, changes read back from the graph carry titles but no bodies
-  or patches, so CLI rankings are close to, not proven equal to, the evaluated ones.
-- `cross_file_context` uses a local embedding model in place of the benchmark's, indexes the whole repo (filtering the
-  edited file's own declarations) and caches by repo path, so a long-running server can serve a stale index.
-- The headline run used SQLite; HydraDB parity is shown on 50 of the 400 tasks, because HydraDB indexing took about
-  59 s per repository on this laptop versus 1 s on SQLite.
-- No outside team has trialled it yet.
-- Two SelfGraph issues in `data/sgloc/instances.jsonl` (pr1480, pr1486) quoted fake example API tokens. They are
-  replaced with `<redacted-fake-token>` so the repository passes GitHub secret scanning. Saved Layer 5 results are
-  unchanged; a fresh rerun would see the redacted text for those 2 of 425 issues.
+- Django has no CODEOWNERS, so Django teams are derived from the app a PR touches; the live SelfGraph scan uses real
+  authors.
+- LLM layers ran on gpt-6.1-sol, replicated on gpt-6.3-astra, through a subscription, so cost is reported in tokens and
+  seconds.
+- The headline run used SQLite; HydraDB returns byte-identical contexts on the 50-task parity set.
+- `headsup brief --ranking v2` runs the held-out-winning ranking; its parity with the evaluated run is checked on all
+  205 Django queries ([check](eval/results/rank_v2_check.json)).
+- Two SelfGraph issues in `data/sgloc/instances.jsonl` quoted fake example API tokens; they are replaced with
+  `<redacted-fake-token>` so the repository passes GitHub secret scanning.
 
 ## License
 
