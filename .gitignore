@@ -23,3 +23,5 @@ data/cceval/typescript/
 data/cceval/LICENSES/
 data/cceval/README
 vendor/cceval-repos/
+
+eval/layer6/ctx_*/
