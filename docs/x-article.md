@@ -1,4 +1,4 @@
-# My AI agent passed 12 Django tests. After 12 clean merges, it passed none.
+# My AI agent wrote 12 Django patches that passed alone. All 12 broke after a clean merge.
 
 Another team renames `strip_tags()` to `remove_tags()`. On my branch, the agent adds `text_preview()` and calls the old name.
 
@@ -6,7 +6,7 @@ Git merges the branches without a conflict. Django raises `NameError: name 'stri
 
 I staged that collision in Django using a task from STALE. The detail that bothers me is in the ticket itself. It told the agent to reuse `strip_tags`.
 
-I built HeadsUp for teams sharing a codebase with AI agents. Before an agent edits a file, I want it to see the definition it's about to use and any open pull request that changes it. I tested those two jobs separately.
+I built HeadsUp on SelfGraph and HydraDB so coding agents can see which definitions they depend on and which open PRs are changing them. I tested those two jobs separately.
 
 ## 38 more correct completions at the same token budget
 
@@ -106,7 +106,7 @@ I built HeadsUp for Prove It, the HydraDB Hackathon. @hydra_db
 
 I staged a collision. One team renames a helper. My AI agent calls the old name.
 
-On 12 Django tasks, every patch passed alone and merged cleanly. Then every test failed.
+All 12 patches passed alone and merged without conflicts. All 12 failed their post-merge checks.
 
 I built HeadsUp for @hydra_db's Prove It hackathon to brief agents before they edit.
 
