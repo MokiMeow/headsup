@@ -9,12 +9,14 @@ A code graph for teams that ship with AI agents. Built on [SelfGraph](https://gi
 [![Live demo](https://img.shields.io/badge/live%20demo-headsup--graph.vercel.app-black)](https://headsup-graph.vercel.app)
 [![Offline checks](https://github.com/MokiMeow/headsup/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
 [![Article](https://img.shields.io/badge/article-read%20the%20write--up-ff4d2e)](https://headsup-graph.vercel.app/article)
+[![Diagrams](https://img.shields.io/badge/diagrams-seven%20explainers-ff4d2e)](https://headsup-graph.vercel.app/diagrams)
+[![Walkthrough](https://img.shields.io/badge/walkthrough-YouTube-ff4d2e)](https://youtu.be/9T-mDpozXDU)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-3776ab)
 ![License: MIT](https://img.shields.io/badge/license-MIT-black)
 ![Tests: 54](https://img.shields.io/badge/tests-54%20passing-2ea44f)
 ![make eval: passing](https://img.shields.io/badge/make%20eval-passing-2ea44f)
 
-**[Live interactive demo](https://headsup-graph.vercel.app)** · **[Watch the launch film (2:40)](https://headsup-graph.vercel.app/headsup-film.mp4)** · **[Read the article](https://headsup-graph.vercel.app/article)** · **[See it in seven diagrams](https://headsup-graph.vercel.app/diagrams)** · [Judging criteria, mapped to evidence](docs/HACKATHON.md) · [Results](#results) · [How it works](#how-it-works) · [Run it](#run-it) · [Reproduce every number](#reproduce-every-number) · [Repository map](#repository-map)
+**[Live interactive demo](https://headsup-graph.vercel.app)** · **[Watch the launch film (2:40)](https://headsup-graph.vercel.app/headsup-film.mp4)** · **[Read the article](https://headsup-graph.vercel.app/article)** · **[See it in seven diagrams](https://headsup-graph.vercel.app/diagrams)** · **[Watch the walkthrough](https://youtu.be/9T-mDpozXDU)** · [Judging criteria, mapped to evidence](docs/HACKATHON.md) · [Results](#results) · [How it works](#how-it-works) · [Run it](#run-it) · [Reproduce every number](#reproduce-every-number) · [Repository map](#repository-map)
 
 </div>
 
