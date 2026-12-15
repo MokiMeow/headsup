@@ -37,6 +37,7 @@ RESTORED_GOLD = DATA / "gold_lite_sqlite"
 SGLOC = "runs_sgloc_sqlite.jsonl"
 CC_ARMS = ("vector", "headsup", "none", "graph_only", "headsup_noedges")  # last one: declared ablation
 CC_RUNS = "layer6/runs_test.jsonl"
+CC_REPORT = "results/layer6_cceval.json"
 CC_REV = "40c68d2b7ca2a8eae95d901ac80e6a540a84a53d"
 CC_ARCHIVE_SHA256 = "d65c0316f63df3434deac3b67ae95478cbe00c706c14ff1a91e1173619962b88"
 CC_HASHES = {
@@ -539,6 +540,18 @@ def stage_cc_repos(work, inputs):
         run("git", "checkout", "-q", "--detach", sha, cwd=repos / name)
 
 
+def compare_layer6(expected, actual, path="Layer 6"):
+    """Check every reported metric and identify the first difference."""
+    if isinstance(expected, dict) and isinstance(actual, dict):
+        changed = expected.keys() ^ actual.keys()
+        if changed:
+            raise ValueError(f"{path} fields differ: {sorted(changed)}")
+        for key, value in expected.items():
+            compare_layer6(value, actual[key], f"{path}.{key}")
+    elif actual != expected:
+        raise ValueError(f"{path} differs from committed report: expected {expected}, got {actual}")
+
+
 def run_layer6(out, *, fresh=False):
     work = out.parent
     inputs = stage_cc_inputs(work)
@@ -561,6 +574,9 @@ def run_layer6(out, *, fresh=False):
         shutil.copyfile(E / CC_RUNS, out / CC_RUNS)
     print("Layer 6 CrossCodeEval", check_layer6(out / CC_RUNS))
     run(sys.executable, "-B", "eval/run_cceval.py", "report", cwd=work)
+    if not fresh:
+        compare_layer6(read(E / CC_REPORT), read(out / CC_REPORT))
+        print("Layer 6 replay matches the committed report")
 
 
 def summary(out, store, fresh, missing, layer5):

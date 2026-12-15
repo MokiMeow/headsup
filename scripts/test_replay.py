@@ -2,6 +2,8 @@
 import hashlib
 import io
 import json
+import shutil
+import subprocess
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -10,6 +12,7 @@ from unittest.mock import call, patch
 
 from scripts import cost_table as cost
 from scripts import fetch_data as driver
+from scripts import parity
 
 
 class VerificationTests(unittest.TestCase):
@@ -137,6 +140,10 @@ class CrossCodeEvalTests(unittest.TestCase):
                     redirect_stdout(io.StringIO()):
                 work = Path(tmp)
                 out = work / "eval"
+                if not fresh:
+                    report = "results/layer6_cceval.json"
+                    (out / "results").mkdir(parents=True)
+                    (out / report).write_bytes((driver.E / report).read_bytes())
                 driver.run_layer6(out, fresh=fresh)
                 log = out / driver.CC_RUNS
                 check.assert_called_once_with(log)
@@ -159,7 +166,46 @@ class CrossCodeEvalTests(unittest.TestCase):
                 self.assertEqual(run.call_args_list, commands)
 
 
+class ParityTests(unittest.TestCase):
+    def test_check_is_read_only_with_or_without_local_contexts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            report = root / "eval/results/layer6_hydradb_parity.json"
+            for path in ("scripts/parity.py", "data/cceval/test400.json", report.relative_to(root),
+                         "eval/results/layer6_context_manifest.json"):
+                (root / path).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(parity.ROOT / path, root / path)
+
+            def check(status):
+                before = report.read_bytes()
+                result = subprocess.run([driver.sys.executable, "scripts/parity.py", "--check"],
+                                        cwd=root, capture_output=True, text=True)
+                self.assertEqual(report.read_bytes(), before)
+                self.assertEqual(result.returncode, status, result.stdout + result.stderr)
+
+            check(0)
+            data = driver.read(report)
+            row = data["tasks"][0]
+            name = row["task"].replace("/", "__") + ".json"
+            local = root / "eval/layer6/ctx_test" / name
+            local.parent.mkdir(parents=True)
+            local.write_text('{"headsup":"changed","graph_only":""}', encoding="utf-8", newline="")
+            check(1)
+            local.unlink()
+            # Matching store hashes still have to agree with the independent manifest.
+            row["sha256_graph_only_sqlite"] = row["sha256_graph_only_hydradb"] = "0" * 64
+            report.write_text(json.dumps(data), encoding="utf-8", newline="")
+            check(1)
+
+
 class CostTests(unittest.TestCase):
+    def test_layer6_costs_come_from_saved_runs_only(self):
+        report = cost.report()
+        self.assertIn("Source `eval/layer6/runs_test.jsonl`", report)
+        self.assertNotIn("Source `eval/results/layer6_cceval.json`", report)
+        self.assertIn("| vector (gpt-6.1-sol) | 400 | 22041.5 / 23234 | 35 / 115 | 6.3 / 9.8 |", report)
+        self.assertIn("| headsup (gpt-6.1-sol) | 400 | 22044.5 / 23232 | 27 / 89 | 5.9 / 10 |", report)
+
     def test_nearest_rank_and_missing_values(self):
         self.assertEqual(cost.stats([None, None]), "not recorded")
         self.assertEqual(cost.stats([0, None, 1]), "0.5 / 1 (n=2)")
