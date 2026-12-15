@@ -59,4 +59,4 @@ In Layers 4 and 5 the graph ties vector at locating bugs. SWE-bench Lite Django,
 - Live demo: https://headsup-graph.vercel.app
 - Article: https://headsup-graph.vercel.app/article (also on DEV: https://dev.to/mohith/a-code-graph-got-my-ai-agent-95-points-more-cross-file-code-right-it-started-with-12-broken-5314)
 - X thread: https://x.com/smohiths/status/2132703090390565000
-- SelfGraph PRs: https://github.com/hydra-db/selfgraph/pull/1637 and https://github.com/hydra-db/selfgraph/pull/1638
+- SelfGraph PRs: https://github.com/hydra-db/selfgraph/pull/1637 and https://github.com/hydra-db/selfgraph/pull/1638 (both merged)

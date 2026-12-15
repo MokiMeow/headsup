@@ -303,7 +303,7 @@ def speed():
     b = ""
     cards = [("Briefing", f"{sp['brief_before_ms']:.0f} ms", f"{sp['brief_after_ms']:.0f} ms", f"{sp['brief_speedup']:.0f}x faster, {sp['identical']} of {sp['tasks']} outputs identical"),
              ("Cold start", f"{sp['cold_before_s']:.1f} s", f"{sp['cold_after_s']:.1f} s", "graph load with the new seed index"),
-             ("SelfGraph search", "74 ms", "7.6 ms", "9.7x, upstream PRs #1637 merged and #1638")]
+             ("SelfGraph search", "74 ms", "7.6 ms", "9.7x, upstream PRs #1637 and #1638, both merged")]
     for i, (k, a, z, s) in enumerate(cards):
         x = 56 + i * 372
         b += box(x, 150, 348, 196, CARD)

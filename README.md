@@ -325,7 +325,7 @@ Two performance patches for SelfGraph's search, with tests, both passing SelfGra
 Checked against every open and closed SelfGraph issue and PR for duplicates, and test-merged with the open PRs that
 touch the same files (no conflicts). Filed upstream as [selfgraph#1631](https://github.com/hydra-db/selfgraph/issues/1631)
 and [selfgraph#1632](https://github.com/hydra-db/selfgraph/issues/1632), following SelfGraph's issue-first process. A maintainer reproduced both slowdowns and approved them; the fixes, now
-covering both the Python and TypeScript SDKs, are open as [selfgraph#1637](https://github.com/hydra-db/selfgraph/pull/1637)
+covering both the Python and TypeScript SDKs, are **both merged** into SelfGraph: [selfgraph#1637](https://github.com/hydra-db/selfgraph/pull/1637)
 and [selfgraph#1638](https://github.com/hydra-db/selfgraph/pull/1638).
 
 ## Run it
