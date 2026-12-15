@@ -265,6 +265,8 @@
   }
   @media (pointer: coarse) { .nav, .quick, .iconbtn { min-height: 44px; } .btn { height: 44px; } .li { padding: 12px 14px; } .seg button, .tabs2 button { min-height: 36px; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.ghbtn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:inherit}.ghbtn:hover{border-color:#555}
+#status a,#mode-note a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 </style>
 </head>
 <body>
@@ -284,7 +286,7 @@
   <div class="scrim" id="scrim"></div>
 
   <main>
-    <div class="bar"><button class="iconbtn" id="toggle" aria-label="Toggle sidebar" title="Toggle sidebar (Ctrl+B)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/></svg></button><span class="sep"></span><span class="crumb">HeadsUp</span><span class="crumb">/</span><h1 id="title">Overview</h1><span class="spacer"></span><span class="chip" id="graphchip"></span><span class="chip hide-md">Built on <b>HydraDB</b> + <b>SelfGraph</b></span></div>
+    <div class="bar"><button class="iconbtn" id="toggle" aria-label="Toggle sidebar" title="Toggle sidebar (Ctrl+B)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/></svg></button><span class="sep"></span><span class="crumb">HeadsUp</span><span class="crumb">/</span><h1 id="title">Overview</h1><span class="spacer"></span><span class="chip" id="graphchip"></span><span class="chip hide-md">Built on <b>HydraDB</b> + <b>SelfGraph</b></span><a class="chip ghbtn" href="https://github.com/MokiMeow/headsup" target="_blank" rel="noopener" title="Source code, setup and make eval"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 23.5 12C23.5 5.7 18.3.5 12 .5z"/></svg><b>GitHub</b></a></div>
 
     <!-- OVERVIEW -->
     <section class="page" id="p-overview">
@@ -450,9 +452,9 @@ async function boot() {
   } catch {
     try {
       REPLAY = await (await fetch("replay.json")).json(); EXAMPLES = REPLAY.briefings.map((b) => b.task);
-      $("#status").innerHTML = `<span class="dot"></span><span class="t">Offline replay<div style="margin-top:4px">recorded on ${esc(REPLAY.status.store)}</div></span>`;
+      $("#status").innerHTML = `<span class="dot"></span><span class="t">Interactive demo<div style="margin-top:4px">${REPLAY.briefings.length} briefings recorded on ${esc(REPLAY.status.store)} · <a href="https://github.com/MokiMeow/headsup#run-it" target="_blank" rel="noopener">run it yourself</a></div></span>`;
       $("#graphchip").innerHTML = `<b>${REPLAY.status.declarations.toLocaleString()}</b> declarations`;
-      $("#mode-note").textContent = "Offline replay: only recorded examples. Start the backend to brief any task.";
+      $("#mode-note").innerHTML = `Interactive demo: ${REPLAY.briefings.length} briefings recorded from the real Django graph. To brief any task, <a href="https://github.com/MokiMeow/headsup#run-it" target="_blank" rel="noopener">clone the repo and run it locally</a>.`;
     } catch { $("#status").innerHTML = `<span class="dot"></span><span class="t">Not connected<div style="margin-top:4px">python -m headsup.web</div></span>`; }
   }
   try { CC = await (await fetch("data/cceval.json")).json(); } catch {}
@@ -571,7 +573,7 @@ function setExamples() {
 }
 async function getBrief(task) {
   if (LIVE) return (await fetch("/api/brief", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task }) })).json();
-  if (REPLAY) return REPLAY.briefings.find((b) => b.task === task) || { error: "Offline replay only has the recorded examples. Start the backend to brief any task." };
+  if (REPLAY) return REPLAY.briefings.find((b) => b.task === task) || { error: "This hosted demo serves the recorded example briefings. Pick one of the examples, or clone https://github.com/MokiMeow/headsup and run python -m headsup.web to brief any task on your own graph." };
   return { error: "No backend is running." };
 }
 $("#run").onclick = () => run();

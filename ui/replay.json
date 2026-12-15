@@ -38,7 +38,12 @@
    "Add a `text_preview(html, n)` helper in django/utils/html.py that returns the first n characters of the tag-free text, reusing strip_tags.",
    "Show a confirmation count on the admin delete_selected action page for inline formsets.",
    "Make QuerySet.bulk_create() return primary keys on SQLite when update_conflicts is used.",
-   "Change how Paginator.get_elided_page_range handles very small page counts."
+   "Change how Paginator.get_elided_page_range handles very small page counts.",
+   "Make the template include tag name the missing template in its TemplateDoesNotExist error.",
+   "Change how JSONField key transforms build their SQL on PostgreSQL.",
+   "Make the auth password validators report every failure instead of stopping at the first.",
+   "Change how the migration autodetector orders AddField and AlterField operations.",
+   "Add a timeout option to EmailMessage.send() in django/core/mail/message.py."
   ]
  },
  "results": {
@@ -420,6 +425,198 @@
     "mentions_code": 161
    }
   },
+  "layer6_cceval": {
+   "n_tasks": 400,
+   "duplicates_ignored": 0,
+   "arms": {
+    "vector": {
+     "n": 400,
+     "em": 0.395,
+     "es": 80.74046405497488,
+     "id_em": 0.4375,
+     "failed": 0,
+     "contaminated": 0,
+     "median_seconds": 6.3,
+     "median_input_tokens": 22042
+    },
+    "headsup": {
+     "n": 400,
+     "em": 0.49,
+     "es": 84.37459864188035,
+     "id_em": 0.535,
+     "failed": 0,
+     "contaminated": 0,
+     "median_seconds": 5.9,
+     "median_input_tokens": 22048
+    },
+    "none": {
+     "n": 400,
+     "em": 0.2675,
+     "es": 74.925354335774,
+     "id_em": 0.3125,
+     "failed": 0,
+     "contaminated": 0,
+     "median_seconds": 6.4,
+     "median_input_tokens": 21356
+    },
+    "graph_only": {
+     "n": 400,
+     "em": 0.4275,
+     "es": 81.97060563405432,
+     "id_em": 0.47,
+     "failed": 0,
+     "contaminated": 0,
+     "median_seconds": 6.2,
+     "median_input_tokens": 21802
+    },
+    "headsup_noedges": {
+     "n": 400,
+     "em": 0.4925,
+     "es": 84.90233937951572,
+     "id_em": 0.535,
+     "failed": 0,
+     "contaminated": 0,
+     "median_seconds": 13.3,
+     "median_input_tokens": 22042
+    }
+   },
+   "tests": {
+    "headsup vs vector": {
+     "n": 400,
+     "em_a": 0.49,
+     "em_b": 0.395,
+     "em_diff": 0.095,
+     "em_ci": [
+      0.0575,
+      0.1325
+     ],
+     "wins": 50,
+     "losses": 12,
+     "mcnemar_p": 1.2143807700186297e-06,
+     "es_diff": 3.6341345869054713,
+     "es_ci": [
+      2.065582091400272,
+      5.211536844294907
+     ]
+    },
+    "graph_only vs vector": {
+     "n": 400,
+     "em_a": 0.4275,
+     "em_b": 0.395,
+     "em_diff": 0.0325,
+     "em_ci": [
+      -0.01,
+      0.075
+     ],
+     "wins": 45,
+     "losses": 32,
+     "mcnemar_p": 0.17106097355391156,
+     "es_diff": 1.2301415790794321,
+     "es_ci": [
+      -0.6375750387450463,
+      3.073449343716989
+     ]
+    },
+    "vector vs none": {
+     "n": 400,
+     "em_a": 0.395,
+     "em_b": 0.2675,
+     "em_diff": 0.1275,
+     "em_ci": [
+      0.0875,
+      0.1675
+     ],
+     "wins": 61,
+     "losses": 10,
+     "mcnemar_p": 4.6446053760977124e-10,
+     "es_diff": 5.815109719200867,
+     "es_ci": [
+      4.051411931654467,
+      7.614145079508531
+     ]
+    },
+    "headsup vs none": {
+     "n": 400,
+     "em_a": 0.49,
+     "em_b": 0.2675,
+     "em_diff": 0.2225,
+     "em_ci": [
+      0.18,
+      0.2675
+     ],
+     "wins": 96,
+     "losses": 7,
+     "mcnemar_p": 4.207682867061068e-21,
+     "es_diff": 9.449244306106339,
+     "es_ci": [
+      7.655419579139363,
+      11.313568560155845
+     ]
+    },
+    "headsup vs graph_only": {
+     "n": 400,
+     "em_a": 0.49,
+     "em_b": 0.4275,
+     "em_diff": 0.0625,
+     "em_ci": [
+      0.025,
+      0.1
+     ],
+     "wins": 41,
+     "losses": 16,
+     "mcnemar_p": 0.0012635594724354632,
+     "es_diff": 2.4039930078260388,
+     "es_ci": [
+      0.8594785288729194,
+      4.037608943624845
+     ]
+    },
+    "headsup vs headsup_noedges": {
+     "n": 400,
+     "em_a": 0.49,
+     "em_b": 0.4925,
+     "em_diff": -0.0025,
+     "em_ci": [
+      -0.025,
+      0.02
+     ],
+     "wins": 9,
+     "losses": 10,
+     "mcnemar_p": 1.0,
+     "es_diff": -0.5277407376353797,
+     "es_ci": [
+      -1.6100653208863036,
+      0.5104398864665943
+     ]
+    }
+   },
+   "sensitivity": {
+    "comments removed (official style)": {
+     "n": 400,
+     "headsup": 0.4975,
+     "vector": 0.4025,
+     "diff": 0.095,
+     "ci": [
+      0.0575,
+      0.1325
+     ],
+     "wins": 50,
+     "losses": 12
+    },
+    "repo-disjoint from dev": {
+     "n": 272,
+     "headsup": 0.4963235294117647,
+     "vector": 0.41544117647058826,
+     "diff": 0.08088235294117647,
+     "ci": [
+      0.03676470588235294,
+      0.125
+     ],
+     "wins": 31,
+     "losses": 9
+    }
+   }
+  },
   "layer2": {
    "blind": {
     "runs": 12,
@@ -458,11 +655,10 @@
   {
    "task": "Add a `text_preview(html, n)` helper in django/utils/html.py that returns the first n characters of the tag-free text, reusing strip_tags.",
    "store": "sqlite",
-   "seconds": 1.6,
+   "seconds": 0.26,
    "seeds": 11,
    "unresolved": [
     "text_preview(html, n",
-    "html.py",
     "text_preview"
    ],
    "items": [
@@ -473,7 +669,7 @@
      "state": "merged",
      "score": 2.5,
      "tier": 0,
-     "tier_text": "edits a symbol your task names",
+     "tier_text": "edits a file your task names",
      "files": [
       "django/utils/html.py"
      ],
@@ -481,7 +677,7 @@
       "escape"
      ],
      "why": [
-      "escape matches your task, and this change edits it"
+      "your task names django/utils/html.py, and this change edits that file"
      ]
     },
     {
@@ -491,14 +687,16 @@
      "state": "merged",
      "score": 2.0,
      "tier": 0,
-     "tier_text": "edits a symbol your task names",
+     "tier_text": "edits a file your task names",
      "files": [
       "django/utils/html.py"
      ],
      "symbols": [
       "Urlizer"
      ],
-     "why": []
+     "why": [
+      "your task names django/utils/html.py, and this change edits that file"
+     ]
     },
     {
      "key": "PR #20060",
@@ -507,14 +705,16 @@
      "state": "merged",
      "score": 2.0,
      "tier": 0,
-     "tier_text": "edits a symbol your task names",
+     "tier_text": "edits a file your task names",
      "files": [
       "django/utils/html.py"
      ],
      "symbols": [
       "Urlizer"
      ],
-     "why": []
+     "why": [
+      "your task names django/utils/html.py, and this change edits that file"
+     ]
     },
     {
      "key": "PR #19176",
@@ -523,7 +723,7 @@
      "state": "merged",
      "score": 2.5,
      "tier": 1,
-     "tier_text": "edits code within 2 calls of your task",
+     "tier_text": "reached in 1 call step",
      "files": [
       "django/template/defaulttags.py"
      ],
@@ -549,7 +749,7 @@
      "state": "merged",
      "score": 1.0,
      "tier": 1,
-     "tier_text": "edits code within 2 calls of your task",
+     "tier_text": "same file as your task's code",
      "files": [
       "django/contrib/gis/db/models/aggregates.py",
       "django/contrib/postgres/aggregates/general.py",
@@ -568,7 +768,9 @@
       "BaseDatabaseFeatures",
       "BaseExpression.__init__"
      ],
-     "why": []
+     "why": [
+      "edits django/db/backends/postgresql/features.py, which holds code your task maps to"
+     ]
     }
    ],
    "suppressed": 27
@@ -576,7 +778,7 @@
   {
    "task": "Show a confirmation count on the admin delete_selected action page for inline formsets.",
    "store": "sqlite",
-   "seconds": 0.42,
+   "seconds": 0.06,
    "seeds": 11,
    "unresolved": [],
    "items": [
@@ -616,7 +818,7 @@
      "state": "merged",
      "score": 3.83,
      "tier": 1,
-     "tier_text": "edits code within 2 calls of your task",
+     "tier_text": "reached in 2 call steps",
      "files": [
       "django/contrib/admin/options.py",
       "django/contrib/admin/sites.py",
@@ -646,7 +848,7 @@
      "state": "merged",
      "score": 3.0,
      "tier": 1,
-     "tier_text": "edits code within 2 calls of your task",
+     "tier_text": "edits code that matches your task",
      "files": [
       "django/contrib/admin/checks.py",
       "django/contrib/admin/options.py"
@@ -662,7 +864,7 @@
       "ModelAdminChecks._check_list_select_related"
      ],
      "why": [
-      "InlineModelAdmin.get_formset.DeleteProtectedModelForm.hand_clean_DELETE matches your task, and this change edits it"
+      "InlineModelAdmin.get_formset.DeleteProtectedModelForm.hand_clean_DELETE matches your task text, and this change edits it"
      ]
     },
     {
@@ -672,7 +874,7 @@
      "state": "merged",
      "score": 2.33,
      "tier": 1,
-     "tier_text": "edits code within 2 calls of your task",
+     "tier_text": "weak link",
      "files": [
       "django/forms/fields.py"
      ],
@@ -686,7 +888,9 @@
       "MultipleChoiceField.validate",
       "NullBooleanField.validate"
      ],
-     "why": []
+     "why": [
+      "near your task's code in the graph, but no call path of 3 steps or fewer was found"
+     ]
     },
     {
      "key": "PR #18268",
@@ -695,7 +899,7 @@
      "state": "merged",
      "score": 1.5,
      "tier": 1,
-     "tier_text": "edits code within 2 calls of your task",
+     "tier_text": "reached in 2 call steps",
      "files": [
       "django/contrib/admin/options.py",
       "django/contrib/auth/admin.py"
@@ -717,7 +921,7 @@
   {
    "task": "Make QuerySet.bulk_create() return primary keys on SQLite when update_conflicts is used.",
    "store": "sqlite",
-   "seconds": 0.33,
+   "seconds": 0.07,
    "seeds": 14,
    "unresolved": [
     "update_conflicts"
@@ -816,7 +1020,7 @@
      "state": "merged",
      "score": 13.5,
      "tier": 1,
-     "tier_text": "edits code within 2 calls of your task",
+     "tier_text": "same file as your task's code",
      "files": [
       "django/contrib/contenttypes/fields.py",
       "django/core/exceptions.py",
@@ -835,7 +1039,9 @@
       "ForwardManyToOneDescriptor.RelatedObjectDoesNotExist",
       "ForwardManyToOneDescriptor.__get__"
      ],
-     "why": []
+     "why": [
+      "edits django/contrib/contenttypes/fields.py, which holds code your task maps to"
+     ]
     }
    ],
    "suppressed": 62
@@ -843,11 +1049,529 @@
   {
    "task": "Change how Paginator.get_elided_page_range handles very small page counts.",
    "store": "sqlite",
-   "seconds": 0.18,
+   "seconds": 0.04,
    "seeds": 10,
    "unresolved": [],
    "items": [],
    "suppressed": 0
+  },
+  {
+   "task": "Make the template include tag name the missing template in its TemplateDoesNotExist error.",
+   "store": "sqlite",
+   "seconds": 0.06,
+   "seeds": 10,
+   "unresolved": [],
+   "items": [
+    {
+     "key": "PR #16012",
+     "title": "Fixed #12090 -- Show admin actions on the edit pages too",
+     "team": "contrib/admin team (simulated)",
+     "state": "merged",
+     "score": 6.5,
+     "tier": 1,
+     "tier_text": "same file as your task's code",
+     "files": [
+      "django/contrib/admin/__init__.py",
+      "django/contrib/admin/checks.py",
+      "django/contrib/admin/decorators.py",
+      "django/contrib/admin/options.py",
+      "django/contrib/admin/templatetags/admin_modify.py"
+     ],
+     "symbols": [
+      "ModelAdmin._changeform_view",
+      "ModelAdmin._filter_actions_by_permissions",
+      "ModelAdmin._get_action_description",
+      "ModelAdmin._get_base_actions",
+      "ModelAdmin.changelist_view",
+      "ModelAdmin.get_action",
+      "ModelAdmin.get_action_choices",
+      "ModelAdmin.get_actions"
+     ],
+     "why": [
+      "edits django/contrib/admin/options.py, which holds code your task maps to"
+     ]
+    },
+    {
+     "key": "PR #19105",
+     "title": "Fixed #36127 -- Fixed to display whitespace in object str in admin.",
+     "team": "contrib/admin team (simulated)",
+     "state": "merged",
+     "score": 3.83,
+     "tier": 1,
+     "tier_text": "same file as your task's code",
+     "files": [
+      "django/contrib/admin/options.py",
+      "django/contrib/admin/sites.py",
+      "django/contrib/admin/templatetags/admin_list.py",
+      "django/contrib/admin/utils.py"
+     ],
+     "symbols": [
+      "AdminSite",
+      "ModelAdmin._changeform_view",
+      "ModelAdmin._delete_view",
+      "ModelAdmin.history_view",
+      "ModelAdmin.response_add",
+      "ModelAdmin.response_change",
+      "ModelAdmin.response_delete",
+      "display_for_value"
+     ],
+     "why": [
+      "edits django/contrib/admin/options.py, which holds code your task maps to"
+     ]
+    },
+    {
+     "key": "PR #21197",
+     "title": "Fixed #36984 -- Limited the objects displayed in inline formset error messages.",
+     "team": "contrib/admin team (simulated)",
+     "state": "merged",
+     "score": 2.5,
+     "tier": 1,
+     "tier_text": "same file as your task's code",
+     "files": [
+      "django/contrib/admin/checks.py",
+      "django/contrib/admin/options.py"
+     ],
+     "symbols": [
+      "BaseModelAdmin",
+      "BaseModelAdminChecks._check_readonly_fields_item",
+      "BaseModelAdminChecks.check",
+      "InlineModelAdmin.get_formset",
+      "InlineModelAdmin.get_formset.DeleteProtectedModelForm.hand_clean_DELETE",
+      "InlineModelAdminChecks.check",
+      "ModelAdmin",
+      "ModelAdminChecks._check_list_select_related"
+     ],
+     "why": [
+      "edits django/contrib/admin/options.py, which holds code your task maps to"
+     ]
+    },
+    {
+     "key": "PR #18268",
+     "title": "Fixed #35520 -- Avoided opening transaction for read-only ModelAdmin requests.",
+     "team": "contrib/admin team (simulated)",
+     "state": "merged",
+     "score": 2.0,
+     "tier": 1,
+     "tier_text": "edits code that matches your task",
+     "files": [
+      "django/contrib/admin/options.py",
+      "django/contrib/auth/admin.py"
+     ],
+     "symbols": [
+      "ModelAdmin._get_obj_does_not_exist_redirect",
+      "ModelAdmin.get_deleted_objects",
+      "UserAdmin.lookup_allowed"
+     ],
+     "why": [
+      "ModelAdmin._get_obj_does_not_exist_redirect matches your task text, and this change edits it"
+     ]
+    },
+    {
+     "key": "PR #19214",
+     "title": "Fixed #36217 -- Used LogEntry.save() for single object deletion in admin.",
+     "team": "contrib/admin team (simulated)",
+     "state": "merged",
+     "score": 1.5,
+     "tier": 1,
+     "tier_text": "same file as your task's code",
+     "files": [
+      "django/contrib/admin/models.py",
+      "django/contrib/admin/options.py"
+     ],
+     "symbols": [
+      "ModelAdmin.log_addition",
+      "ModelAdmin.log_change"
+     ],
+     "why": [
+      "edits django/contrib/admin/options.py, which holds code your task maps to"
+     ]
+    }
+   ],
+   "suppressed": 20
+  },
+  {
+   "task": "Change how JSONField key transforms build their SQL on PostgreSQL.",
+   "store": "sqlite",
+   "seconds": 0.05,
+   "seeds": 10,
+   "unresolved": [
+    "PostgreSQL"
+   ],
+   "items": [
+    {
+     "key": "PR #19030",
+     "title": "Fixed #36085 -- Added JSONField support for negative array indexing on SQLite.",
+     "team": "db/backends team (simulated)",
+     "state": "merged",
+     "score": 10.0,
+     "tier": 1,
+     "tier_text": "edits code that matches your task",
+     "files": [
+      "django/db/backends/base/features.py",
+      "django/db/backends/base/operations.py",
+      "django/db/backends/mysql/features.py",
+      "django/db/backends/oracle/features.py",
+      "django/db/backends/sqlite3/operations.py",
+      "django/db/models/fields/json.py"
+     ],
+     "symbols": [
+      "BaseDatabaseFeatures",
+      "BaseDatabaseOperations.prepare_join_on_clause",
+      "ContainedBy.as_sql",
+      "DataContains.as_sql",
+      "DatabaseFeatures",
+      "DatabaseOperations.on_conflict_suffix_sql",
+      "HasAnyKeys",
+      "HasKeyLookup.as_mysql"
+     ],
+     "why": [
+      "compile_json_path matches your task text, and this change edits it"
+     ]
+    },
+    {
+     "key": "PR #19793",
+     "title": "Fixed #36508 -- Interpreted __iexact=None on KeyTransforms as __exact=None.",
+     "team": "db/models team (simulated)",
+     "state": "merged",
+     "score": 4.0,
+     "tier": 1,
+     "tier_text": "reached in 1 call step",
+     "files": [
+      "django/db/models/fields/json.py"
+     ],
+     "symbols": [
+      "ContainedBy.as_sql",
+      "DataContains.as_sql",
+      "HasKeyLookup.as_oracle",
+      "HasKeyLookup.as_sql",
+      "KeyTransform.as_oracle",
+      "KeyTransformExact.as_oracle",
+      "KeyTransformIsNull.as_oracle"
+     ],
+     "why": [
+      "compile_json_path",
+      "HasKeyLookup.as_sql"
+     ]
+    },
+    {
+     "key": "PR #18361",
+     "title": "Fixed #35444 -- Added generic support for Aggregate.order_by",
+     "team": "db/backends team (simulated)",
+     "state": "merged",
+     "score": 1.17,
+     "tier": 1,
+     "tier_text": "reached in 1 call step",
+     "files": [
+      "django/contrib/gis/db/models/aggregates.py",
+      "django/contrib/postgres/aggregates/general.py",
+      "django/contrib/postgres/aggregates/mixins.py",
+      "django/db/backends/base/features.py",
+      "django/db/backends/mysql/features.py",
+      "django/db/backends/oracle/features.py"
+     ],
+     "symbols": [
+      "Aggregate.__init__",
+      "Aggregate._get_repr_options",
+      "Aggregate.as_sql",
+      "Aggregate.get_group_by_cols",
+      "Aggregate.resolve_expression",
+      "ArrayAgg",
+      "BaseDatabaseFeatures",
+      "BaseExpression.__init__"
+     ],
+     "why": [
+      "JSONField",
+      "JSONBAgg"
+     ]
+    },
+    {
+     "key": "PR #20071",
+     "title": "Refs #35381 -- Made JSONNull deconstruct using convenient import path.",
+     "team": "db/models team (simulated)",
+     "state": "merged",
+     "score": 1.0,
+     "tier": 1,
+     "tier_text": "same file as your task's code",
+     "files": [
+      "django/db/models/fields/json.py"
+     ],
+     "symbols": [
+      "JSONField.formfield"
+     ],
+     "why": [
+      "edits django/db/models/fields/json.py, which holds code your task maps to"
+     ]
+    }
+   ],
+   "suppressed": 3
+  },
+  {
+   "task": "Make the auth password validators report every failure instead of stopping at the first.",
+   "store": "sqlite",
+   "seconds": 0.05,
+   "seeds": 10,
+   "unresolved": [],
+   "items": [
+    {
+     "key": "PR #21145",
+     "title": "Fixed #37053 -- Added validate=True to base64.b64decode() calls.",
+     "team": "contrib/auth team (simulated)",
+     "state": "merged",
+     "score": 5.0,
+     "tier": 1,
+     "tier_text": "same file as your task's code",
+     "files": [
+      "django/contrib/auth/hashers.py",
+      "django/core/cache/backends/db.py",
+      "django/db/models/fields/__init__.py",
+      "django/http/multipartparser.py"
+     ],
+     "symbols": [
+      "Argon2PasswordHasher.decode",
+      "AutoFieldMixin.formfield",
+      "BCryptSHA256PasswordHasher.decode",
+      "BasePasswordHasher.decode",
+      "BigIntegerField.formfield",
+      "BinaryField.value_to_string",
+      "BooleanField.formfield",
+      "CharField.formfield"
+     ],
+     "why": [
+      "edits django/contrib/auth/hashers.py, which holds code your task maps to"
+     ]
+    },
+    {
+     "key": "PR #20998",
+     "title": "Refs #36913 -- Maintained error message determinism in MultipleChoiceField.validate().",
+     "team": "forms team (simulated)",
+     "state": "merged",
+     "score": 2.33,
+     "tier": 1,
+     "tier_text": "reached in 3 call steps",
+     "files": [
+      "django/forms/fields.py"
+     ],
+     "symbols": [
+      "BooleanField.validate",
+      "ChoiceField.validate",
+      "DecimalField.validate",
+      "Field.validate",
+      "FloatField.validate",
+      "MultiValueField.validate",
+      "MultipleChoiceField.validate",
+      "NullBooleanField.validate"
+     ],
+     "why": [
+      "get_default_password_validators",
+      "validate_password",
+      "ValidationError",
+      "BooleanField.validate"
+     ]
+    },
+    {
+     "key": "PR #18450",
+     "title": "Refs #373 -- Added Model._is_pk_set().",
+     "team": "db/models team (simulated)",
+     "state": "merged",
+     "score": 1.0,
+     "tier": 1,
+     "tier_text": "reached in 3 call steps",
+     "files": [
+      "django/contrib/contenttypes/forms.py",
+      "django/contrib/postgres/constraints.py",
+      "django/db/models/base.py",
+      "django/db/models/constraints.py",
+      "django/db/models/fields/related.py",
+      "django/db/models/fields/related_descriptors.py"
+     ],
+     "symbols": [
+      "BaseConstraint.validate",
+      "BaseGenericInlineFormSet.__init__",
+      "BaseInlineFormSet.__init__",
+      "BaseModelForm.__init__",
+      "BaseModelFormSet.__init__",
+      "BaseModelFormSet.save_existing_objects",
+      "CheckConstraint.validate",
+      "DeferredAttribute.__get__"
+     ],
+     "why": [
+      "get_default_password_validators",
+      "validate_password",
+      "ValidationError",
+      "ExclusionConstraint.validate"
+     ]
+    },
+    {
+     "key": "PR #19105",
+     "title": "Fixed #36127 -- Fixed to display whitespace in object str in admin.",
+     "team": "contrib/admin team (simulated)",
+     "state": "merged",
+     "score": 1.0,
+     "tier": 1,
+     "tier_text": "reached in 2 call steps",
+     "files": [
+      "django/contrib/admin/options.py",
+      "django/contrib/admin/sites.py",
+      "django/contrib/admin/templatetags/admin_list.py",
+      "django/contrib/admin/utils.py"
+     ],
+     "symbols": [
+      "AdminSite",
+      "ModelAdmin._changeform_view",
+      "ModelAdmin._delete_view",
+      "ModelAdmin.history_view",
+      "ModelAdmin.response_add",
+      "ModelAdmin.response_change",
+      "ModelAdmin.response_delete",
+      "display_for_value"
+     ],
+     "why": [
+      "_password_validators_help_text_html",
+      "format_html",
+      "get_deleted_objects.format_callback"
+     ]
+    },
+    {
+     "key": "PR #21283",
+     "title": "Bootstrapped Django 6.2.",
+     "team": "contrib/auth team (simulated)",
+     "state": "merged",
+     "score": 1.0,
+     "tier": 1,
+     "tier_text": "same file as your task's code",
+     "files": [
+      "django/__init__.py",
+      "django/contrib/auth/hashers.py",
+      "django/utils/deprecation.py"
+     ],
+     "symbols": [
+      "PBKDF2PasswordHasher"
+     ],
+     "why": [
+      "edits django/contrib/auth/hashers.py, which holds code your task maps to"
+     ]
+    }
+   ],
+   "suppressed": 19
+  },
+  {
+   "task": "Change how the migration autodetector orders AddField and AlterField operations.",
+   "store": "sqlite",
+   "seconds": 0.04,
+   "seeds": 10,
+   "unresolved": [],
+   "items": [
+    {
+     "key": "PR #19620",
+     "title": "Fixed #36438 -- Made MigrationAutodetector remove generated fields before their base fields.",
+     "team": "db/migrations team (simulated)",
+     "state": "merged",
+     "score": 1.83,
+     "tier": 1,
+     "tier_text": "reached in 2 call steps",
+     "files": [
+      "django/db/migrations/autodetector.py",
+      "django/db/migrations/operations/fields.py"
+     ],
+     "symbols": [
+      "FieldOperation.references_field",
+      "MigrationAutodetector._generate_removed_field",
+      "RenameField.references_field"
+     ],
+     "why": [
+      "AlterField",
+      "MigrationAutodetector.generate_altered_fields",
+      "MigrationAutodetector._generate_removed_field"
+     ]
+    },
+    {
+     "key": "PR #18645",
+     "title": "Refs #22997 -- Prevented requesting a default value for ID field.",
+     "team": "db/migrations team (simulated)",
+     "state": "merged",
+     "score": 0.5,
+     "tier": 1,
+     "tier_text": "reached in 1 call step",
+     "files": [
+      "django/db/migrations/autodetector.py"
+     ],
+     "symbols": [
+      "MigrationAutodetector._generate_added_field"
+     ],
+     "why": [
+      "AddField",
+      "MigrationAutodetector._generate_added_field"
+     ]
+    },
+    {
+     "key": "PR #20395",
+     "title": "Fixed #36791 -- Made MigrationAutodetector recreate through table when m2m target model changes",
+     "team": "db/migrations team (simulated)",
+     "state": "merged",
+     "score": 0.5,
+     "tier": 1,
+     "tier_text": "reached in 1 call step",
+     "files": [
+      "django/db/migrations/autodetector.py"
+     ],
+     "symbols": [
+      "MigrationAutodetector.generate_altered_fields"
+     ],
+     "why": [
+      "AlterField",
+      "MigrationAutodetector.generate_altered_fields"
+     ]
+    }
+   ],
+   "suppressed": 1
+  },
+  {
+   "task": "Add a timeout option to EmailMessage.send() in django/core/mail/message.py.",
+   "store": "sqlite",
+   "seconds": 0.07,
+   "seeds": 12,
+   "unresolved": [],
+   "items": [
+    {
+     "key": "PR #19410",
+     "title": "Fixed #36309 -- Made email alternatives and attachments pickleable.",
+     "team": "core team (simulated)",
+     "state": "merged",
+     "score": 3.0,
+     "tier": 0,
+     "tier_text": "edits a file your task names",
+     "files": [
+      "django/core/mail/message.py"
+     ],
+     "symbols": [
+      "SafeMIMEMessage.__setitem__",
+      "SafeMIMEMultipart.__setitem__",
+      "SafeMIMEText.__setitem__"
+     ],
+     "why": [
+      "your task names django/core/mail/message.py, and this change edits that file"
+     ]
+    },
+    {
+     "key": "PR #19589",
+     "title": "Fixed #36478 -- Fixed inconsistent mail attachment handling.",
+     "team": "core team (simulated)",
+     "state": "merged",
+     "score": 2.0,
+     "tier": 0,
+     "tier_text": "edits a file your task names",
+     "files": [
+      "django/core/mail/message.py"
+     ],
+     "symbols": [
+      "EmailMessage._create_mime_attachment"
+     ],
+     "why": [
+      "your task names django/core/mail/message.py, and this change edits that file"
+     ]
+    }
+   ],
+   "suppressed": 1
   }
  ]
 }

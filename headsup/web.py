@@ -29,6 +29,11 @@ EXAMPLES = [
     "Show a confirmation count on the admin delete_selected action page for inline formsets.",
     "Make QuerySet.bulk_create() return primary keys on SQLite when update_conflicts is used.",
     "Change how Paginator.get_elided_page_range handles very small page counts.",
+    "Make the template include tag name the missing template in its TemplateDoesNotExist error.",
+    "Change how JSONField key transforms build their SQL on PostgreSQL.",
+    "Make the auth password validators report every failure instead of stopping at the first.",
+    "Change how the migration autodetector orders AddField and AlterField operations.",
+    "Add a timeout option to EmailMessage.send() in django/core/mail/message.py.",
 ]
 
 
