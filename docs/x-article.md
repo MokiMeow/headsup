@@ -1,97 +1,128 @@
-# I added a code graph to CrossCodeEval's vector RAG and gained 9.5 points at the same token budget
+# My AI agent passed 12 Django tests. After 12 clean merges, it passed none.
 
-You come back after three days off. Another team's agent renamed a helper yesterday. Your agent reuses the old name. Both PRs pass review on their own. The merge breaks.
+Another team renames `strip_tags()` to `remove_tags()`. On my branch, the agent adds `text_preview()` and calls the old name.
 
-Nobody reads every other team's PRs. And vector search, the tool your agent uses to find code, can't see that link. It finds text that looks like your ticket. It doesn't know which function calls which.
+Git merges the branches without a conflict. Django raises `NameError: name 'strip_tags' is not defined`.
 
-So I built HeadsUp. SelfGraph indexes the codebase and turns PR text into `Change` entities. HydraDB stores it all as one shared graph: functions, classes, imports, call, construct and inherit edges, and who changed what and when. Then I tested it on a public benchmark against a fair baseline.
+I staged that collision in Django using a task from STALE. The detail that bothers me is in the ticket itself. It told the agent to reuse `strip_tags`.
 
-## The test: CrossCodeEval, official test set
+I built HeadsUp for teams sharing a codebase with AI agents. Before an agent edits a file, I want it to see the definition it's about to use and any open pull request that changes it. I tested those two jobs separately.
 
-CrossCodeEval (NeurIPS 2023) asks a model to finish a line of code that depends on definitions in other files. It ships its own vector RAG (OpenAI embeddings). I used it exactly as released.
+## 38 more correct completions at the same token budget
 
-- 400 tasks from the official Python test set, 211 real repositories
-- Same LLM (gpt-6.1-sol), same prompt
-- My context capped at the vector context's token count, task by task (median 22,044.5 tokens vs 22,041.5)
-- Design frozen on 100 separate dev tasks and committed to git before any test run
+I sampled 400 tasks from CrossCodeEval's official Python test set, across 211 repositories. Each task asks a model to finish a line using code from other files.
 
-| Context | Exact match |
-|---|---:|
-| Current file only | 26.8% |
-| Official vector RAG | 39.5% |
-| Graph only | 42.8% |
-| **HeadsUp (graph + vector)** | **49.0%** |
+I kept the top results from vector search and traded some lower-ranked snippets for declarations from the code graph.
 
-That is +9.5 points (95% CI +5.8 to +13.3). HeadsUp got 50 lines right that vector missed; vector got 12 that HeadsUp missed. McNemar p < 0.0001. On the 272 tasks from repositories outside my development sample, the gain is +8.1 (CI +3.7 to +12.5).
+**HeadsUp scored 49.0% exact match against 39.5% for CrossCodeEval's official vector RAG.**
 
-Median input tokens were nearly identical, and median time per question was 5.9 s for HeadsUp vs 6.3 s for vector. Graph retrieval took 4 ms at the median on SQLite and 18.5 ms on HydraDB, with the graph already indexed. Same input budget, about 24% more exact matches.
+That's **+9.5 percentage points** (95% CI +5.8 to +13.3, McNemar p < 0.0001). HeadsUp got 50 lines right that vector search missed. Vector search got 12 right that HeadsUp missed.
 
-## One task, side by side
+I used the benchmark's vector snippets as released. Both runs used `gpt-6.1-sol` and the same prompt template. Each task's vector context set the token cap for HeadsUp.
 
-Task 2793 ends here:
+## The trap in task 2793
+
+Here's where `client.py` cuts off.
 
 ```python
-res = self._smart_call(raw_api.post_job, payload=job.to_dict())
-return Job.
+def api_submit_job(self, job: NewJob) -> Job:
+    res = self._smart_call(raw_api.post_job, payload=job.to_dict())
+    return Job.
 ```
 
-With the vector context, the model wrote `from_dict(res)`. It looks right. It's wrong. With HeadsUp, it wrote `from_json(res)`, the real method on `Job`, defined in another file.
+With vector context, the model wrote `from_dict(res)`. I'd have guessed the same thing. There's a `to_dict()` right above the cursor.
 
-Vector search ranks chunks by how much they look like the code near the cursor. A class definition often looks nothing like the line that uses it. The graph's entity index records which file defines a name, lists class members and resolves imports. So HeadsUp spends up to half the budget on those definitions and fills the rest with the benchmark's own top vector chunks.
+Look at the type hints, though. The object going out is a `NewJob`. The one coming back is a `Job`. They live in different files.
 
-Two results kept me honest. Graph alone beat vector by 3.3 points, but that was inconclusive; the mix is what wins. And turning off inheritance edges changed 27 of 400 contexts and scored 49.25%, a tie. The results point to declaration lookup as the main source of the gain.
+HeadsUp put this line from `sbi_web_api_py/job.py` in front of the model.
 
-On bug localization (SWE-bench Lite Django, SelfGraph's own issues), graph and vector tie within noise. The baseline is strong; the graph's value is in connections.
+```python
+def from_json(data: JsonObject) -> 'Job':
+```
+
+The model wrote `from_json(res)`, an exact match. The official vector context never mentioned `from_json`. HeadsUp used 629 of the 640 available tokens.
+
+## The part of the graph I could switch off
+
+Vector search ranked snippets by similarity to the code near the cursor. At `Job.`, I want to jump straight to the class.
+
+SelfGraph builds a declaration index from the code. HeadsUp resolves imports against it to find the file that defines `Job` and list the methods on that class.
+
+I spend up to half the cross-file budget on declarations, then fill the remaining space with the top vector snippets in their original order. I exclude the file being completed from the index.
+
+I chose that split on 100 separate development tasks and committed the design before the test run. On the 272 test tasks from repos outside that sample, HeadsUp still gained 8.1 points.
+
+The graph alone scored 42.75%. Its lead over vector search was statistically inconclusive. I'd keep both.
+
+Switching off the walk to parent classes changed only 27 of 400 contexts. Exact match was 49.25% with the walk off and 49.0% with it on. That points to declaration lookup as the main source of the gain.
 
 ## Back to the broken merge
 
-Before a task starts, HeadsUp lists recent and open changes by other teams that reach the code you'll touch, with owner, date and, where one exists, the call path. No LLM: 13.2 ms median per briefing with the graph loaded.
+Even perfect lookup on my branch would find `strip_tags()`. It still exists there.
 
-- **Ranking.** On 205 Django PRs from STALE, adding the graph to hybrid BM25 + dense search raised precision@5 by 8.7 points and nDCG@10 by 8.2. My primary measure, recall@5, rose 2.7, which was inconclusive. A second ranking, chosen by a preregistered rule, won on pydantic, a clean hold-out: recall@5 +4.0, precision@5 +13.4.
-- **Merges.** In a pilot of 12 constructed rename tasks graded by Django tests, agents with no briefing broke all 12 merges. With a HeadsUp briefing, 9 of 12 passed. A vector briefing passed 10; those tickets named the helper, so text search found it too. The pilot shows briefings matter. It can't rank the two.
-- **Hidden links.** On 47 open PRs in SelfGraph itself, HeadsUp found 22 pairs linked only by a call, construct or inherit edge, with no shared source file. My hand review of both diffs: 2 worth a closer look, 20 harmless. Leads, not alarms.
+I use SelfGraph to turn pull request text into `Change` records linked to the functions each PR edits. HydraDB stores them alongside the code graph. Before work starts, the agent can request a briefing over MCP. I see the same briefing in the CLI, with each PR's owner, date and the path to my code.
 
-## Two patches back to SelfGraph
+With the SQLite graph loaded, a briefing took about **13 ms** at the median across 205 Django tasks. It uses no model tokens.
 
-Profiling my runs turned up two slow paths in SelfGraph's search. My patches, with tests, take it from 74.0 ms to 7.6 ms median (9.7x) with identical results on 120 queries. Filed as selfgraph#1631 and #1632, per the project's issue-first process.
+For `text_preview()`, the first item was the rename. This time the agent tried `remove_tags` first and fell back to `strip_tags`. Its patch passed before and after the merge.
 
-## Check it yourself
+I ran each of the 12 constructed Django tasks once per condition and counted how many passed after the merge.
 
-The headline run used SQLite. On 50 seeded test tasks, HydraDB returned byte-identical contexts on all 50. `make eval` replays the saved runs, rechecks the published results and fails on any difference; `make eval-fresh-l6` reruns the 2,000 model calls.
+- Without a briefing, 0 of 12.
+- With HeadsUp, 9 of 12.
+- With a vector briefing, 10 of 12.
 
-- Live demo: https://headsup-graph.vercel.app. The Agent context page shows all 62 tasks where the two arms disagreed.
-- Repo: https://github.com/MokiMeow/headsup (MIT)
+The tickets named the helpers, giving text search a good clue. This pilot convinced me to brief the agent before it edits. It's too small to pick a winner.
 
-Agents get HeadsUp through an MCP server. People get the CLI, a web UI and a Claude Code hook that briefs before a task.
+## Where following calls helped
 
-If your team ships with agents into one codebase, tell me where it breaks for you.
+I used each PR's title and description to find other PRs that touched the same source files. I measured the fraction of those related PRs that made the top five, or recall@5.
 
-Built for Prove It: the HydraDB Hackathon. @hydra_db
+I chose the ranking on Django and pytest. Against keyword plus vector search, it gained 4.0 recall points on pydantic and 1.7 on black, with 250 PRs each. I held both out for this ranking, though I'd seen earlier results on black.
+
+On Sentry, turning on the call-graph walk added a statistically significant **+2.4 recall@5 points** (95% CI +0.8 to +4.3) over the same ranking with the walk off. Sentry was the only repo where the walk clearly helped.
+
+I read both diffs for 22 pairs of open SelfGraph PRs connected through code despite sharing no source file. I marked 20 harmless. Two deserved a closer look.
+
+That's why I'd put the briefing in the agent's prompt. I wouldn't let it block a merge.
+
+## Check my work
+
+I ran CrossCodeEval on SQLite. When I repeated retrieval on HydraDB, the contexts matched byte for byte on **50/50** sampled tasks.
+
+Run `make eval` to replay the saved runs and check the numbers without calling a model.
+
+https://github.com/MokiMeow/headsup
+
+The demo shows all 62 cases where only one answer was right. Start with a loss. In task 1759, both runs picked the right method. With HeadsUp, the model passed `q_weight`. With vector context, it correctly passed `q_weight.t()`.
+
+https://headsup-graph.vercel.app/#context=project_cc_python%2F1759
+
+I built HeadsUp for Prove It, the HydraDB Hackathon. @hydra_db
 
 ## Thread
 
 **1/3**
-400 official CrossCodeEval tasks. Same model, same token budget.
 
-The benchmark's own vector RAG: 39.5% exact match.
-SelfGraph code graph + vector: 49.0%.
+I staged a collision. One team renames a helper. My AI agent calls the old name.
 
-+9.5 points, 95% CI +5.8 to +13.3, p < 0.0001.
+On 12 Django tasks, every patch passed alone and merged cleanly. Then every test failed.
 
-I built HeadsUp for @hydra_db's Prove It hackathon.
+I built HeadsUp for @hydra_db's Prove It hackathon to brief agents before they edit.
 
 **2/3**
-One task ended at `return Job.`
 
-Vector context: the model wrote `from_dict(res)`. Wrong.
-HeadsUp found the class definition in another file: `from_json(res)`. Right.
+CrossCodeEval task 2793 ends at `return Job.`
 
-Same graph briefs you on other teams' changes before you start. 13.2 ms, no LLM.
+With vector search, the model saw job.to_dict() and guessed from_dict(res). HeadsUp found the Job class. The model wrote from_json(res).
+
+400 tasks, same model and token budget. Exact match rose from 39.5% to 49.0%.
 
 **3/3**
-`make eval` rechecks the published results from saved runs.
 
-Also two SelfGraph patches: search 74.0 ms to 7.6 ms (selfgraph#1631, #1632).
+HeadsUp beat CrossCodeEval's official vector RAG by 9.5 points (95% CI +5.8 to +13.3, p < 0.0001).
 
-Demo: https://headsup-graph.vercel.app
-Code: https://github.com/MokiMeow/headsup
+Inspect all 50 wins and 12 losses in the demo. Run make eval to check the saved results.
+
+https://headsup-graph.vercel.app
+https://github.com/MokiMeow/headsup
