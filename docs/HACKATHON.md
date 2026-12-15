@@ -48,6 +48,7 @@ No setup or running HydraDB node is needed.
 | Judges look for | Evidence |
 |---|---|
 | Who in this industry needs it | Engineering organisations where several teams and their coding agents change one codebase: monorepos, platform teams, agent-heavy orgs ([`docs/business.md`](business.md)) |
+| Early interest | After a demo, a senior engineer at Infosys said their team should adopt this internally; engineers at Cloudflare and Amazon recognised the problem from their own teams |
 | Would they pay | A [$2,000 two-week pilot](business.md) benchmarks agent context on the buyer's repository. The proposed managed deployment costs $10 per developer per month. The MIT MCP server remains free to self-host. |
 | Does it fit how they work | CLI, MCP server for any agent, Claude Code hook, web UI; runs on any git repo ([`scripts/own_repo.py`](../scripts/own_repo.py)) |
 

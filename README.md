@@ -19,10 +19,14 @@ A code graph for teams that ship with AI agents. Built on [SelfGraph](https://gi
 </div>
 
 > **For judges.** Industry: software engineering orgs where many teams and their coding agents share one codebase.
+> Documents: the code, pull requests and commits of a real repository, turned into one graph by SelfGraph in HydraDB.
 > Benchmark: CrossCodeEval official Python test set (400 tasks, 211 real repos). Same LLM (gpt-6.1-sol), context capped
 > at the vector context's token count per task. **HeadsUp 49.0% vs the benchmark's own vector RAG 39.5% exact match:
 > +9.5 points (95% CI +5.8 to +13.3), p < 0.0001**, about 22k input tokens and 6 s per question for both, 4 ms of graph
 > retrieval. Same contexts on HydraDB as on SQLite (50 of 50 byte-identical). Rerun: `make eval`.
+> **Cheaper per answer:** HeadsUp's answers use 23% fewer output tokens (median 27 vs 35), and the graph-only context
+> is 40% smaller than vector RAG's (383 vs 636 tokens on average) while scoring at least as well (42.8% vs 39.5%).
+> **Above published graph methods:** +9.5 points vs CodexGraph +6.7 and RANGER +6.8 to +8.5 over their own baselines.
 > Each judging criterion mapped to its evidence: [`docs/HACKATHON.md`](docs/HACKATHON.md).
 
 [![Watch the HeadsUp launch film (2:40)](docs/img/film-poster.png)](https://headsup-graph.vercel.app/headsup-film.mp4)
@@ -358,9 +362,11 @@ They pay for three things HeadsUp measures:
 
 | They want | HeadsUp's evidence |
 |---|---|
-| **More from every token** | Same context budget, same model: 49.0% vs 39.5% correct cross-file completions, about 24% more useful output per token. Briefings use no model tokens at all |
+| **More from every token** | Same context budget, same model: 49.0% vs 39.5% correct cross-file completions, about 24% more useful output per token, with 23% fewer output tokens per answer. The graph-only context is 40% smaller than vector RAG's and scores at least as well. Briefings use no model tokens at all |
 | **Faster developers** | Half of developers lose 10+ hours a week finding information across services and teams (Atlassian, 3,500 devs). A briefing answers "what changed here, who owns it, why does it reach my task" in 13 ms |
 | **Less wasted work** | Heavy AI adopters merge 98% more PRs with 91% longer reviews (Faros). Without a briefing, agents broke 12 of 12 merges in our pilot; with HeadsUp, 9 of 12 merged cleanly |
+
+**Early interest:** after a demo, a senior engineer at Infosys said their team should adopt this kind of tool internally. Engineers at Cloudflare and Amazon (SDE 2) recognised the cross-team breakage problem from their own work.
 
 **Why now:** agents started over 40% of GitHub PRs by September 2026, up from 17% in March; in 40% of repositories
 with agent PRs, two are open at once, and cross-agent pairs conflict textually 42% of the time.
