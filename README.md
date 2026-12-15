@@ -8,12 +8,13 @@ A code graph for teams that ship with AI agents. Built on [SelfGraph](https://gi
 
 [![Live demo](https://img.shields.io/badge/live%20demo-headsup--graph.vercel.app-black)](https://headsup-graph.vercel.app)
 [![Offline checks](https://github.com/MokiMeow/headsup/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
+[![Article](https://img.shields.io/badge/article-read%20the%20write--up-ff4d2e)](https://headsup-graph.vercel.app/article)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-3776ab)
 ![License: MIT](https://img.shields.io/badge/license-MIT-black)
 ![Tests: 54](https://img.shields.io/badge/tests-54%20passing-2ea44f)
 ![make eval: passing](https://img.shields.io/badge/make%20eval-passing-2ea44f)
 
-**[Live interactive demo](https://headsup-graph.vercel.app)** · **[Watch the launch film (2:40)](https://headsup-graph.vercel.app/headsup-film.mp4)** · [Judging criteria, mapped to evidence](docs/HACKATHON.md) · [Results](#results) · [How it works](#how-it-works) · [Run it](#run-it) · [Reproduce every number](#reproduce-every-number) · [Repository map](#repository-map)
+**[Live interactive demo](https://headsup-graph.vercel.app)** · **[Watch the launch film (2:40)](https://headsup-graph.vercel.app/headsup-film.mp4)** · **[Read the article](https://headsup-graph.vercel.app/article)** · [Judging criteria, mapped to evidence](docs/HACKATHON.md) · [Results](#results) · [How it works](#how-it-works) · [Run it](#run-it) · [Reproduce every number](#reproduce-every-number) · [Repository map](#repository-map)
 
 </div>
 
@@ -32,10 +33,7 @@ A code graph for teams that ship with AI agents. Built on [SelfGraph](https://gi
 
 **Write-up:** [the full article](https://headsup-graph.vercel.app/article) (also on [DEV](https://dev.to/mohith/a-code-graph-got-my-ai-agent-95-points-more-cross-file-code-right-it-started-with-12-broken-5314)), and the [thread on X](https://x.com/smohiths/status/2132703090390565000).
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/img/ui-overview.png">
-  <img alt="HeadsUp overview (light and dark themes, switch in the top bar)" src="docs/img/ui-overview-light.png">
-</picture>
+<img alt="HeadsUp overview (light and dark themes, switch in the top bar)" src="docs/img/ui-overview-light.png">
 
 ## In one minute
 
@@ -120,10 +118,7 @@ xychart-beta
   [`eval/results/layer6_context_manifest.json`](eval/results/layer6_context_manifest.json).
 - The UI's *Agent context* page shows all 62 tasks where the two contexts disagreed, side by side, not a curated few.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/img/ui-context.png">
-  <img alt="Agent context: every disagreement, side by side" src="docs/img/ui-context-light.png">
-</picture>
+<img alt="Agent context: every disagreement, side by side" src="docs/img/ui-context-light.png">
 
 ### Layer 1: which other PRs touch the code of my task? (no LLM)
 
@@ -211,10 +206,7 @@ closer look
 ([review](docs/live/hidden-pairs-review.md), [saved scan](docs/live/hydra-db-selfgraph.md)). The whole scan (fetch,
 index, ingest, compare) took 85 s.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/img/ui-radar.png">
-  <img alt="Collision radar on SelfGraph's open PRs" src="docs/img/ui-radar-light.png">
-</picture>
+<img alt="Collision radar on SelfGraph's open PRs" src="docs/img/ui-radar-light.png">
 
 ### Cost and latency per question
 
@@ -271,10 +263,7 @@ $ python -m headsup.cli brief "Add a text_preview(html, n) helper in django/util
 Not found in the code graph: text_preview
 ```
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/img/ui-preflight.png">
-  <img alt="Pre-flight briefing with call paths" src="docs/img/ui-preflight-light.png">
-</picture>
+<img alt="Pre-flight briefing with call paths" src="docs/img/ui-preflight-light.png">
 
 Deeper: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (data flow, ranking, caches) and [`docs/hydradb.md`](docs/hydradb.md) (running on HydraDB).
 
