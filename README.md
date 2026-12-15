@@ -13,7 +13,7 @@ A code graph for teams that ship with AI agents. Built on [SelfGraph](https://gi
 ![Tests: 53](https://img.shields.io/badge/tests-53%20passing-2ea44f)
 ![make eval: passing](https://img.shields.io/badge/make%20eval-passing-2ea44f)
 
-**[Live interactive demo](https://headsup-graph.vercel.app)** · [Judging criteria, mapped to evidence](docs/HACKATHON.md) · [Results](#results) · [How it works](#how-it-works) · [Run it](#run-it) · [Reproduce every number](#reproduce-every-number) · [Repository map](#repository-map)
+**[Live interactive demo](https://headsup-graph.vercel.app)** · **[Watch the 2-minute film](https://headsup-graph.vercel.app/headsup-film.mp4)** · [Judging criteria, mapped to evidence](docs/HACKATHON.md) · [Results](#results) · [How it works](#how-it-works) · [Run it](#run-it) · [Reproduce every number](#reproduce-every-number) · [Repository map](#repository-map)
 
 </div>
 
