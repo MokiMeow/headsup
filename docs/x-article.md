@@ -1,4 +1,4 @@
-# My AI agent wrote 12 Django patches that passed alone. All 12 broke after a clean merge.
+# A code graph got my AI agent 9.5 points more cross-file code right. It started with 12 broken merges.
 
 Another team renames `strip_tags()` to `remove_tags()`. On my branch, the agent adds `text_preview()` and calls the old name.
 
