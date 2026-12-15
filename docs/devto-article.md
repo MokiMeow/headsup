@@ -26,6 +26,12 @@ That's **+9.5 percentage points** (95% CI +5.8 to +13.3, McNemar p < 0.0001). He
 
 I used the benchmark's vector snippets as released. Both runs used `gpt-6.1-sol` and the same prompt template. Each task's vector context set the token cap for HeadsUp.
 
+**It holds on a second model family.** I wrote the plan down before running it, then reran the same 400 tasks with `gpt-6.3-astra`. HeadsUp scored **51.5% against 42.3%: +9.3 points** (95% CI +5.5 to +13.3), with 52 wins and 15 losses (p = 6.5 × 10⁻⁶). Two models, two gains of the same size.
+
+**It's also cheaper per answer.** HeadsUp's answers used 23% fewer output tokens (median 27 vs 35). The graph-only context was 40% smaller than vector RAG's (383 vs 636 tokens on average) and still scored at least as well (42.8% vs 39.5%).
+
+For scale: published graph methods report +6.7 (CodexGraph) and +6.8 to +8.5 (RANGER) over their own baselines.
+
 ![Agent context: the two contexts side by side](https://headsup-graph.vercel.app/img/ui-context-light.png)
 
 ## The trap in task 2793
@@ -107,5 +113,19 @@ The demo shows all 62 cases where only one answer was right. Start with a loss. 
 https://headsup-graph.vercel.app/#context=project_cc_python%2F1759
 
 The 2:40 film walks through it: [watch the film](https://headsup-graph.vercel.app/headsup-film.mp4)
+
+## What went back upstream
+
+While building this I found two slow paths in SelfGraph itself: a SQLite label scan, and search seeds scored by looping over every entity. I filed both as issues (#1631 and #1632), a maintainer reproduced them, and **both fixes are now merged** into SelfGraph, in its Python and TypeScript SDKs:
+
+- [selfgraph#1637](https://github.com/hydra-db/selfgraph/pull/1637): label lookups use the `nodes_label` index.
+- [selfgraph#1638](https://github.com/hydra-db/selfgraph/pull/1638): search seeds scored through postings, 74 ms to 7.6 ms per search on pydantic's graph, same results.
+
+## Watch it
+
+- **Live walkthrough (3:03):** a brand-new task briefed by the local graph on my laptop, not a replay: [youtu.be/rCnJo9ukVq0](https://youtu.be/rCnJo9ukVq0)
+- **Launch film (2:40):** [youtu.be/5AU-7Cq3kxM](https://youtu.be/5AU-7Cq3kxM)
+- **Seven diagrams:** [headsup-graph.vercel.app/diagrams](https://headsup-graph.vercel.app/diagrams)
+- **Code and `make eval`:** [github.com/MokiMeow/headsup](https://github.com/MokiMeow/headsup)
 
 I built HeadsUp for Prove It, the HydraDB Hackathon. @hydra_db
