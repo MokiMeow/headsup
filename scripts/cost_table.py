@@ -97,6 +97,8 @@ def summary(data, per_query):
             p90 = metrics.get("p90_" + key)
             if key == "retrieval_seconds" and "p50_ms" in metrics:
                 # run_layer1.record uses literal zeros for untimed combinations.
+                if arm.startswith("v2_") and metrics["p50_ms"] == 0:
+                    return "fusion of timed arms, not timed"
                 if arm not in ("hybrid", "headsup", "headsup_control", "oracle"):
                     p50 = metrics["p50_ms"] / 1000
             return MISSING if p50 is None and p90 is None else f"{fmt(p50)} / {fmt(p90)}"
@@ -150,6 +152,11 @@ def report():
         layer = 5 if split == "sgloc" else 4
         label = f"Layer {layer}, {split}" + (f" ({suffix.lstrip('_')})" if suffix else "")
         section(label, path, runs(path, E / "layer4" / f"gold_{split}_sqlite"))
+
+    cceval = E / "layer6/runs_test.jsonl"
+    if cceval.exists():
+        section("Layer 6, CrossCodeEval", cceval, runs(cceval), level="##")
+        results.pop("layer6_cceval", None)
 
     # A generated summary must never count as a second copy of a raw run.
     for name, data in results.items():

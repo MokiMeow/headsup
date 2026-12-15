@@ -19,6 +19,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from statistics import median
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "eval"))
@@ -202,14 +203,14 @@ def report() -> None:
         ts = [t for t in ids if (t, a) in rows]
         s = em_rows(a, ts)
         u = [rows[(t, a)].get("usage") or {} for t in ts]
-        secs = sorted(rows[(t, a)].get("seconds") or 0 for t in ts)
-        intok = sorted(x.get("input_tokens", 0) for x in u)
         res["arms"][a] = {
             "n": len(ts), "em": sum(x["em"] for x in s) / len(s), "es": sum(x["es"] for x in s) / len(s),
             "id_em": sum(x["id_em"] for x in s) / len(s),
             "failed": sum(rows[(t, a)]["status"] != "ok" for t in ts),
             "contaminated": sum(bool(rows[(t, a)].get("contaminated")) for t in ts),
-            "median_seconds": secs[len(secs) // 2], "median_input_tokens": intok[len(intok) // 2],
+            "median_seconds": median(rows[(t, a)].get("seconds") or 0 for t in ts),
+            "median_input_tokens": median(x.get("input_tokens", 0) for x in u),
+            "median_output_tokens": median(x.get("output_tokens", 0) for x in u),
         }
     for a, b in (("headsup", "vector"), ("graph_only", "vector"), ("vector", "none"), ("headsup", "none"),
                  ("headsup", "graph_only"), ("headsup", "headsup_noedges")):

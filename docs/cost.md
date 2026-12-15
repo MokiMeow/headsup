@@ -372,16 +372,16 @@ Source `eval/layer4/runs_sgloc_sqlite.jsonl`
 | no_edges (gpt-6.1-sol) | 425 | 29589 / 30121 | 113 / 195 | 7.4 / 10.6 | not recorded |
 | issue_only (gpt-6.1-sol) | 425 | 21636 / 22169 | 119 / 221 | 7.9 / 11.6 | not recorded |
 
-## layer6_cceval
+## Layer 6, CrossCodeEval
 
-Source `eval/results/layer6_cceval.json`
+Source `eval/layer6/runs_test.jsonl`
 
 | Arm | Questions | Input tokens | Output tokens | Seconds/question | Retrieval seconds |
 |---|---:|---:|---:|---:|---:|
-| vector | not recorded | 22042 / not recorded | not recorded | 6.3 / not recorded | not recorded |
-| headsup | not recorded | 22048 / not recorded | not recorded | 5.9 / not recorded | not recorded |
-| none | not recorded | 21356 / not recorded | not recorded | 6.4 / not recorded | not recorded |
-| graph_only | not recorded | 21802 / not recorded | not recorded | 6.2 / not recorded | not recorded |
-| headsup_noedges | not recorded | 22042 / not recorded | not recorded | 13.3 / not recorded | not recorded |
+| headsup (gpt-6.1-sol) | 400 | 22044.5 / 23232 | 27 / 89 | 5.9 / 10 | not recorded |
+| vector (gpt-6.1-sol) | 400 | 22041.5 / 23234 | 35 / 115 | 6.3 / 9.8 | not recorded |
+| graph_only (gpt-6.1-sol) | 400 | 21800.5 / 23000 | 29 / 98 | 6.2 / 11.3 | not recorded |
+| none (gpt-6.1-sol) | 400 | 21350.5 / 22612 | 53.5 / 123 | 6.4 / 11.3 | not recorded |
+| headsup_noedges (gpt-6.1-sol) | 400 | 22039.5 / 23190 | 28 / 95 | 13.3 / 18.9 | not recorded |
 
 Refresh this snapshot with `python scripts/cost_table.py`.
