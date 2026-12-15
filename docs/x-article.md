@@ -98,6 +98,8 @@ The demo shows all 62 cases where only one answer was right. Start with a loss. 
 
 https://headsup-graph.vercel.app/#context=project_cc_python%2F1759
 
+The 2:40 film walks through it: https://headsup-graph.vercel.app/headsup-film.mp4
+
 I built HeadsUp for Prove It, the HydraDB Hackathon. @hydra_db
 
 ## Thread

@@ -1,5 +1,7 @@
 # Prove It: the HydraDB Hackathon, criterion by criterion
 
+Launch film (2:40): https://headsup-graph.vercel.app/headsup-film.mp4 · Live demo: https://headsup-graph.vercel.app
+
 Each requirement of the brief, and the file in this repository that answers it.
 
 ## The rule: build on HydraDB, with SelfGraph turning text into the graph
