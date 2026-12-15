@@ -14,7 +14,7 @@ A code graph for teams that ship with AI agents. Built on [SelfGraph](https://gi
 ![Tests: 54](https://img.shields.io/badge/tests-54%20passing-2ea44f)
 ![make eval: passing](https://img.shields.io/badge/make%20eval-passing-2ea44f)
 
-**[Live interactive demo](https://headsup-graph.vercel.app)** · **[Watch the launch film (2:40)](https://headsup-graph.vercel.app/headsup-film.mp4)** · **[Read the article](https://headsup-graph.vercel.app/article)** · [Judging criteria, mapped to evidence](docs/HACKATHON.md) · [Results](#results) · [How it works](#how-it-works) · [Run it](#run-it) · [Reproduce every number](#reproduce-every-number) · [Repository map](#repository-map)
+**[Live interactive demo](https://headsup-graph.vercel.app)** · **[Watch the launch film (2:40)](https://headsup-graph.vercel.app/headsup-film.mp4)** · **[Read the article](https://headsup-graph.vercel.app/article)** · **[See it in seven diagrams](https://headsup-graph.vercel.app/diagrams)** · [Judging criteria, mapped to evidence](docs/HACKATHON.md) · [Results](#results) · [How it works](#how-it-works) · [Run it](#run-it) · [Reproduce every number](#reproduce-every-number) · [Repository map](#repository-map)
 
 </div>
 
@@ -54,6 +54,29 @@ that one graph:
 Agents get both through an MCP server (`preflight` for briefings, `cross_file_context` for live graph + vector
 context). People get briefings from the CLI (`headsup brief`) and a Claude Code hook that briefs on every prompt. The web UI
 runs live briefings and shows every recorded benchmark comparison side by side.
+
+## In seven diagrams
+
+Every diagram is generated from the saved results by [`scripts/make_diagrams.py`](scripts/make_diagrams.py), so it cannot
+drift from `make eval`. All seven, with captions, are on the [diagrams page](https://headsup-graph.vercel.app/diagrams);
+SVG sources and PNGs are in [`docs/diagrams`](docs/diagrams).
+
+<img alt="How HeadsUp works: SelfGraph builds one graph in HydraDB; agents get agent context and pre-flight briefings" src="docs/diagrams/architecture.png">
+
+<img alt="CrossCodeEval task 2793: vector RAG guesses from_dict, HeadsUp follows the import and gets from_json" src="docs/diagrams/task-2793.png">
+
+<img alt="+9.5 exact-match points over the official vector RAG, 95% CI +5.8 to +13.3, 50 wins and 12 losses" src="docs/diagrams/benchmark.png">
+
+<table>
+<tr>
+<td width="50%"><img alt="Merge pilot: silent breaks 12 to 1 with a briefing" src="docs/diagrams/merge-pilot.png"></td>
+<td width="50%"><img alt="Collision radar: 22 PR pairs linked only by a call on SelfGraph" src="docs/diagrams/collision-radar.png"></td>
+</tr>
+<tr>
+<td width="50%"><img alt="Speed and cost: 13 ms briefings, same token budget" src="docs/diagrams/speed-cost.png"></td>
+<td width="50%"><img alt="Evaluation protocol: frozen design, official split, paired statistics, make eval" src="docs/diagrams/eval-protocol.png"></td>
+</tr>
+</table>
 
 ## Results
 

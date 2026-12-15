@@ -12,7 +12,7 @@ SHARDS ?= 2
 export STORE SHARDS
 export PYTHONUTF8 := 1
 
-.PHONY: setup data index eval layer5 layer6 eval-fresh eval-fresh-l6 verify live ui parity parity-check test
+.PHONY: setup data index eval layer5 layer6 eval-fresh eval-fresh-l6 verify live ui parity parity-check test diagrams
 setup: data
 	"$(PYTHON)" -m venv .venv
 	"$(PY)" -m pip install -e "vendor/selfgraph[code,mcp]" -r requirements.txt
@@ -40,3 +40,9 @@ parity-check:
 
 test:
 	"$(PY)" -B -m pytest -q -p no:cacheprovider tests
+
+# Redraw docs/diagrams from the saved results (PNG step needs Playwright with Chrome)
+diagrams:
+	"$(PY)" -B scripts/make_diagrams.py
+	"$(PY)" -B scripts/build_diagrams_page.py
+	-"$(PY)" -B scripts/render_diagrams.py
