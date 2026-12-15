@@ -1,7 +1,7 @@
 """HydraDB vs SQLite parity on the frozen Layer 6 subset: the first 50 ids of data/cceval/test400.json.
 
   python scripts/parity.py            # build missing contexts on both stores, then compare; exit 1 on any mismatch
-  python scripts/parity.py --check    # compare only (contexts already built)
+  python scripts/parity.py --check    # verify published hashes and any local contexts, read-only
 
 Building on HydraDB needs the local node from `make hydradb` (bolt on 127.0.0.1:7687). Writes
 eval/results/layer6_hydradb_parity.json with full SHA-256 hashes of both context fields per task and timing per store.
@@ -12,6 +12,7 @@ import argparse
 import asyncio
 import hashlib
 import json
+import re
 import statistics
 import sys
 from pathlib import Path
@@ -25,8 +26,49 @@ def sha(s: str) -> str:
     return hashlib.sha256(s.encode("utf-8")).hexdigest()
 
 
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def subset():
+    return read(ROOT / "data/cceval/test400.json")[:N]
+
+
+def check() -> int:
+    ids = subset()
+    report = read(ROOT / "eval/results/layer6_hydradb_parity.json")
+    manifest = read(ROOT / "eval/results/layer6_context_manifest.json")
+    if (len(set(ids)) != N or [row["task"] for row in report["tasks"]] != ids
+            or report["n"] != N or report["identical"] != N or report["missing"] or report["mismatched"]
+            or report["compared_fields"] != list(FIELDS)):
+        raise ValueError(f"Expected complete parity for the first {N} test tasks and both fields")
+
+    local = 0
+    for row in report["tasks"]:
+        tid = row["task"]
+        name = tid.replace("/", "__")
+        if row["identical"] is not True:
+            raise ValueError(f"{tid} marked as mismatched")
+        for store, folder in (("sqlite", "ctx_test"), ("hydradb", "ctx_test_hydradb")):
+            path = ROOT / "eval/layer6" / folder / f"{name}.json"
+            expected = manifest[folder][name]
+            for field in FIELDS:
+                digest = row[f"sha256_{field}_{store}"]
+                if (not re.fullmatch("[0-9a-f]{64}", digest) or digest != row[f"sha256_{field}_sqlite"]
+                        or digest != expected[field]):
+                    raise ValueError(f"Published hash mismatch for {tid} {store} {field}")
+            if path.is_file():
+                context = read(path)
+                for field in FIELDS:
+                    if sha(context[field]) != expected[field]:
+                        raise ValueError(f"Local hash mismatch for {tid} {store} {field}")
+                    local += 1
+    print(f"parity: {N} tasks match across stores and manifest, {local} local hashes checked")
+    return 0
+
+
 def compare() -> int:
-    ids = json.loads((ROOT / "data/cceval/test400.json").read_text(encoding="utf-8"))[:N]
+    ids = subset()
     rows, bad, missing = [], [], []
     for tid in ids:
         name = tid.replace("/", "__") + ".json"
@@ -58,12 +100,17 @@ def compare() -> int:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
-    if not ap.parse_args().check:
-        sys.path.insert(0, str(ROOT / "eval"))
-        import cceval_ctx  # needs SelfGraph, tiktoken and the CrossCodeEval checkouts (make setup)
+    if ap.parse_args().check:
+        try:
+            return check()
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            print(f"FAIL: {exc}", file=sys.stderr)
+            return 1
+    sys.path.insert(0, str(ROOT / "eval"))
+    import cceval_ctx  # needs SelfGraph, tiktoken and the CrossCodeEval checkouts (make setup)
 
-        asyncio.run(cceval_ctx.main("test", "sqlite", N))
-        asyncio.run(cceval_ctx.main("test", "hydradb", N))
+    asyncio.run(cceval_ctx.main("test", "sqlite", N))
+    asyncio.run(cceval_ctx.main("test", "hydradb", N))
     return compare()
 
 
