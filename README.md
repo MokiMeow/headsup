@@ -10,11 +10,18 @@ A code graph for teams that ship with AI agents. Built on [SelfGraph](https://gi
 ![Python 3.12](https://img.shields.io/badge/python-3.12-3776ab)
 ![License: MIT](https://img.shields.io/badge/license-MIT-black)
 ![Tests: 53](https://img.shields.io/badge/tests-53%20passing-2ea44f)
-![Verified numbers: 1,430](https://img.shields.io/badge/make%20eval-1%2C430%20checks-2ea44f)
+![make eval: passing](https://img.shields.io/badge/make%20eval-passing-2ea44f)
 
-[Results](#results) · [How it works](#how-it-works) · [Run it](#run-it) · [Reproduce every number](#reproduce-every-number) · [Repository map](#repository-map)
+[Judging criteria, mapped to evidence](docs/HACKATHON.md) · [Results](#results) · [How it works](#how-it-works) · [Run it](#run-it) · [Reproduce every number](#reproduce-every-number) · [Repository map](#repository-map)
 
 </div>
+
+> **For judges.** Industry: software engineering orgs where many teams and their coding agents share one codebase.
+> Benchmark: CrossCodeEval official Python test set (400 tasks, 211 real repos). Same LLM (gpt-6.1-sol), context capped
+> at the vector context's token count per task. **HeadsUp 49.0% vs the benchmark's own vector RAG 39.5% exact match:
+> +9.5 points (95% CI +5.8 to +13.3), p < 0.0001**, about 22k input tokens and 6 s per question for both, 4 ms of graph
+> retrieval. Same contexts on HydraDB as on SQLite (50 of 50 byte-identical). Rerun: `make eval`.
+> Each judging criterion mapped to its evidence: [`docs/HACKATHON.md`](docs/HACKATHON.md).
 
 ![HeadsUp overview](docs/img/ui-overview.png)
 
@@ -34,13 +41,15 @@ that one graph:
    the code the task will touch, each with its owner, date and the graph path that explains it. No LLM in the loop:
    **13 ms** per briefing with the graph loaded.
 
-Both ship as a CLI, an MCP server (`preflight`, `cross_file_context`), a Claude Code hook and a web UI.
+Agents get both through an MCP server (`preflight` for briefings, `cross_file_context` for live graph + vector
+context). People get briefings from the CLI (`headsup brief`) and a Claude Code hook that briefs on every prompt. The web UI
+runs live briefings and shows every recorded benchmark comparison side by side.
 
 ## Results
 
 Every protocol was committed to git **before** its scored run ([`eval/PREREG*.md`](eval)). Statistics are paired
 bootstrap (10,000 resamples) plus exact McNemar. `make eval` recomputes every number below from the saved raw runs
-and fails if any published number differs.
+and fails if a checked number differs.
 
 | What we tested | Benchmark | Baseline | HeadsUp | Gain (95% CI) | Verdict |
 |---|---|---|---|---|---|
@@ -63,7 +72,7 @@ The full write-up of each layer follows, with every confidence interval and a li
 depends on definitions in other files of the repository. It ships its own vector retrieval (OpenAI embeddings), which
 we use exactly as released. 400 Python test tasks (seeded sample, 211 repos), gpt-6.1-sol, identical prompt, and
 **the HeadsUp context is capped at the official vector context's o200k token count, task by task** (equal on 100
-tasks; smaller on the rest by a median of 5 tokens, at most 77).
+tasks; smaller on the rest by a median of 6 tokens, at most 77).
 
 ```mermaid
 xychart-beta
@@ -182,7 +191,8 @@ model remembers; on SelfGraph's own issues, issue-only reaches 38.0% and retriev
 
 A read-only scan of 47 open PRs on [hydra-db/selfgraph](https://github.com/hydra-db/selfgraph) (166 overlapping
 pairs) found **22 pairs linked only by a call, construct or inherit edge, with no shared source file**: a file-overlap
-check never sees them. Each comes with the exact call path, and a hand review of both diffs is published for all 22
+check never sees them. Each comes with the exact call path; a hand review of both diffs for all 22 flagged 2 for a
+closer look
 ([review](docs/live/hidden-pairs-review.md), [saved scan](docs/live/hydra-db-selfgraph.md)). The whole scan (fetch,
 index, ingest, compare) took 85 s.
 
@@ -280,10 +290,10 @@ once a maintainer approves.
 ```bash
 make setup        # venv, pinned SelfGraph checkout, requirements.txt deps
 make test         # 53 offline unit tests, about 3 s
-make eval         # replay every saved run and verify 1,430 published numbers, no model calls
+make eval         # replay saved runs and recheck the published numbers, no model calls
 make index        # index Django for live briefings
 python -m headsup.cli brief "your task" --since 2026-12-01 --store sqlite
-python -m headsup.cli brief "your task" --ranking v2     # the held-out-winning ranking
+python -m headsup.cli brief "your task" --ranking v2 --store sqlite   # the held-out-winning ranking
 python -m headsup.web                                    # UI on http://127.0.0.1:8765
 python scripts/own_repo.py /path/to/repo --since 2026-11-01 --task "your task"   # any git repo
 ```
@@ -302,7 +312,8 @@ Windows PowerShell: `.\eval.ps1 -Target eval` runs the same targets. HydraDB: [`
 | `make eval-fresh` | Reruns Layers 1 to 4 from scratch | Codex CLI |
 
 Tested from a fresh clone on Windows: `make eval` exits 0 and the verifier passes. Every input is pinned by commit or
-SHA-256 in [`eval/manifest.json`](eval/manifest.json). CI runs the offline tests on every push. Step by step:
+SHA-256 ([`eval/manifest.json`](eval/manifest.json), [`scripts/fetch_data.py`](scripts/fetch_data.py)). With the local
+benchmark contexts present the verifier runs 1,430 checks; from a fresh clone it runs the 280 that need no third-party code. CI runs the offline tests on every push. Step by step:
 [`docs/reproduce.md`](docs/reproduce.md).
 
 ## Who pays for it

@@ -18,13 +18,13 @@ The [market evidence](market-evidence.md) points to more work arriving at review
 
 **Warn teams before changes collide.** In a [live SelfGraph scan](live/hydra-db-selfgraph.md), HeadsUp found 22 pairs of open PRs linked only by a call, construct or inherit edge with no shared source file. A manual review of both diffs for all 22 found 0 real risks, 2 worth a look and 20 harmless ([review](live/hidden-pairs-review.md)), so these are leads, not warnings to act on blindly. For example, one PR changed `as_input` and another changed its caller `check_settings`. The scan established neither team boundaries nor breakage.
 
-On constructed [STALE tasks](../README.md#the-problem), [Layer 2](../README.md#results) recorded 0/12 passing merges without a briefing, 9/12 with HeadsUp and 10/12 with a vector briefing. Both helped. STALE found interference in only 1 of 834 runs on mined PR pairs.
+On constructed [STALE tasks](../README.md#in-one-minute), [Layer 2](../README.md#results) recorded 0/12 passing merges without a briefing, 9/12 with HeadsUp and 10/12 with a vector briefing. Both helped. STALE found interference in only 1 of 834 runs on mined PR pairs.
 
 ## How we reach the buyer
 
-Offer free, self-hosted software for PR scans (licence still to be chosen). Use the SelfGraph example to invite one platform lead to run a read-only scan. Ask the owners of a shared dependency to check the matches together.
+Offer the MIT-licensed, self-hosted software for PR scans free. Use the SelfGraph example to invite one platform lead to run a read-only scan. Ask the owners of a shared dependency to check the matches together.
 
-The lead configures the [MCP server and Claude Code hook](../README.md#how-it-uses-selfgraph-and-hydradb) centrally. The rollout goal is zero installation for agent users. A planned GitHub App would comment on overlapping PRs so reviewers can see the call path and rate the warning. Offer the paid pilot where both teams recognize a recurring problem.
+The lead configures the [MCP server and Claude Code hook](../README.md#how-it-works) centrally. The rollout goal is zero installation for agent users. A planned GitHub App would comment on overlapping PRs so reviewers can see the call path and rate the warning. Offer the paid pilot where both teams recognize a recurring problem.
 
 ## Price and break-even
 
