@@ -318,11 +318,27 @@ benchmark contexts present the verifier runs 1,430 checks; from a fresh clone it
 
 ## Who pays for it
 
-Agents started over 40% of GitHub PRs by September 2026; in 40% of repos with agent PRs, two are open at once, and
-cross-agent pairs conflict textually 42% of the time. Teams already pay $20 to $60 per developer per month for
-adjacent tools (review bots, stacked PRs, internal portals). HeadsUp sells one seat that does two jobs: better context
-for every agent call (the +9.5) and fewer cross-team surprises. Buyer, pricing, break-even and sources:
-[`docs/business.md`](docs/business.md), [`docs/market-evidence.md`](docs/market-evidence.md).
+**The buyer is whoever owns AI adoption and engineering throughput**: the CTO or VP Engineering who signs for agent
+seats and the token bill, the platform or developer-experience lead, the AI enablement lead, and FinOps for AI spend.
+They pay for three things HeadsUp measures:
+
+| They want | HeadsUp's evidence |
+|---|---|
+| **More from every token** | Same context budget, same model: 49.0% vs 39.5% correct cross-file completions, about 24% more useful output per token. Briefings use no model tokens at all |
+| **Faster developers** | Half of developers lose 10+ hours a week finding information across services and teams (Atlassian, 3,500 devs). A briefing answers "what changed here, who owns it, why does it reach my task" in 13 ms |
+| **Less wasted work** | Heavy AI adopters merge 98% more PRs with 91% longer reviews (Faros). Without a briefing, agents broke 12 of 12 merges in our pilot; with HeadsUp, 9 of 12 merged cleanly |
+
+**Why now:** agents started over 40% of GitHub PRs by September 2026, up from 17% in March; in 40% of repositories
+with agent PRs, two are open at once, and cross-agent pairs conflict textually 42% of the time.
+
+**Who first:** AI-native product companies with 50 to 500 developers, then enterprises with monorepos, regulated
+industries that need every change traced to an owner, large open-source projects and agencies working in client
+codebases. Teams already pay $20 to $60 per developer per month for adjacent tools (Graphite, CodeRabbit, Unblocked,
+Port, LinearB); DX sold to Atlassian for about $1B. HeadsUp: free self-hosted PR scans, a $10 per developer per month
+team plan for agent context, and a $2,000 four-week paid pilot that measures both gains on the buyer's own repository.
+
+Personas, segments, break-even and pilot terms: [`docs/business.md`](docs/business.md). Every market figure with its
+source: [`docs/market-evidence.md`](docs/market-evidence.md).
 
 ## Repository map
 

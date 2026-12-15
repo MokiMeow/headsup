@@ -4,6 +4,40 @@ HeadsUp gives coding agents the definitions they need and warns developers befor
 
 **First buyer.** Target a platform or developer productivity lead at a company with 50 to 500 developers using AI coding agents in a monorepo or tightly coupled services. Start with teams already paying for Copilot, Cursor or Claude Code seats. Look for recent rework where one team changed a shared function while another updated its caller.
 
+## Who pays, and why
+
+The buyer is whoever owns AI adoption and engineering throughput: the person who signs for Copilot, Cursor or Claude
+Code seats and the token bill behind them, and who has to show that the spend makes teams faster.
+
+| Buyer | What they are measured on | What HeadsUp gives them |
+|---|---|---|
+| CTO / VP Engineering driving AI adoption | Return on AI seats and tokens, delivery speed | About 24% more correct cross-file completions for the same tokens (Layer 6), so every agent call does more |
+| Head of platform / developer experience | Developer hours lost to friction, review load | Briefings in 13 ms, no LLM, before work starts; the MCP tool and hook roll out centrally with nothing for developers to install |
+| AI enablement / AI platform lead | Agent quality, safe rollout across teams | Agents read real definitions and other teams' changes, with the source and call path cited for every item |
+| Engineering managers of teams sharing one codebase | Rework, broken merges, onboarding time | What changed near a task since you were away, who changed it, and why it reaches your code |
+| FinOps for AI spend | Cost per useful output | More correct output per token at a fixed budget; briefings cost zero model tokens |
+
+**Why they pay: three measurable savings.**
+
+1. **Token efficiency.** At the same context budget and the same model, HeadsUp context turned 39.5% exact matches
+   into 49.0%. Fewer wrong completions means fewer retries and re-prompts, which is where agent token spend goes.
+   The pre-flight briefing itself uses no model at all.
+2. **Developer speed.** Half of developers lose 10+ hours a week to non-coding friction, led by finding information
+   across services and teams (Atlassian, 3,500 developers). A briefing answers "what changed here and who owns it"
+   in milliseconds instead of a search through PRs and chat.
+3. **Less wasted work.** Heavy AI adopters merge 98% more PRs with 91% longer reviews (Faros, 10,000+ developers).
+   Agents without a briefing broke 12 of 12 merges in our STALE pilot; with a HeadsUp briefing 9 of 12 merged cleanly.
+
+**Company types, first to last.**
+
+| Segment | Why the pain is sharp | Entry point |
+|---|---|---|
+| AI-native product companies, 50 to 500 developers | Most code is agent-written; many teams on one repo | Agent context via MCP, team plan |
+| Enterprises with monorepos or tightly coupled services | Many teams and owners; cross-team breakage is costly | Self-hosted HydraDB graph, platform team rollout |
+| Regulated industries (banks, insurers, healthcare IT) | Every change must be traceable to its owner and reason | Cited briefings as an audit trail of what was checked |
+| Large open-source projects (our live scan: SelfGraph; held-out test: Sentry) | Dozens of parallel PRs from many authors | Free PR scan as the on-ramp |
+| Consultancies and agencies on client codebases | Engineers rotate in and out of unfamiliar repos | Onboarding briefings: what changed since you were last here |
+
 ## Why now
 
 The [market evidence](market-evidence.md) points to more work arriving at review together.
@@ -64,6 +98,6 @@ If both targets pass and documented time savings cover costs, offer seats to the
 - **Alert fatigue.** Deduplicate pairs and mute paths reviewers repeatedly dismiss.
 - **Privacy.** Self-host the graph. Keep briefings out of unapproved hosted agents.
 
-## What we have not proven yet
+## Validation plan
 
-No customer has paid for HeadsUp. The pilot tests whether a lead will pay and whether the gains justify renewing.
+The paid pilot above is the next step: it measures, on the buyer's own repository, the same two gains the benchmarks show, before any seat is sold.
