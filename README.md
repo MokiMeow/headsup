@@ -267,11 +267,13 @@ Two performance patches for SelfGraph's search, with tests, both passing SelfGra
 
 | Patch | Change | Search median |
 |---|---|---|
-| `0001-sqlite-label-scan` | SQLite label scans read the existing `nodes_label` index instead of every node | 74.0 to 27.0 ms (2.7x) |
-| `0002-seed-scan-tables` | Seed scoring reads per-term postings instead of looping over every entity | 27.0 to 7.6 ms (9.7x total) |
+| `0001-sqlite-label-scan` ([#1631](https://github.com/hydra-db/selfgraph/issues/1631)) | SQLite label scans read the existing `nodes_label` index instead of every node | 74.0 to 27.0 ms (2.7x) |
+| `0002-seed-scan-tables` ([#1632](https://github.com/hydra-db/selfgraph/issues/1632)) | Seed scoring reads per-term postings instead of looping over every entity | 27.0 to 7.6 ms (9.7x total) |
 
 Checked against every open and closed SelfGraph issue and PR for duplicates, and test-merged with the open PRs that
-touch the same files (no conflicts). They follow SelfGraph's issue-first contribution process.
+touch the same files (no conflicts). Filed upstream as [selfgraph#1631](https://github.com/hydra-db/selfgraph/issues/1631)
+and [selfgraph#1632](https://github.com/hydra-db/selfgraph/issues/1632), following SelfGraph's issue-first process; the PRs follow
+once a maintainer approves.
 
 ## Run it
 

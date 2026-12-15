@@ -3,7 +3,8 @@
 HeadsUp runs on SelfGraph and HydraDB, so their speed is HeadsUp's speed. Profiling our own runs found three
 problems in the stack itself. Two are fixed as SelfGraph patches, written against SelfGraph's current `main`
 (c727aca6) with SelfGraph's own test suite. The third is a HydraDB behaviour, measured and written up for the
-maintainers. None of these patches is submitted yet; both are on local branches in `vendor/selfgraph-perf`.
+maintainers. Both patches are filed as SelfGraph issues [#1631](https://github.com/hydra-db/selfgraph/issues/1631) and
+[#1632](https://github.com/hydra-db/selfgraph/issues/1632); SelfGraph's rules open the PRs after a maintainer approves the issue.
 
 ## Result: SelfGraph's own `graph.search`, about 10x faster (9.7x), identical results
 
