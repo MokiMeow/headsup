@@ -28,6 +28,7 @@ import run_layer4 as L4  # noqa: E402  (codex flags, disabled features, allowed 
 
 OUT = ROOT / "eval" / "layer6"
 RUNS = OUT / "runs_test.jsonl"
+RESULT_NAME = "layer6_cceval.json"
 SCHEMA_FILE = OUT / "schema.json"
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["completion"],
           "properties": {"completion": {"type": "string"}}}
@@ -241,7 +242,7 @@ def report() -> None:
                       "losses": sum(x < y for x, y in zip(ea, eb))}
     res["sensitivity"] = sens
     (ROOT / "eval" / "results").mkdir(exist_ok=True)
-    (ROOT / "eval" / "results" / "layer6_cceval.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    (ROOT / "eval" / "results" / RESULT_NAME).write_text(json.dumps(res, indent=1), encoding="utf-8")
     print(f"tasks {len(ids)} (duplicates ignored {dup})")
     for a, v in res["arms"].items():
         print(f"  {a:11} n={v['n']} EM {v['em']:.3f}  ES {v['es']:.1f}  idEM {v['id_em']:.3f}  failed {v['failed']} "
@@ -260,7 +261,14 @@ if __name__ == "__main__":
     ap.add_argument("cmd", choices=["run", "report"])
     ap.add_argument("--arms", default="vector,headsup")
     ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--model", default=None, help="second-model replication, e.g. gpt-6.3-astra (own run file)")
+    ap.add_argument("--effort", default=None)
     a = ap.parse_args()
+    if a.model:
+        tag = a.model.replace(".", "").replace("-", "_")
+        L4.MODEL, L4.EFFORT = a.model, a.effort or L4.EFFORT
+        RUNS = OUT / f"runs_test_{tag}.jsonl"
+        RESULT_NAME = f"layer6_cceval_{tag}.json"
     if a.cmd == "run":
         run([x for x in a.arms.split(",") if x], a.workers)
     else:
