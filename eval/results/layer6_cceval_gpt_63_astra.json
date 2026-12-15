@@ -1,0 +1,74 @@
+{
+ "n_tasks": 400,
+ "duplicates_ignored": 0,
+ "arms": {
+  "vector": {
+   "n": 400,
+   "em": 0.4225,
+   "es": 81.84598240088864,
+   "id_em": 0.4775,
+   "failed": 0,
+   "contaminated": 0,
+   "median_seconds": 34.2,
+   "median_input_tokens": 21108.0,
+   "median_output_tokens": 25.0
+  },
+  "headsup": {
+   "n": 400,
+   "em": 0.515,
+   "es": 85.33255933631486,
+   "id_em": 0.56,
+   "failed": 0,
+   "contaminated": 0,
+   "median_seconds": 34.25,
+   "median_input_tokens": 21102.0,
+   "median_output_tokens": 24.0
+  }
+ },
+ "tests": {
+  "headsup vs vector": {
+   "n": 400,
+   "em_a": 0.515,
+   "em_b": 0.4225,
+   "em_diff": 0.0925,
+   "em_ci": [
+    0.055,
+    0.1325
+   ],
+   "wins": 52,
+   "losses": 15,
+   "mcnemar_p": 6.459072791237881e-06,
+   "es_diff": 3.4865769354262177,
+   "es_ci": [
+    1.9755645417932757,
+    5.118433068795065
+   ]
+  }
+ },
+ "sensitivity": {
+  "comments removed (official style)": {
+   "n": 400,
+   "headsup": 0.5225,
+   "vector": 0.43,
+   "diff": 0.0925,
+   "ci": [
+    0.055,
+    0.1325
+   ],
+   "wins": 52,
+   "losses": 15
+  },
+  "repo-disjoint from dev": {
+   "n": 272,
+   "headsup": 0.5110294117647058,
+   "vector": 0.4375,
+   "diff": 0.07352941176470588,
+   "ci": [
+    0.025735294117647058,
+    0.1213235294117647
+   ],
+   "wins": 33,
+   "losses": 13
+  }
+ }
+}
