@@ -241,7 +241,11 @@
   .kv dt { color: var(--dim); } .kv dd { margin: 0; font-family: var(--mono); font-size: 12px; color: #d6d6d6; overflow-wrap: anywhere; }
 
   /* context */
-  .cx { display: grid; grid-template-columns: 304px 1fr; gap: 24px; align-items: start; }
+  .cx { display: grid; grid-template-columns: 304px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .cx > *, .pf > * { min-width: 0; }
+  .ints { grid-template-columns: minmax(0, 1fr); max-width: 880px; }
+  .ints .desc code { font: 12px var(--mono); }
+  .ints .desc a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
   .cx .list { position: sticky; top: 96px; max-height: calc(100vh - 128px); overflow: auto; }
   .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
   .gt { margin-top: 12px; font: 13px var(--mono); color: var(--muted); }
@@ -258,7 +262,7 @@
   .bwrap table { min-width: 560px; }
 
   @media (max-width: 1240px) { .grid, .bento { gap: 16px; } .bento { margin-top: 16px; } .k4 { grid-template-columns: 1fr 1fr; } .c5, .c7, .c4, .c8 { grid-column: span 12; } .c6 { grid-column: span 6; } }
-  @media (max-width: 1024px) { .pf, .cx { grid-template-columns: 1fr; } .pf .inp, .cx .list { position: static; max-height: 420px; } .bar .chip.hide-md { display: none; } }
+  @media (max-width: 1024px) { .pf, .cx { grid-template-columns: minmax(0, 1fr); } .pf .inp, .cx .list { position: static; max-height: 420px; } .bar .chip.hide-md { display: none; } }
   @media (max-width: 860px) {
     :root, body.rail { --sw: 0px; }
     .side { width: 280px; transform: translateX(-100%); box-shadow: 0 0 60px rgba(0, 0, 0, .6); }
@@ -296,8 +300,8 @@ a.nav{text-decoration:none}body.rail a.nav .ext{display:none}a.nav .ext{margin-l
     <button class="nav" data-go="radar" data-tip="Collision radar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/></svg><span class="t">Collision radar</span><span class="count" id="n-rd"></span></button>
     <button class="nav" data-go="bench" data-tip="Benchmarks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="t">Benchmarks</span></button>
     <div class="navlabel">Integrations</div>
-    <div class="nav static" data-tip="MCP: preflight()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0zM12 17v5"/></svg><span class="t">MCP server</span><span class="count">preflight()</span></div>
-    <div class="nav static" data-tip="CLI: headsup brief"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6M12 19h8"/></svg><span class="t">CLI and hook</span><span class="count">headsup brief</span></div>
+    <button class="nav" data-go="mcp" data-tip="MCP server"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0zM12 17v5"/></svg><span class="t">MCP server</span><span class="count">preflight()</span></button>
+    <button class="nav" data-go="cli" data-tip="CLI and hook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6M12 19h8"/></svg><span class="t">CLI and hook</span><span class="count">brief</span></button>
     <div class="navlabel">Read and watch</div>
     <a class="nav" href="/diagrams" data-tip="Diagrams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="4" width="7" height="6" rx="1.5"/><rect x="8.5" y="15" width="7" height="6" rx="1.5"/><path d="M6.5 10v2.5h11V10M12 12.5V15"/></svg><span class="t">Diagrams</span></a>
     <a class="nav" href="/article" target="_blank" rel="noopener" data-tip="Article"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h3"/></svg><span class="t">Article</span><svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
@@ -430,6 +434,101 @@ $ headsup brief <span class="g">"..."</span> --since 2025-09-01 --json</pre></di
 
     <!-- BENCH -->
     <section class="page" id="p-bench"><div id="bench" class="grid"></div></section>
+
+    <!-- MCP SERVER -->
+    <section class="page" id="p-mcp">
+      <p class="lede">Any MCP client (Claude Code, Cursor, Codex) can ask HeadsUp for a briefing before it edits. The server runs locally over stdio and is read-only.</p>
+      <div class="grid ints">
+        <div class="card">
+          <div class="card-t">1. Set up once</div>
+          <div class="desc" style="margin-bottom:16px">Clone the repo, install, and index the codebase you work on.</div>
+          <div class="code"><pre>$ git clone https://github.com/MokiMeow/headsup
+$ cd headsup
+$ make setup      <span class="c"># venv, pinned SelfGraph, dependencies</span>
+$ make index      <span class="c"># index Django for live briefings</span>
+<span class="c"># or index your own repo:</span>
+$ python scripts/own_repo.py /path/to/repo --since 2026-11-01 --task "your task"</pre></div>
+        </div>
+        <div class="card">
+          <div class="card-t">2. Add the server to your client</div>
+          <div class="desc" style="margin-bottom:16px">Claude Code: one command. Other clients: add the JSON to their MCP config. Use <code>sqlite</code> to start; switch to <code>hydradb</code> once the HydraDB container is running.</div>
+          <div class="code"><pre><span class="c"># Claude Code</span>
+$ claude mcp add --transport stdio headsup \
+    --env HEADSUP_STORE=sqlite \
+    --env PYTHONPATH=/path/to/headsup \
+    --env HEADSUP_REPO=/path/to/your/repo \
+    -- /path/to/headsup/.venv/bin/python -m headsup.mcp_server
+
+<span class="c"># any MCP client (JSON config)</span>
+{
+  "mcpServers": {
+    "headsup": {
+      "command": "/path/to/headsup/.venv/bin/python",
+      "args": ["-m", "headsup.mcp_server"],
+      "cwd": "/path/to/headsup",
+      "env": { "HEADSUP_STORE": "sqlite", "HEADSUP_REPO": "/path/to/your/repo" }
+    }
+  }
+}</pre></div>
+          <div class="desc" style="margin-top:12px">Windows: the Python path is <code>.venv\Scripts\python.exe</code>. Full example: <a href="https://github.com/MokiMeow/headsup/blob/main/integrations/claude-code.example.json" target="_blank" rel="noopener">integrations/claude-code.example.json</a>.</div>
+        </div>
+        <div class="card">
+          <div class="card-t">3. Tools the agent can call</div>
+          <div class="desc" style="margin-bottom:16px">Both are read-only.</div>
+          <div class="code"><pre><span class="a">preflight</span>(task, max_items=5, since="")
+<span class="c">  # who changed code your task reaches, the call path, the owner and stale docs</span>
+<span class="a">preflight</span>(task=<span class="g">"Add text_preview reusing strip_tags"</span>, since=<span class="g">"2025-09-01"</span>)
+
+<span class="a">cross_file_context</span>(file, code_before_cursor, max_tokens=1500)
+<span class="c">  # the definitions this file really depends on in other files (graph + vector)</span></pre></div>
+        </div>
+        <div class="card">
+          <div class="card-t">Settings</div>
+          <div class="code"><pre>HEADSUP_STORE=hydradb|sqlite   <span class="c"># graph store, default hydradb</span>
+HEADSUP_CHANGES=path.json      <span class="c"># optional: your own list of changes</span>
+HEADSUP_REPO=/path/to/repo     <span class="c"># repo for cross_file_context, default: current folder</span></pre></div>
+          <div class="desc" style="margin-top:12px">HydraDB runs locally in Docker: <a href="https://github.com/MokiMeow/headsup/blob/main/docs/hydradb.md" target="_blank" rel="noopener">docs/hydradb.md</a>.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLI AND HOOK -->
+    <section class="page" id="p-cli">
+      <p class="lede">The same briefing from a terminal, and a Claude Code hook that briefs the agent on every prompt before its first edit.</p>
+      <div class="grid ints">
+        <div class="card">
+          <div class="card-t">CLI</div>
+          <div class="desc" style="margin-bottom:16px">Run from the repo after <code>make setup</code> and <code>make index</code>.</div>
+          <div class="code"><pre><span class="c"># what changed around my task since I was away</span>
+$ python -m headsup.cli brief <span class="g">"your task"</span> --since 2026-12-01 --store sqlite
+<span class="c"># the ranking that won on held-out repos</span>
+$ python -m headsup.cli brief <span class="g">"your task"</span> --ranking v2 --store sqlite
+<span class="c"># machine-readable</span>
+$ python -m headsup.cli brief <span class="g">"your task"</span> --json --max 5
+<span class="c"># what a symbol can reach</span>
+$ python -m headsup.cli impact django/utils/text.py:slugify --depth 2</pre></div>
+        </div>
+        <div class="card">
+          <div class="card-t">Claude Code hook</div>
+          <div class="desc" style="margin-bottom:16px">Add to <code>.claude/settings.json</code>. Each prompt is briefed and the briefing is added to the agent's context. Short prompts and slash commands are skipped, and if the graph is unavailable the hook prints nothing, so it never blocks work.</div>
+          <div class="code"><pre>{
+  "hooks": {
+    "UserPromptSubmit": [
+      { "hooks": [ {
+          "type": "command",
+          "command": "cd /path/to/headsup &amp;&amp; .venv/bin/python -m headsup.hook",
+          "timeout": 30
+      } ] }
+    ]
+  }
+}</pre></div>
+        </div>
+        <div class="card">
+          <div class="card-t">Web UI, locally</div>
+          <div class="code"><pre>$ python -m headsup.web     <span class="c"># http://127.0.0.1:8765, live briefings</span></pre></div>
+        </div>
+      </div>
+    </section>
   </main>
 
 <script>
@@ -437,7 +536,7 @@ const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const pct = (x) => (x * 100).toFixed(1);
-const TITLES = { overview: "Overview", preflight: "Pre-flight", context: "Agent context", radar: "Collision radar", bench: "Benchmarks" };
+const TITLES = { overview: "Overview", preflight: "Pre-flight", context: "Agent context", radar: "Collision radar", bench: "Benchmarks", mcp: "MCP server", cli: "CLI and hook" };
 let LIVE = false, REPLAY = null, RESULTS = null, CC = null, LD = null, F = null, EXAMPLES = [];
 const pts = (x) => (x >= 0 ? "+" : "") + (x * 100).toFixed(1);
 const fmtP = (p) => p < 0.0001 ? "p &lt; 0.0001" : `p = ${p.toFixed(4)}`;
