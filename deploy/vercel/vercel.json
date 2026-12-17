@@ -1,0 +1,19 @@
+{
+  "builds": [
+    { "src": "api/engine.py", "use": "@vercel/python", "config": { "includeFiles": "api/_lib/**" } },
+    { "src": "*.html", "use": "@vercel/static" },
+    { "src": "replay.json", "use": "@vercel/static" },
+    { "src": "headsup-film.*", "use": "@vercel/static" },
+    { "src": "data/**", "use": "@vercel/static" },
+    { "src": "img/**", "use": "@vercel/static" }
+  ],
+  "routes": [
+    { "src": "/(.*)", "continue": true, "headers": {
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "strict-origin-when-cross-origin"
+    } },
+    { "src": "/api/(status|brief|results)", "dest": "/api/engine.py" },
+    { "src": "/(diagrams|article)", "dest": "/$1.html" },
+    { "src": "/(diagrams|article)\\.html", "status": 308, "headers": { "Location": "/$1" } }
+  ]
+}

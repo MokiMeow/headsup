@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="headsup-api" content="">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%276%27 fill=%27%23ff4d2e%27/%3E%3C/svg%3E">
@@ -569,25 +570,53 @@ const STEPS = [
   "Walk up to two calls from those declarations to other teams' changes and rank them. Every item carries the path that explains it.",
 ];
 
+/* The engine: same origin when run locally (python -m headsup.web), or the hosted engine named in the
+   headsup-api meta tag. The hosted one can sleep when idle, so the page starts on the recorded briefings
+   and switches to live answers as soon as the engine responds. */
+const API = (document.querySelector('meta[name="headsup-api"]')?.content || "").replace(/\/$/, "");
+let ENGINE = null;
+async function engineStatus(ms) {
+  const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
+  try { const r = await fetch(API + "/api/status", { signal: c.signal }); if (!r.ok) return null; return await r.json(); }
+  catch { return null; } finally { clearTimeout(t); }
+}
+function goLive(s) {
+  LIVE = true;
+  $("#status").innerHTML = `<span class="dot live"></span><span class="t">Live on <b>${s.store === "hydradb" ? "HydraDB" : "SQLite"}</b><div style="margin-top:4px">${s.declarations.toLocaleString()} declarations · ${s.changes} changes</div></span>`;
+  $("#graphchip").innerHTML = `<span class="dot live"></span><b>${s.declarations.toLocaleString()}</b> declarations`;
+  $("#mode-note").textContent = "Live: computed now from the graph. No LLM is called. Type any Django task.";
+}
+function waitForEngine() {
+  if (!ENGINE) ENGINE = (async () => {
+    for (let i = 0; i < 40; i++) {
+      const s = await engineStatus(8000);
+      if (s) { goLive(s); return s; }
+      await new Promise((r) => setTimeout(r, 6000));
+    }
+    return null;
+  })();
+  return ENGINE;
+}
 async function boot() {
   try {
-    const r = await fetch("/api/status"); if (!r.ok) throw 0; const s = await r.json(); LIVE = true;
-    $("#status").innerHTML = `<span class="dot live"></span><span class="t">Live on <b>${s.store === "hydradb" ? "HydraDB" : "SQLite"}</b><div style="margin-top:4px">${s.declarations.toLocaleString()} declarations · ${s.changes} changes</div></span>`;
-    $("#graphchip").innerHTML = `<span class="dot live"></span><b>${s.declarations.toLocaleString()}</b> declarations`;
-    EXAMPLES = s.examples; $("#mode-note").textContent = "Live: computed now from the graph. No LLM is called.";
+    const s = await engineStatus(API ? 3500 : 2000); if (!s) throw 0;
+    EXAMPLES = s.examples; goLive(s); ENGINE = Promise.resolve(s);
   } catch {
     try {
       REPLAY = await (await fetch("replay.json")).json(); EXAMPLES = REPLAY.briefings.map((b) => b.task);
       $("#status").innerHTML = `<span class="dot"></span><span class="t">Interactive demo<div style="margin-top:4px">${REPLAY.briefings.length} recorded briefings · <a href="https://github.com/MokiMeow/headsup#run-it" target="_blank" rel="noopener">run it yourself</a></div></span>`;
       $("#graphchip").innerHTML = `<b>${REPLAY.status.declarations.toLocaleString()}</b> declarations`;
-      $("#mode-note").innerHTML = `Interactive demo: ${REPLAY.briefings.length} briefings recorded from the real Django graph. To brief any task, <a href="https://github.com/MokiMeow/headsup#run-it" target="_blank" rel="noopener">clone the repo and run it locally</a>.`;
+      $("#mode-note").innerHTML = API
+        ? `Starting the live engine. Until it answers, the examples show recorded briefings; any task you type waits for the engine.`
+        : `Interactive demo: ${REPLAY.briefings.length} briefings recorded from the real Django graph. To brief any task, <a href="https://github.com/MokiMeow/headsup#run-it" target="_blank" rel="noopener">clone the repo and run it locally</a>.`;
     } catch { $("#status").innerHTML = `<span class="dot"></span><span class="t">Not connected<div style="margin-top:4px">python -m headsup.web</div></span>`; }
+    if (API) waitForEngine();
   }
   try { CC = await (await fetch("data/cceval.json")).json(); } catch {}
   try { LD = await (await fetch("data/live.json")).json(); } catch {}
   try { F = await (await fetch("data/facts.json")).json(); } catch {}
   RESULTS = REPLAY && REPLAY.results;
-  if (LIVE) { try { RESULTS = await (await fetch("/api/results")).json(); } catch {} }
+  if (LIVE) { try { RESULTS = await (await fetch(API + "/api/results")).json(); } catch {} }
   setExamples(); renderOverview(); renderContext(); renderRadar(); renderBench();
   if (REPLAY && CC) $("#replay-links").hidden = false;
   route();
@@ -700,16 +729,28 @@ function setExamples() {
   $("#examples").innerHTML = EXAMPLES.map((t, i) => `<button class="ex" data-i="${i}">${esc(t)}</button>`).join("");
   $$("#examples .ex").forEach((b) => b.onclick = () => { $("#task").value = EXAMPLES[+b.dataset.i]; run(); });
 }
-async function getBrief(task) {
-  if (LIVE) return (await fetch("/api/brief", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task }) })).json();
-  if (REPLAY) return REPLAY.briefings.find((b) => b.task === task) || { error: "This hosted demo serves the recorded example briefings. Pick one of the examples, or clone https://github.com/MokiMeow/headsup and run python -m headsup.web to brief any task on your own graph." };
+async function liveBrief(task) {
+  const r = await fetch(API + "/api/brief", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task }) });
+  return r.json();
+}
+async function getBrief(task, onWait) {
+  if (LIVE) return liveBrief(task);
+  const rec = REPLAY && REPLAY.briefings.find((b) => b.task === task);
+  if (rec) return rec;
+  if (API) {
+    if (onWait) onWait();
+    if (await waitForEngine()) return liveBrief(task);
+    return { error: "The live engine did not start. Try again in a minute, or pick one of the examples." };
+  }
+  if (REPLAY) return { error: "This demo serves the recorded example briefings. Pick one of the examples, or clone https://github.com/MokiMeow/headsup and run python -m headsup.web to brief any task on your own graph." };
   return { error: "No backend is running." };
 }
 $("#run").onclick = () => run();
 async function run() {
   const task = $("#task").value.trim(); if (!task) return;
   const btn = $("#run"); btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Walking the graph';
-  try { const d = await getBrief(task); d.task = d.task || task; renderBrief(d); } catch (e) { renderBrief({ error: String(e) }); }
+  const waking = () => { btn.innerHTML = '<span class="spin"></span>Starting the engine'; };
+  try { const d = await getBrief(task, waking); d.task = d.task || task; renderBrief(d); } catch (e) { renderBrief({ error: String(e) }); }
   finally { btn.disabled = false; btn.textContent = "Run pre-flight"; }
 }
 function renderBrief(d) {

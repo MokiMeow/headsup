@@ -62,7 +62,9 @@ that one graph:
 
 Agents get both through an MCP server (`preflight` for briefings, `cross_file_context` for live graph + vector
 context). People get briefings from the CLI (`headsup brief`) and a Claude Code hook that briefs on every prompt. The web UI
-runs live briefings and shows every recorded benchmark comparison side by side.
+runs live briefings and shows every recorded benchmark comparison side by side. The hosted site runs the same engine:
+type any Django task on [Pre-flight](https://headsup-graph.vercel.app/#preflight) and it is briefed live from the graph
+([`deploy/engine/`](deploy/engine/README.md)).
 
 ## In seven diagrams
 
@@ -396,7 +398,8 @@ source: [`docs/market-evidence.md`](docs/market-evidence.md).
 | [`ui/`](ui) | The web UI: one `index.html`, every number read from [`ui/data/facts.json`](ui/data/facts.json), checked by `tests/test_ui_facts.py` |
 | [`eval/`](eval) | Benchmark runners (`run_cceval.py`, `run_layer1.py`, `run_layer2.py`, `run_layer4.py`, `run_swebench.py`), preregistrations (`PREREG*.md`), write-ups (`RESULTS*.md`) and raw results in [`eval/results/`](eval/results) |
 | [`scripts/`](scripts) | Data fetch and the `make` driver (`fetch_data.py`), the verifier (`verify_results.py`), parity, speed benches, live and own-repo scans, UI data export |
-| [`tests/`](tests) | 54 offline tests covering scoring, replay, briefing, context building, exact-speedup checks, snapshot invalidation and UI facts against raw results |
+| [`deploy/`](deploy) | The hosted site and engine: `scripts/build_vercel.py` builds it for Vercel, plus a Dockerfile for other hosts |
+| [`tests/`](tests) | 59 offline tests covering scoring, replay, briefing, context building, exact-speedup checks, snapshot invalidation and UI facts against raw results |
 | [`data/`](data) | Pinned task lists: CrossCodeEval dev/test splits, PR sets for black, pydantic, pytest, Sentry, SelfGraph issues |
 | [`docs/`](docs) | Architecture, HydraDB setup, speed, cost, business case, market evidence, upstream patches, live scans, judges' FAQ, submission text |
 | [`integrations/`](integrations) | Claude Code hook config |
