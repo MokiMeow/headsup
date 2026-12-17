@@ -74,18 +74,22 @@ def load_results() -> dict:
 class Engine:
     """Owns one event loop and one graph connection; requests run on it one at a time."""
 
-    def __init__(self, store: str):
+    def __init__(self, store: str, counts: bool = True, **graph_args):
+        """counts=False skips the full node count (about a minute on the Django graph); the hosted engine
+        leaves it out so a cold start answers in seconds. Briefings are the same either way."""
         self.store = store
         self.loop = asyncio.new_event_loop()
         self.lock = threading.Lock()
-        self.graph = open_graph(store)
+        self.graph = open_graph(store, **graph_args)
         from .snapshot import prepared
 
         self.cg, cached_pool, _ = self.run(prepared(self.graph, self.graph._headsup_label, graph_pool))
         self.pool = cached_pool or stale_pool()
-        counts = self.run(self.graph.readiness()).counts
-        self.status = {"store": store, "counts": counts if isinstance(counts, dict) else str(counts),
-                       "changes": len(self.pool), "declarations": len(self.cg.names), "examples": EXAMPLES}
+        self.status = {"store": store, "changes": len(self.pool), "declarations": len(self.cg.names),
+                       "examples": EXAMPLES}
+        if counts:
+            c = self.run(self.graph.readiness()).counts
+            self.status["counts"] = c if isinstance(c, dict) else str(c)
 
     def run(self, coro):
         with self.lock:
@@ -155,11 +159,12 @@ def make_handler(engine: Engine, allow_origins: frozenset[str] = frozenset(), li
             self.end_headers()
 
         def do_GET(self) -> None:
-            if self.path == "/api/status":
+            path = self.path.split("?", 1)[0]
+            if path == "/api/status":
                 return self._json(engine.status)
-            if self.path == "/api/results":
+            if path == "/api/results":
                 return self._json(load_results())
-            name = "index.html" if self.path in ("/", "/index.html") else self.path.lstrip("/")
+            name = "index.html" if path in ("/", "/index.html") else path.lstrip("/")
             f = (UI / name).resolve()
             if UI.resolve() not in f.parents or not f.is_file():
                 return self._send(404, b"not found", "text/plain")
@@ -168,7 +173,7 @@ def make_handler(engine: Engine, allow_origins: frozenset[str] = frozenset(), li
             self._send(200, f.read_bytes(), ctype + "; charset=utf-8")
 
         def do_POST(self) -> None:
-            if self.path != "/api/brief":
+            if self.path.split("?", 1)[0] != "/api/brief":
                 return self._send(404, b"not found", "text/plain")
             if not limiter.allow(self._client()):
                 return self._json({"error": "Too many briefings from this address. Wait a minute and try again."}, 429)

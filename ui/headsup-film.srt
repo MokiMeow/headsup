@@ -1,0 +1,103 @@
+1
+00:00:00,267 --> 00:00:03,060
+Every team ships code with AI agents now.
+
+2
+00:00:03,060 --> 00:00:05,921
+Dozens of pull requests, every single day.
+
+3
+00:00:11,467 --> 00:00:14,034
+But nobody reads every other team's PR.
+
+4
+00:00:14,034 --> 00:00:19,826
+So one team renames a helper, your agent still calls the old name, and the merge breaks.
+
+5
+00:00:22,133 --> 00:00:24,078
+That's what HeadsUp fixes.
+
+6
+00:00:24,078 --> 00:00:31,931
+It maps your codebase as a graph: every function, every import, every pull request, and how they connect.
+
+7
+00:00:31,931 --> 00:00:35,147
+SelfGraph builds it, and HydraDB stores it.
+
+8
+00:00:44,467 --> 00:00:48,054
+So when your agent picks up a task, it checks HeadsUp first.
+
+9
+00:00:54,133 --> 00:01:01,401
+And in thirteen milliseconds, it knows which teams changed code connected to this task, and exactly how it's linked.
+
+10
+00:01:06,800 --> 00:01:09,596
+So it plans around today's code, not last week's.
+
+11
+00:01:09,596 --> 00:01:11,479
+And the merge goes through clean.
+
+12
+00:01:18,133 --> 00:01:20,780
+It also gives agents the right code.
+
+13
+00:01:20,780 --> 00:01:23,133
+Vector search guessed from dict.
+
+14
+00:01:23,133 --> 00:01:26,295
+The graph found the real method, from JSON.
+
+15
+00:01:29,467 --> 00:01:34,011
+On CrossCodeEval's official test, HeadsUp scored forty-nine percent.
+
+16
+00:01:34,011 --> 00:01:36,350
+Vector RAG, thirty-nine and a half.
+
+17
+00:01:36,350 --> 00:01:37,954
+Same model, same budget.
+
+18
+00:01:40,133 --> 00:01:44,545
+And it holds up on codebases it never saw, from pydantic to Sentry.
+
+19
+00:01:50,467 --> 00:01:55,436
+It's fast enough to run on every prompt, and HydraDB gives the exact same answers.
+
+20
+00:02:00,133 --> 00:02:03,110
+And every number reruns with one command.
+
+21
+00:02:03,110 --> 00:02:03,836
+Make eval.
+
+22
+00:02:09,467 --> 00:02:10,585
+And it's all live.
+
+23
+00:02:10,585 --> 00:02:13,878
+Open the demo, or clone the repo and run it yourself.
+
+24
+00:02:22,467 --> 00:02:28,725
+For teams running on agents, that's more correct code per token, less time hunting, and fewer broken merges.
+
+25
+00:02:32,467 --> 00:02:32,948
+HeadsUp.
+
+26
+00:02:32,948 --> 00:02:35,358
+Know what changed, before you change it.

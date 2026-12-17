@@ -35,11 +35,13 @@ def hint_label_scans(store) -> None:
 
 
 def open_graph(store: str = "hydradb", namespace: str = "django", sqlite_file: str = "headsup.sqlite",
-               planner_hint: bool = True, fast_scan: bool = True) -> SelfGraph:
+               planner_hint: bool = True, fast_scan: bool = True, sqlite_path: str | None = None) -> SelfGraph:
+    """sqlite_path reads the same graph from another place (the hosted engine copies it to writable storage);
+    the snapshot label still names sqlite_file, so the saved startup snapshot is reused."""
     if store == "sqlite":
         from selfgraph import SQLiteStore
 
-        st = SQLiteStore(str(ROOT / "data" / sqlite_file))
+        st = SQLiteStore(sqlite_path or str(ROOT / "data" / sqlite_file))
         if planner_hint:
             hint_label_scans(st)
         if fast_scan:

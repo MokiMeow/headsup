@@ -79,3 +79,10 @@ def test_brief_clamps_max_and_rate_limits(server):
 def test_empty_task_rejected(server):
     base, _ = server
     assert call(base + "/api/brief", "POST", {"task": "  "})[0] == 400
+
+
+def test_query_string_ignored(server):
+    base, _ = server
+    code, _, body = call(base + "/api/status?nocache=1")
+    assert code == 200 and json.loads(body)["store"] == "sqlite"
+    assert call(base + "/api/brief?x=1", "POST", {"task": "q"})[0] == 200
