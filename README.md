@@ -7,7 +7,6 @@
 A code graph for teams that ship with AI agents. Built on [SelfGraph](https://github.com/hydra-db/selfgraph) and [HydraDB](https://github.com/hydra-db/hydradb).
 
 [![Live demo](https://img.shields.io/badge/live%20demo-headsup--graph.vercel.app-black)](https://headsup-graph.vercel.app)
-[![Offline checks](https://github.com/MokiMeow/headsup/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
 [![Article](https://img.shields.io/badge/article-read%20the%20write--up-ff4d2e)](https://headsup-graph.vercel.app/article)
 [![Diagrams](https://img.shields.io/badge/diagrams-seven%20explainers-ff4d2e)](https://headsup-graph.vercel.app/diagrams)
 [![Walkthrough](https://img.shields.io/badge/live%20walkthrough-YouTube-ff4d2e)](https://youtu.be/rCnJo9ukVq0)
@@ -403,7 +402,7 @@ source: [`docs/market-evidence.md`](docs/market-evidence.md).
 | [`data/`](data) | Pinned task lists: CrossCodeEval dev/test splits, PR sets for black, pydantic, pytest, Sentry, SelfGraph issues |
 | [`docs/`](docs) | Architecture, HydraDB setup, speed, cost, business case, market evidence, upstream patches, live scans, judges' FAQ, submission text |
 | [`integrations/`](integrations) | Claude Code hook config |
-| [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | Syntax check and offline tests on every push |
+| [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | Syntax check and offline tests for GitHub Actions (switched off for now, run `make test` locally) |
 
 ## Scope
 
