@@ -39,7 +39,7 @@ No setup or running HydraDB node is needed.
 |---|---|
 | Real gain over a fair RAG baseline | The baseline is the benchmark authors' own retrieval, used as released. Fairness controls on bug localization (SWE-bench Lite Django, SelfGraph issues) show it is strong |
 | A graph doing work a vector index couldn't | Declaration lookup through the code graph's entity index (which file defines a name, class members, import resolution) drives the +9.5; ablations separate it from the edge walk. On Sentry, walking call edges adds a significant +2.4 recall@5. The live scan finds 22 PR pairs linked only by a call path, with no shared file |
-| Numbers we can rerun | Preregistered protocols committed before each run ([`eval/PREREG*.md`](../eval)), pinned inputs, saved raw runs, 54 tests, CI |
+| Numbers we can rerun | Preregistered protocols committed before each run ([`eval/PREREG*.md`](../eval)), pinned inputs, saved raw runs, 59 tests, CI |
 | Held-out generalization | v2 ranking chosen on Django and pytest, scored once on black, pydantic and Sentry ([`eval/PREREG_L1_MULTI.md`](../eval/PREREG_L1_MULTI.md)) |
 | Engineering depth | Briefings 39.9x faster with identical output ([`docs/speed.md`](speed.md)); two SelfGraph performance patches, 9.7x faster search, filed as [selfgraph#1631](https://github.com/hydra-db/selfgraph/issues/1631) and [#1632](https://github.com/hydra-db/selfgraph/issues/1632), approved by a maintainer, PRs [#1637](https://github.com/hydra-db/selfgraph/pull/1637) and [#1638](https://github.com/hydra-db/selfgraph/pull/1638) (Python and TypeScript), both merged |
 

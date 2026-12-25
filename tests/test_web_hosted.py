@@ -2,14 +2,20 @@
 from __future__ import annotations
 
 import json
+import sys
 import threading
 import urllib.error
 import urllib.request
 from http.server import ThreadingHTTPServer
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import pytest
 
-from headsup.web import RateLimit, make_handler
+# The handler runs on FakeEngine below, so SelfGraph is only needed to import the module. Stub it, as conftest does,
+# so these tests also run in CI, where SelfGraph is not installed.
+with patch.dict(sys.modules, {"selfgraph": SimpleNamespace(SelfGraph=object)}):
+    from headsup.web import RateLimit, make_handler
 
 
 def test_rate_limit_per_client_and_window():
