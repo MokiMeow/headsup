@@ -16,7 +16,7 @@ A code graph for teams that ship with AI agents. Built on [SelfGraph](https://gi
 ![Tests: 59](https://img.shields.io/badge/tests-59%20passing-2ea44f)
 ![make eval: passing](https://img.shields.io/badge/make%20eval-passing-2ea44f)
 
-**[Live interactive demo](https://headsup-graph.vercel.app)** · **[Watch the launch film (2:40)](https://headsup-graph.vercel.app/headsup-film.mp4)** · **[Read the article](https://headsup-graph.vercel.app/article)** · **[See it in seven diagrams](https://headsup-graph.vercel.app/diagrams)** · **[Watch the live walkthrough](https://youtu.be/rCnJo9ukVq0)** · [Judging criteria, mapped to evidence](docs/HACKATHON.md) · [Results](#results) · [How it works](#how-it-works) · [Run it](#run-it) · [Reproduce every number](#reproduce-every-number) · [Repository map](#repository-map)
+**[Try it live, no login](https://headsup-graph.vercel.app/#preflight)** · **[Watch the launch film (2:40)](https://headsup-graph.vercel.app/headsup-film.mp4)** · **[Read the article](https://headsup-graph.vercel.app/article)** · **[See it in seven diagrams](https://headsup-graph.vercel.app/diagrams)** · **[Watch the live walkthrough](https://youtu.be/rCnJo9ukVq0)** · [Judging criteria, mapped to evidence](docs/HACKATHON.md) · [Results](#results) · [How it works](#how-it-works) · [Run it](#run-it) · [Reproduce every number](#reproduce-every-number) · [Repository map](#repository-map)
 
 </div>
 
@@ -38,7 +38,7 @@ A code graph for teams that ship with AI agents. Built on [SelfGraph](https://gi
 
 **Launch film, 2:40:** the problem, how the graph is built, a live briefing, the benchmark and how to rerun it. [Watch it](https://headsup-graph.vercel.app/headsup-film.mp4).
 
-**Video:** [YouTube](https://youtu.be/5AU-7Cq3kxM)
+**On YouTube:** [the launch film](https://youtu.be/5AU-7Cq3kxM) and the [live walkthrough](https://youtu.be/rCnJo9ukVq0).
 
 **Write-up:** [the full article](https://headsup-graph.vercel.app/article) (also on [DEV](https://dev.to/mohith/a-code-graph-got-my-ai-agent-95-points-more-cross-file-code-right-it-started-with-12-broken-5314)), and the [thread on X](https://x.com/smohiths/status/2132703090390565000).
 
